@@ -398,7 +398,7 @@ dialog#dlg-aluno h2{margin:0 0 4px}
   }
 
   /* ---------- ficha do aluno ---------- */
-  var NOME_JOGO = { ctf: "CTF Online", cruz: "Cruzada", desv: "Desvendando", rali: "Rali NFC" };
+  var NOME_JOGO = { ctf: "CTF Online", cruz: "Cruzada", desv: "Desvendando", quem: "Quem sou eu?", rali: "Rali NFC" };
   function nomeMat(id) { var t = { pynetsec: "PyNetSec" }; return t[id] || String(id).replace(/-/g, " ").replace(/^./, function (x) { return x.toUpperCase(); }); }
   function ficha(a) {
     var est = a.materiais.filter(function (m) { return m.material !== "pynetsec"; }), py = a.materiais.filter(function (m) { return m.material === "pynetsec"; })[0];
