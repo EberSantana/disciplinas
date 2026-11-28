@@ -240,7 +240,7 @@ function juntaJogos_(base, novos) {
     Object.keys(novos).slice(0, 80).forEach(k => {
       if (!/^[A-Za-z0-9_-]{2,40}$/.test(k)) return;
       const n = novos[k] || {}, x = Math.max(0, Math.min(100000, Math.floor(Number(n.xp) || 0)));
-      const tipo = /^(ctf|cruz|desv|rali)$/.test(String(n.tipo)) ? String(n.tipo) : "jogo";
+      const tipo = /^(ctf|cruz|desv|rali|quem)$/.test(String(n.tipo)) ? String(n.tipo) : "jogo";
       const item = { tipo: tipo, sala: txt_(n.sala, 60), xp: x, acertos: Math.max(0, Math.min(1000, Math.floor(Number(n.acertos) || 0))), em: Number(n.em) || Date.now() };
       if (!out[k] || item.xp >= (Number(out[k].xp) || 0)) out[k] = item;
     });

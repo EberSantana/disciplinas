@@ -386,7 +386,7 @@
       '<p class="pt-lema">Aprenda, pratique e evolua com desafios gamificados de tecnologia.</p>' +
       '<ul class="pt-feats">' +
         "<li><b>01</b><span>Disciplinas com laborat\u00f3rios visuais, simuladores, flashcards e PBL.</span></li>" +
-        "<li><b>02</b><span>Jogos e desafios: Rali NFC, CTF, Cruzada e Desvendando.</span></li>" +
+        "<li><b>02</b><span>Jogos e desafios: Rali NFC, CTF, Cruzada, Desvendando e Quem sou eu?.</span></li>" +
         "<li><b>03</b><span>Seu progresso fica salvo e conta pontos no ranking da turma.</span></li>" +
       "</ul>" +
       '<img class="pt-ilus" src="' + BASE + 'img/hub-hero.webp" alt="" width="900" height="458">' +
