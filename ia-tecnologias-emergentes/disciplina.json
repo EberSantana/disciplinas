@@ -1,0 +1,32 @@
+{
+ "disc": "iat",
+ "nome": "IA e Tecnologias Emergentes",
+ "eixo": "Disciplina interativa · Inteligência artificial e inovação · Concursos e mercado",
+ "descricao": "Fundamentos e história da IA, aprendizado de máquina e suas métricas, redes neurais e deep learning, IA generativa e LLMs (tokens, temperatura, RAG, agentes), ética e regulação (LGPD, AI Act europeu, PL 2338/2023) e tecnologias emergentes como IoT, edge, 5G, blockchain e computação quântica. Com perceptron interativo, sorteio de tokens, blockchain que se minera e Python no navegador.",
+ "niveis": [
+  "Curioso(a)",
+  "Explorador(a) de dados",
+  "Treinador(a) de modelos",
+  "Engenheiro(a) de prompts",
+  "Especialista em IA",
+  "Inovador(a)"
+ ],
+ "passo": 400,
+ "analogia": {
+  "titulo": "Ensinar pelo exemplo",
+  "txt": "<p>Para ensinar uma criança a reconhecer cachorros, ninguém escreve uma lista de regras (“tem quatro patas, late…”). Mostra-se muitos exemplos, e ela aprende os padrões sozinha. O <b>aprendizado de máquina</b> funciona assim: em vez de programar regras, damos exemplos e o algoritmo ajusta seus parâmetros até acertar.</p><p>A <b>IA generativa</b> vai além: depois de ver bilhões de textos, ela aprende a continuar qualquer frase, um pedaço (token) por vez. Poderosa, mas não infalível: ela pode inventar com toda a confiança. Por isso estudamos também ética, regras e limites.</p>"
+ },
+ "como": [
+  "Comece cada módulo pela <b>analogia</b> e pelos <b>pontos-chave</b>; depois abra as lições.",
+  "No <b>Laboratório</b>, treine um perceptron mexendo nos pesos, calcule métricas, sorteie tokens com temperatura, rode Python no navegador e minere blocos.",
+  "O Python do laboratório precisa de internet na primeira vez que carrega.",
+  "A regulação de IA muda rápido: as datas foram conferidas em novembro de 2026.",
+  "Depois treine nos flashcards, no V ou F com justificativa e no caderno."
+ ],
+ "aulas": [
+  "<b>Unidade 1:</b> Módulos 1 e 2 (fundamentos, história e aprendizado de máquina)",
+  "<b>Unidade 2:</b> Módulos 3 e 4 (redes neurais, deep learning, IA generativa e LLMs)",
+  "<b>Unidade 3:</b> Módulos 5 e 6 (ética e regulação; IoT, blockchain, quântica e outras) + simulado"
+ ],
+ "modulos": 6
+}

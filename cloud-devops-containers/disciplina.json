@@ -1,0 +1,32 @@
+{
+ "disc": "cdc",
+ "nome": "Cloud, DevOps e Containers",
+ "eixo": "Disciplina interativa · Infraestrutura moderna · Concursos e mercado de TI",
+ "descricao": "Computação em nuvem, arquitetura e custos, virtualização, Docker, Kubernetes, DevOps, CI/CD, infraestrutura como código e SRE. Você opera um Docker e um cluster Kubernetes simulados no navegador.",
+ "niveis": [
+  "Visitante da nuvem",
+  "Usuário de SaaS",
+  "Operador(a) de contêineres",
+  "Capitão(ã) do cluster",
+  "Engenheiro(a) DevOps",
+  "SRE"
+ ],
+ "passo": 400,
+ "analogia": {
+  "titulo": "Da casa própria ao condomínio com serviços",
+  "txt": "<p>Ter um data center próprio é como ter uma casa: você compra tudo, cuida de tudo e paga mesmo quando não usa. A nuvem é como um condomínio com serviços: você aluga o espaço que precisa, aumenta ou diminui quando quiser e divide a responsabilidade com a administradora.</p><p>Os contêineres são as caixas de mudança padronizadas: o que está dentro roda igual em qualquer prédio. O Kubernetes é o síndico que distribui as caixas pelos apartamentos e repõe as que quebram. O DevOps é o jeito de a obra e a manutenção trabalharem juntas, entregando melhorias pequenas e frequentes.</p>"
+ },
+ "como": [
+  "Comece cada módulo pela <b>analogia</b> e pelos <b>pontos-chave</b>; depois abra as lições.",
+  "No <b>Laboratório</b>, digite comandos no Docker e no Kubernetes simulados. Os comandos são os mesmos do mundo real; os resultados são simulados.",
+  "As missões são marcadas sozinhas quando você faz a ação. Depois treine nos flashcards, no V ou F e no caderno.",
+  "Para praticar de verdade: instale o Docker Desktop ou use o Play with Docker e o Killercoda, que são gratuitos e rodam no navegador.",
+  "Pré-requisitos recomendados: <b>Sistemas Operacionais</b> e <b>Redes de Computadores</b>."
+ ],
+ "aulas": [
+  "<b>Unidade 1:</b> Módulos 1 e 2 (nuvem, arquitetura, disponibilidade e custos)",
+  "<b>Unidade 2:</b> Módulos 3 e 4 (virtualização, contêineres e Docker na prática)",
+  "<b>Unidade 3:</b> Módulos 5 e 6 (Kubernetes, DevOps, CI/CD, IaC e SRE) + simulado"
+ ],
+ "modulos": 6
+}

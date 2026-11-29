@@ -465,3 +465,41 @@ input[type=range]{accent-color:var(--accent)}
   .trilha-lista .nome{max-width:none;flex:1;text-align:left}
 }
 @media (prefers-reduced-motion:reduce){.trilha-lista .bola{transition:none}}
+/* sims 2026-11: docker, k8s, cpm, perceptron, tokens, blockchain */
+.dk-ed{width:100%;min-height:240px;box-sizing:border-box;background:#0E1712;color:#D7F5DF;border-radius:12px;border:1px solid var(--line);padding:12px;font:14px/1.5 "JetBrains Mono",monospace}
+.k8s-viz{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 10px}
+.k8s-no{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);min-height:96px}
+.k8s-no.caido{border-style:dashed;opacity:.6}
+.k8s-no b{display:block;font:700 13px "JetBrains Mono",monospace;margin-bottom:6px}
+.k8s-no>div{display:flex;flex-wrap:wrap;gap:6px}
+.k8s-pod{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 6px;border-radius:8px;font:700 11.5px "JetBrains Mono",monospace;color:#fff;background:#1F5135}
+.k8s-pod.st-containercreating{background:#8A5A00}.k8s-pod.st-terminating{background:#A3281E;opacity:.7}.k8s-pod.st-pending{background:#55636C}
+.tbl input.errado{border-color:var(--bad);background:var(--bad-soft)}
+.cpm-g{margin:10px 0}.cpm-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;margin:4px 0}
+.cpm-tr{position:relative;height:28px;background:var(--bg);border-radius:6px;border:1px solid var(--line)}
+.cpm-tr span{position:absolute;top:2px;bottom:2px;border-radius:5px;background:#6B8F7B;color:#fff;font:700 12px "JetBrains Mono",monospace;display:grid;place-items:center}
+.cpm-tr span.crit{background:#7A1F17}
+.cpm-tr i{position:absolute;top:8px;bottom:8px;background:repeating-linear-gradient(45deg,var(--muted) 0 4px,transparent 4px 8px);opacity:.6}
+.pc-g{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:16px;align-items:start}
+.pc-g svg,.viz .pc-g svg{width:100%;min-width:0;height:auto;border-radius:10px;border:1px solid var(--line)}
+.pc-g label{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.pc-g input[type=range]{flex:1;min-height:36px}
+@media (max-width:640px){.pc-g{grid-template-columns:1fr}}
+.tk-l{display:grid;grid-template-columns:minmax(90px,140px) 1fr 64px;gap:8px;align-items:center;margin:4px 0}
+.tk-l div{height:22px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.tk-l i{display:block;height:100%;background:var(--accent)}
+.tk-l b{font:700 13px "JetBrains Mono",monospace;text-align:right}
+.tk-l.fora{opacity:.45}.tk-l.fora span{text-decoration:line-through}
+.bc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.bc-b{display:flex;flex-direction:column;gap:6px;border:2px solid var(--ok);background:var(--ok-soft);border-radius:12px;padding:10px}
+.bc-b.ruim{border-color:var(--bad);background:var(--bad-soft)}
+.bc-b input{width:100%;box-sizing:border-box;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel);color:var(--ink);font:inherit}
+.bc-b small{font-size:13px;word-break:break-all}
+/* teste de mesa */
+.rs-g{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rs-cod{margin:0;background:#0E1712;color:#D7F5DF;border-radius:12px;padding:12px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace}
+.rs-cod span{display:block;padding:0 6px;border-radius:4px}
+.rs-cod span.on{background:#2F5D46}
+.rs-cod i{display:inline-block;width:2.2em;color:#8FB8A0;font-style:normal;user-select:none}
+.rs-g .tbl input{width:100%;min-width:56px;box-sizing:border-box;min-height:36px;font:14px "JetBrains Mono",monospace}
+.rs-g tr.on td{background:var(--ok-soft)}

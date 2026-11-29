@@ -1,0 +1,32 @@
+{
+ "disc": "lgc",
+ "nome": "LGPD, TI Pública e Contratações",
+ "eixo": "Disciplina interativa · Legislação aplicada à TI · Concursos e serviço público",
+ "descricao": "Proteção de dados pessoais com a LGPD (conceitos, princípios, bases legais, direitos, segurança, incidentes e a ANPD), a TI no setor público (governo digital, LAI, Marco Civil, dados abertos, assinatura eletrônica, acessibilidade), a Nova Lei de Licitações e as contratações de TIC pela IN SGD/ME 94/2022. Com casos para decidir, classificações e planilhas.",
+ "niveis": [
+  "Cidadão(ã) informado(a)",
+  "Titular consciente",
+  "Agente de tratamento",
+  "Encarregado(a) de dados",
+  "Agente de contratação",
+  "Gestor(a) de TIC pública"
+ ],
+ "passo": 400,
+ "analogia": {
+  "titulo": "O cofre, a vitrine e as compras do condomínio",
+  "txt": "<p>Os dados pessoais são como as chaves da casa de cada morador: quem guarda precisa ter um motivo, guardar só o necessário, proteger bem e devolver quando pedirem. Essa é a lógica da <b>LGPD</b>.</p><p>A <b>Lei de Acesso à Informação</b> é a vitrine: o que é público deve ficar à vista de todos. E a <b>Lei de Licitações</b> é o jeito de o condomínio comprar: com regras iguais para todos os fornecedores, planejamento e prestação de contas.</p>"
+ },
+ "como": [
+  "Comece cada módulo pela <b>analogia</b> e pelos <b>pontos-chave</b>; depois abra as lições.",
+  "No <b>Laboratório</b>, decida casos reais: qual a base legal, quem é controlador, se cabe dispensa de licitação, qual artefato da contratação de TIC.",
+  "Valores e prazos seguem as normas vigentes em 2026 (ex.: limites de dispensa do Decreto 12.807/2025). Antes de uma prova, confira se houve atualização.",
+  "Este material é didático e não substitui a leitura da lei nem orientação jurídica.",
+  "Depois treine nos flashcards, no V ou F com justificativa e no caderno."
+ ],
+ "aulas": [
+  "<b>Unidade 1:</b> Módulos 1, 2 e 3 (LGPD: conceitos, bases legais, direitos, segurança e ANPD)",
+  "<b>Unidade 2:</b> Módulo 4 (TI na administração pública)",
+  "<b>Unidade 3:</b> Módulos 5 e 6 (Lei 14.133/2021 e contratações de TIC) + simulado"
+ ],
+ "modulos": 6
+}

@@ -1045,4 +1045,380 @@
     I.addEventListener("keydown", function (e) { if (e.key === "Enter") { exec(I.value); I.value = ""; } });
     p("Pasta ~/projeto com index.html, estilo.css e README.md. Comece com git init.");
   });
+  /* ===================== Cloud, DevOps, Gestão e IA (2026-11) ===================== */
+
+  /* Docker simulado: imagens, contêineres, portas, volumes, build de Dockerfile e Compose. */
+  FSI.sim("docker", function (host, cfg, api) {
+    var HUB = { "hello-world": "latest", nginx: "1.27", alpine: "3.20", python: "3.12-slim", node: "22-alpine", postgres: "16", redis: "7", ubuntu: "24.04", mysql: "8.4", httpd: "2.4" };
+    var imgs = {}, cts = [], vols = {}, nets = { bridge: 1, host: 1, none: 1 }, seq = 0;
+    var DF = cfg.dockerfile || 'FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nEXPOSE 5000\nCMD ["python", "app.py"]';
+    var DC = cfg.compose || 'services:\n  web:\n    image: nginx\n    ports:\n      - "8080:80"\n  banco:\n    image: postgres\n    environment:\n      - POSTGRES_PASSWORD=segredo\n    volumes:\n      - dados:/var/lib/postgresql/data\nvolumes:\n  dados:';
+    host.innerHTML = '<div class="dk-tabs sim-bar"><button type="button" class="btn sec" data-tab="t" aria-pressed="true">Terminal</button><button type="button" class="btn sec" data-tab="d" aria-pressed="false">Dockerfile</button><button type="button" class="btn sec" data-tab="c" aria-pressed="false">docker-compose.yml</button></div>' +
+      '<div data-pane="t"><div class="term" role="log" aria-live="polite" data-o></div><div class="term-in"><span>~/app$</span><input type="text" data-cin spellcheck="false" autocomplete="off" aria-label="Comando docker"></div></div>' +
+      '<div data-pane="d" hidden><label class="instr" for="dk-df-' + cfg.id + '">Edite o Dockerfile e depois, no terminal, rode <code>docker build -t minha-app .</code></label><textarea id="dk-df-' + cfg.id + '" class="dk-ed" spellcheck="false" data-df></textarea></div>' +
+      '<div data-pane="c" hidden><label class="instr" for="dk-dc-' + cfg.id + '">Edite o arquivo e rode <code>docker compose up -d</code> no terminal.</label><textarea id="dk-dc-' + cfg.id + '" class="dk-ed" spellcheck="false" data-dc></textarea></div>' +
+      '<p class="instr">Comandos: <code>docker pull</code>, <code>run</code> (<code>-d</code>, <code>--name</code>, <code>-p</code>, <code>-e</code>, <code>-v</code>), <code>ps [-a]</code>, <code>images</code>, <code>logs</code>, <code>exec</code>, <code>stop</code>, <code>start</code>, <code>rm [-f]</code>, <code>rmi</code>, <code>build</code>, <code>volume</code>, <code>network</code>, <code>compose up -d</code>/<code>down</code>/<code>ps</code>, <code>curl localhost:PORTA</code>, <code>clear</code>, <code>help</code>.</p>';
+    var O = $("[data-o]", host), I = $("[data-cin]", host);
+    $("[data-df]", host).value = DF; $("[data-dc]", host).value = DC;
+    $$("[data-tab]", host).forEach(function (b) {
+      b.onclick = function () { var t = b.getAttribute("data-tab"); $$("[data-tab]", host).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); $$("[data-pane]", host).forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== t; }); };
+    });
+    function p(t, cl) { O.insertAdjacentHTML("beforeend", '<div class="tl ' + (cl || "") + '">' + esc(t) + "</div>"); O.scrollTop = O.scrollHeight; }
+    function hex(n) { seq++; return ((seq * 2654435761 + n * 40503) >>> 0).toString(16).padStart(8, "0") + "a1c3"; }
+    function nomeAuto() { var a = ["feliz", "rapido", "sabio", "calmo", "bravo"], b = ["turing", "lovelace", "hopper", "dijkstra", "torvalds"]; return a[seq % 5] + "_" + b[(seq * 3) % 5]; }
+    function acha(x) { return cts.filter(function (c) { return c.nome === x || c.id.indexOf(x) === 0; })[0]; }
+    function ref(i) { var p2 = i.split(":"); return { n: p2[0], t: p2[1] || (HUB[p2[0]] && i.indexOf(":") < 0 ? "latest" : p2[1] || "latest") }; }
+    function temImg(n, t) { return imgs[n + ":" + t] || imgs[n + ":latest"] || (t === "latest" && Object.keys(imgs).some(function (k) { return k.split(":")[0] === n; })); }
+    function pull(n, t, quieto) {
+      if (!HUB[n] && !imgs[n + ":" + t]) { p("Error response from daemon: pull access denied for " + n + ", repository does not exist", "er"); return false; }
+      if (!imgs[n + ":" + t]) { if (!quieto) p("Unable to find image '" + n + ":" + t + "' locally"); p(t + ": Pulling from library/" + n + "\nDigest: sha256:" + hex(3) + hex(4) + "\nStatus: Downloaded newer image for " + n + ":" + t); imgs[n + ":" + t] = { tam: { nginx: "192MB", alpine: "7.8MB", python: "124MB", node: "155MB", postgres: "438MB", redis: "117MB", ubuntu: "78MB", mysql: "583MB", httpd: "148MB", "hello-world": "13kB" }[n] || "100MB", id: hex(5).slice(0, 12) }; api.ev(cfg.id + ":pull"); }
+      return true;
+    }
+    function portaLivre(h) { return !cts.some(function (c) { return c.on && c.portas.some(function (x) { return x[0] === h; }); }); }
+    function run(args, origem) {
+      var o = { d: false, nome: null, portas: [], env: [], vols: [], rm: false }, k = 0;
+      while (k < args.length && /^-/.test(args[k])) {
+        var a = args[k];
+        if (a === "-d" || a === "--detach") o.d = true;
+        else if (a === "--rm") o.rm = true;
+        else if (a === "-it" || a === "-i" || a === "-t") o.it = true;
+        else if (a === "--name") o.nome = args[++k];
+        else if (a === "-p" || a === "--publish") { var pp = (args[++k] || "").split(":"); if (pp.length !== 2 || isNaN(+pp[0]) || isNaN(+pp[1])) { p("invalid publish spec: use -p PORTA_HOST:PORTA_CONTEINER (ex.: -p 8080:80)", "er"); return; } o.portas.push([+pp[0], +pp[1]]); }
+        else if (a === "-e" || a === "--env") o.env.push(args[++k]);
+        else if (a === "-v" || a === "--volume") o.vols.push(args[++k]);
+        else if (a === "--network") o.net = args[++k];
+        else { p("unknown flag: " + a, "er"); return; }
+        k++;
+      }
+      var im = args[k]; if (!im) { p('"docker run" requires at least 1 argument. Ex.: docker run -d -p 8080:80 nginx', "er"); return; }
+      var r = ref(im); if (!temImg(r.n, r.t) && !pull(r.n, r.t)) return;
+      if (o.nome && cts.some(function (c) { return c.nome === o.nome; })) { p('Conflict. The container name "/' + o.nome + '" is already in use.', "er"); return; }
+      for (var q = 0; q < o.portas.length; q++) if (!portaLivre(o.portas[q][0])) { p("Error: Bind for 0.0.0.0:" + o.portas[q][0] + " failed: port is already allocated", "er"); return; }
+      if (o.net && !nets[o.net]) { p("Error: network " + o.net + " not found", "er"); return; }
+      o.vols.forEach(function (v) { var nm = v.split(":")[0]; if (nm && nm[0] !== "/" && nm[0] !== ".") vols[nm] = 1; });
+      var c = { id: hex(7), nome: o.nome || nomeAuto(), img: r.n + ":" + r.t, base: r.n, portas: o.portas, env: o.env, vols: o.vols, on: true, logs: [], net: o.net || "bridge", origem: origem || "" };
+      if (r.n === "hello-world") { c.on = false; c.logs = ["Hello from Docker!", "This message shows that your installation appears to be working correctly."]; cts.push(c); c.logs.forEach(function (l) { p(l); }); api.ev(cfg.id + ":run"); if (o.rm) cts.splice(cts.indexOf(c), 1); return c; }
+      if (r.n === "postgres" && !o.env.some(function (e) { return /^POSTGRES_PASSWORD=/.test(e); })) { c.on = false; c.logs = ["Error: Database is uninitialized and superuser password is not specified.", "You must specify POSTGRES_PASSWORD to a non-empty value for the superuser."]; cts.push(c); if (!o.d) c.logs.forEach(function (l) { p(l, "er"); }); else p(c.id); api.ev(cfg.id + ":run"); return c; }
+      c.logs = r.n === "nginx" || r.n === "httpd" ? ["/docker-entrypoint.sh: Configuration complete; ready for start up", "start worker processes"] : r.n === "postgres" ? ["database system is ready to accept connections"] : r.n === "redis" ? ["Ready to accept connections tcp"] : imgs[r.n + ":" + r.t] && imgs[r.n + ":" + r.t].app ? [" * Running on http://0.0.0.0:" + (imgs[r.n + ":" + r.t].expose || 5000)] : ["(processo iniciado)"];
+      if (["alpine", "ubuntu", "python", "node"].indexOf(r.n) >= 0 && !o.it && !(imgs[r.n + ":" + r.t] || {}).app) { c.on = false; c.logs = ["(o processo principal terminou na hora: não havia nada para rodar)"]; }
+      cts.push(c);
+      if (o.d) p(c.id + "e9f0" + hex(8).slice(0, 8)); else c.logs.forEach(function (l) { p(l); });
+      if (!c.on && !o.d) p("(o contêiner saiu: um contêiner vive enquanto o processo principal estiver rodando)", "dir");
+      api.ev(cfg.id + ":run"); if (o.portas.length) api.ev(cfg.id + ":porta"); if (o.vols.length) api.ev(cfg.id + ":volume"); if (o.env.length) api.ev(cfg.id + ":env");
+      return c;
+    }
+    function tabelaPs(todos) {
+      var L = cts.filter(function (c) { return todos || c.on; });
+      var h = "CONTAINER ID   IMAGE              STATUS      PORTS                  NAMES";
+      L.forEach(function (c) { h += "\n" + c.id.slice(0, 12) + "   " + (c.img + "                 ").slice(0, 17) + "  " + ((c.on ? "Up" : "Exited") + "          ").slice(0, 10) + "  " + (c.portas.map(function (x) { return "0.0.0.0:" + x[0] + "->" + x[1] + "/tcp"; }).join(",") + "                       ").slice(0, 23) + c.nome; });
+      p(h);
+    }
+    function build(tag) {
+      var linhas = $("[data-df]", host).value.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l && l[0] !== "#"; });
+      if (!linhas.length || !/^FROM\s+\S+/i.test(linhas[0])) { p("ERROR: failed to solve: the Dockerfile must begin with a FROM instruction", "er"); return; }
+      var base = linhas[0].split(/\s+/)[1], r = ref(base); if (!temImg(r.n, r.t) && !HUB[r.n] && !imgs[base]) { p("ERROR: pull access denied for " + r.n, "er"); return; }
+      var ok = ["FROM", "RUN", "COPY", "ADD", "WORKDIR", "ENV", "EXPOSE", "CMD", "ENTRYPOINT", "USER", "ARG", "LABEL", "HEALTHCHECK", "VOLUME"], expose = null, temCmd = false, usuario = null, avisos = [];
+      p("[+] Building " + (linhas.length * 0.7).toFixed(1) + "s (" + linhas.length + "/" + linhas.length + ") FINISHED");
+      for (var i = 0; i < linhas.length; i++) {
+        var ins = linhas[i].split(/\s+/)[0].toUpperCase();
+        if (ok.indexOf(ins) < 0) { p(" => ERROR [" + (i + 1) + "/" + linhas.length + "] " + linhas[i] + "\nERROR: unknown instruction: " + ins, "er"); return; }
+        if (ins === "EXPOSE") expose = +linhas[i].split(/\s+/)[1];
+        if (ins === "CMD" || ins === "ENTRYPOINT") temCmd = true;
+        if (ins === "USER") usuario = linhas[i].split(/\s+/)[1];
+        if (ins === "COPY" && /COPY\s+\.\s+\./i.test(linhas[i]) && linhas.slice(i + 1).some(function (l) { return /^RUN\s+pip install/i.test(l); })) avisos.push("Você copia todo o código ANTES de instalar as dependências: qualquer mudança no código invalida o cache da camada do pip install.");
+        p(" => [" + (i + 1) + "/" + linhas.length + "] " + linhas[i] + (i && i % 3 === 0 ? "   CACHED" : ""));
+      }
+      if (!temCmd) avisos.push("Sem CMD/ENTRYPOINT: o contêiner não saberá o que executar ao iniciar.");
+      if (!usuario) avisos.push("Boa prática: crie um usuário e use USER para não rodar como root.");
+      var t = tag.indexOf(":") < 0 ? tag + ":latest" : tag;
+      imgs[t] = { tam: (60 + linhas.length * 9) + "MB", id: hex(9).slice(0, 12), app: temCmd, expose: expose };
+      p(" => exporting to image\n => => naming to docker.io/library/" + t);
+      avisos.forEach(function (a) { p("⚠ " + a, "dir"); });
+      api.ev(cfg.id + ":build"); if (usuario) api.ev(cfg.id + ":user");
+    }
+    function compose(sub) {
+      var txt = $("[data-dc]", host).value, sv = {}, atual = null, chave = null, sec = null;
+      txt.split("\n").forEach(function (l) {
+        if (!l.trim() || /^\s*#/.test(l)) return;
+        var ind = l.match(/^\s*/)[0].length, t = l.trim();
+        if (ind === 0) { sec = t.replace(":", ""); atual = null; return; }
+        if (sec !== "services") return;
+        if (ind === 2 && /:$/.test(t)) { atual = t.slice(0, -1); sv[atual] = { portas: [], env: [], vols: [] }; chave = null; return; }
+        if (!atual) return;
+        if (ind === 4) { var m = t.match(/^(\w+):\s*(.*)$/); if (m) { chave = m[1]; if (m[2]) sv[atual][chave] = m[2].replace(/["']/g, ""); } return; }
+        if (ind >= 6 && /^-/.test(t)) { var v = t.slice(1).trim().replace(/["']/g, ""); if (chave === "ports") sv[atual].portas.push(v); else if (chave === "environment") sv[atual].env.push(v); else if (chave === "volumes") sv[atual].vols.push(v); else if (chave === "depends_on") (sv[atual].dep = sv[atual].dep || []).push(v); }
+      });
+      var nomes = Object.keys(sv);
+      if (sub === "up") {
+        if (!nomes.length) { p("no service selected: confira a indentação (2 espaços por nível) e a seção services:", "er"); return; }
+        var proj = "app", falhou = false;
+        nomes.forEach(function (n) { if (!sv[n].image && !sv[n].build) { p("service " + n + " has neither an image nor a build context specified", "er"); falhou = true; } });
+        if (falhou) return;
+        p("[+] Running " + (nomes.length + 1) + "/" + (nomes.length + 1) + "\n ✔ Network " + proj + "_default  Created"); nets[proj + "_default"] = 1;
+        nomes.forEach(function (n) {
+          var ja = acha(proj + "-" + n + "-1"); if (ja) { ja.on = true; p(" ✔ Container " + ja.nome + "  Running"); return; }
+          var a = ["-d", "--name", proj + "-" + n + "-1", "--network", proj + "_default"];
+          sv[n].portas.forEach(function (x) { a.push("-p", x); }); sv[n].env.forEach(function (x) { a.push("-e", x); }); sv[n].vols.forEach(function (x) { a.push("-v", x); });
+          a.push(sv[n].image || "minha-app");
+          var mudo = O.innerHTML; var c = run(a, "compose"); O.innerHTML = mudo;
+          if (c) p(" ✔ Container " + c.nome + "  " + (c.on ? "Started" : "Exited (veja docker compose logs)"));
+        });
+        api.ev(cfg.id + ":compose");
+      } else if (sub === "down") {
+        var n0 = cts.length; cts = cts.filter(function (c) { if (c.origem === "compose") { p(" ✔ Container " + c.nome + "  Removed"); return false; } return true; });
+        if (n0 === cts.length) p("(nada para remover)"); else { p(" ✔ Network app_default  Removed\n(os volumes nomeados continuam: use down -v para apagá-los)"); delete nets.app_default; api.ev(cfg.id + ":down"); }
+      } else if (sub === "ps") tabelaPs(true);
+      else p("use: docker compose up -d | docker compose down | docker compose ps", "er");
+    }
+    function exec(cmd) {
+      var a = cmd.trim(), w = a.split(/\s+/), m; p("~/app$ " + a, "pr"); if (!a) return;
+      if (a === "clear") { O.innerHTML = ""; return; }
+      if (a === "help") { p("Experimente: docker run hello-world · docker run -d --name web -p 8080:80 nginx · curl localhost:8080 · docker ps · docker logs web · docker stop web"); return; }
+      if ((m = /^curl\s+(?:http:\/\/)?(?:localhost|127\.0\.0\.1):(\d+)/.exec(a))) {
+        var po = +m[1], c = cts.filter(function (x) { return x.on && x.portas.some(function (y) { return y[0] === po; }); })[0];
+        if (!c) { p("curl: (7) Failed to connect to localhost port " + po + ": Connection refused", "er"); return; }
+        var cp = c.portas.filter(function (y) { return y[0] === po; })[0][1];
+        if ((c.base === "nginx" && cp === 80) || (c.base === "httpd" && cp === 80)) { p(c.base === "nginx" ? "<!DOCTYPE html><title>Welcome to nginx!</title> ... If you see this page, the nginx web server is successfully installed." : "<html><body><h1>It works!</h1></body></html>"); api.ev(cfg.id + ":curl"); return; }
+        var im = imgs[c.img]; if (im && im.app && (!im.expose || im.expose === cp)) { p("Olá do contêiner " + c.nome + "!"); api.ev(cfg.id + ":curl"); return; }
+        p("curl: (56) Recv failure: Connection reset by peer  ← a porta do contêiner (" + cp + ") não é a porta em que o serviço escuta", "er"); return;
+      }
+      if (w[0] !== "docker") { p(w[0] + ": command not found", "er"); return; }
+      var s = w[1];
+      if (s === "--version" || s === "version") { p("Docker version 27.3.1 (simulado)"); return; }
+      if (s === "pull") { if (!w[2]) { p('"docker pull" requires exactly 1 argument', "er"); return; } var r = ref(w[2]); if (temImg(r.n, r.t) && imgs[r.n + ":" + r.t]) { p(r.t + ": Pulling from library/" + r.n + "\nStatus: Image is up to date for " + r.n + ":" + r.t); return; } pull(r.n, r.t, true); return; }
+      if (s === "images" || (s === "image" && w[2] === "ls")) { var ks = Object.keys(imgs); p("REPOSITORY        TAG          IMAGE ID       SIZE" + ks.map(function (k) { var q = k.split(":"); return "\n" + (q[0] + "                 ").slice(0, 17) + " " + (q[1] + "            ").slice(0, 12) + " " + imgs[k].id + "   " + imgs[k].tam; }).join("")); api.ev(cfg.id + ":images"); return; }
+      if (s === "run") { run(w.slice(2)); return; }
+      if (s === "ps") { tabelaPs(w[2] === "-a" || w[2] === "--all"); api.ev(cfg.id + ":ps"); return; }
+      if (s === "logs") { var c1 = acha(w[w.length - 1] || ""); if (!c1) { p("Error: No such container: " + (w[2] || ""), "er"); return; } p(c1.logs.join("\n") || "(sem saída)"); api.ev(cfg.id + ":logs"); return; }
+      if (s === "stop" || s === "start" || s === "restart") { var c2 = acha(w[2] || ""); if (!c2) { p("Error: No such container: " + (w[2] || ""), "er"); return; } if (s !== "stop" && c2.portas.some(function (y) { return !portaLivre(y[0]) && !c2.on; })) { p("Error: port is already allocated", "er"); return; } c2.on = s !== "stop" ? !/^(alpine|ubuntu)$/.test(c2.base) && !(c2.base === "postgres" && !c2.env.some(function (e) { return /^POSTGRES_PASSWORD=/.test(e); })) : false; p(w[2]); api.ev(cfg.id + ":" + s); return; }
+      if (s === "rm") { var f = w[2] === "-f", alvo = w[f ? 3 : 2], c3 = acha(alvo || ""); if (!c3) { p("Error: No such container: " + (alvo || ""), "er"); return; } if (c3.on && !f) { p("Error response from daemon: cannot remove container \"/" + c3.nome + "\": container is running: stop the container before removing or force remove", "er"); return; } cts.splice(cts.indexOf(c3), 1); p(alvo); api.ev(cfg.id + ":rm"); return; }
+      if (s === "rmi") { var ii = w[2] || "", key = ii.indexOf(":") < 0 ? Object.keys(imgs).filter(function (k) { return k.split(":")[0] === ii; })[0] : ii; if (!key || !imgs[key]) { p("Error: No such image: " + ii, "er"); return; } if (cts.some(function (c) { return c.img === key; })) { p("Error response from daemon: conflict: unable to remove repository reference \"" + key + "\" - container is using its referenced image", "er"); return; } delete imgs[key]; p("Untagged: " + key + "\nDeleted: sha256:" + hex(11)); return; }
+      if (s === "exec") { var k = 2; while (/^-/.test(w[k] || "")) k++; var c4 = acha(w[k] || ""); if (!c4) { p("Error: No such container: " + (w[k] || ""), "er"); return; } if (!c4.on) { p("Error response from daemon: container " + c4.id.slice(0, 12) + " is not running", "er"); return; } var cc = w.slice(k + 1).join(" "); p(cc === "env" ? ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin", "HOSTNAME=" + c4.id.slice(0, 12)].concat(c4.env).join("\n") : cc === "hostname" ? c4.id.slice(0, 12) : /^ls/.test(cc) ? "bin  dev  etc  home  lib  proc  root  sys  tmp  usr  var" : cc === "whoami" ? "root" : /^(sh|bash)$/.test(cc) ? "(um shell interativo abriria aqui; use exec com um comando, ex.: env)" : "(executado: " + cc + ")"); api.ev(cfg.id + ":exec"); return; }
+      if (s === "build") { var ti = w.indexOf("-t"); if (ti < 0 || !w[ti + 1] || w[w.length - 1] !== ".") { p('use: docker build -t nome-da-imagem .   (o ponto final é o contexto: a pasta atual)', "er"); return; } build(w[ti + 1]); return; }
+      if (s === "volume") { if (w[2] === "create" && w[3]) { vols[w[3]] = 1; p(w[3]); api.ev(cfg.id + ":volume"); return; } if (w[2] === "ls") { p("DRIVER    VOLUME NAME" + Object.keys(vols).map(function (v) { return "\nlocal     " + v; }).join("")); return; } p("use: docker volume create NOME | docker volume ls", "er"); return; }
+      if (s === "network") { if (w[2] === "create" && w[3]) { nets[w[3]] = 1; p(hex(12)); api.ev(cfg.id + ":rede"); return; } if (w[2] === "ls") { p("NAME" + Object.keys(nets).map(function (v) { return "\n" + v; }).join("")); return; } p("use: docker network create NOME | docker network ls", "er"); return; }
+      if (s === "compose") { compose(w[2] === "up" ? "up" : w[2]); return; }
+      p("docker: '" + (s || "") + "' is not a docker command (neste simulador). Digite help.", "er");
+    }
+    I.addEventListener("keydown", function (e) { if (e.key === "Enter") { exec(I.value); I.value = ""; } });
+    p("Docker simulado pronto. Comece com: docker run hello-world");
+  });
+
+  /* Kubernetes simulado: deployment, pods em nós, escala, autocura, service, rolling update e HPA. */
+  FSI.sim("k8s", function (host, cfg, api) {
+    var nos = [{ n: "no-1", ok: true }, { n: "no-2", ok: true }, { n: "no-3", ok: true }], deps = {}, svcs = {}, pods = [], seq = 0, hpa = null, carga = 20;
+    host.innerHTML = '<div class="k8s-viz" data-v aria-live="polite"></div><div class="sim-bar"><button type="button" class="btn sec" data-fail>Derrubar o nó 2</button><button type="button" class="btn sec" data-load>Aumentar a carga (+40% CPU)</button><button type="button" class="btn sec" data-calm>Normalizar a carga</button></div>' +
+      '<div class="term" role="log" aria-live="polite" data-o></div><div class="term-in"><span>$</span><input type="text" data-cin spellcheck="false" autocomplete="off" aria-label="Comando kubectl"></div>' +
+      '<p class="instr">Comandos: <code>kubectl create deployment web --image=nginx:1.26 --replicas=3</code>, <code>get pods|deployments|nodes|services|hpa</code>, <code>scale deployment web --replicas=5</code>, <code>delete pod NOME</code>, <code>expose deployment web --port=80 --type=LoadBalancer</code>, <code>set image deployment/web nginx=nginx:1.27</code>, <code>rollout status|undo deployment/web</code>, <code>autoscale deployment web --min=2 --max=8 --cpu-percent=50</code>, <code>describe pod NOME</code>.</p>';
+    var O = $("[data-o]", host), I = $("[data-cin]", host), V = $("[data-v]", host);
+    function p(t, cl) { O.insertAdjacentHTML("beforeend", '<div class="tl ' + (cl || "") + '">' + esc(t) + "</div>"); O.scrollTop = O.scrollHeight; }
+    function sufixo() { seq++; return ((seq * 2654435761) >>> 0).toString(36).slice(0, 5); }
+    function noLivre() { var ok = nos.filter(function (x) { return x.ok; }); ok.sort(function (a, b) { return pods.filter(function (q) { return q.no === a.n; }).length - pods.filter(function (q) { return q.no === b.n; }).length; }); return ok[0]; }
+    function cria(d) { var no = noLivre(); var pd = { nome: d.nome + "-" + d.rs + "-" + sufixo(), dep: d.nome, img: d.img, no: no ? no.n : null, st: no ? "ContainerCreating" : "Pending", idade: 0 }; pods.push(pd); return pd; }
+    function reconcilia() {
+      Object.keys(deps).forEach(function (k) {
+        var d = deps[k], meus = pods.filter(function (q) { return q.dep === k && q.st !== "Terminating"; });
+        while (meus.length < d.rep) meus.push(cria(d));
+        while (meus.length > d.rep) { var x = meus.pop(); x.st = "Terminating"; }
+      });
+    }
+    function tick() {
+      pods = pods.filter(function (q) { return q.st !== "Terminating" || (q.idade++ < 1); });
+      pods.forEach(function (q) { q.idade++; if (q.st === "ContainerCreating" && q.idade > 1) q.st = "Running"; if (q.st === "Pending") { var no = noLivre(); if (no) { q.no = no.n; q.st = "ContainerCreating"; q.idade = 0; } } });
+      Object.keys(deps).forEach(function (k) { var d = deps[k]; if (d.rolando) { var velhos = pods.filter(function (q) { return q.dep === k && q.img !== d.img && q.st !== "Terminating"; }); if (velhos.length) { var nv = cria(d); nv.img = d.img; velhos[0].st = "Terminating"; } else { d.rolando = false; p("deployment \"" + k + "\" successfully rolled out"); api.ev(cfg.id + ":rollout"); } } });
+      if (hpa && deps[hpa.dep]) { var d2 = deps[hpa.dep], uso = Math.round(carga * 3 / Math.max(1, d2.rep)) * 10 / 10, alvo = Math.min(hpa.max, Math.max(hpa.min, Math.ceil(d2.rep * uso / hpa.cpu))); hpa.uso = uso; if (alvo !== d2.rep) { p("HPA: uso médio de CPU " + uso + "% (alvo " + hpa.cpu + "%) → réplicas " + d2.rep + " → " + alvo, "dir"); if (alvo > d2.rep) api.ev(cfg.id + ":hpa"); d2.rep = alvo; } }
+      reconcilia(); desenha();
+    }
+    function desenha() {
+      V.innerHTML = nos.map(function (no) {
+        var ps = pods.filter(function (q) { return q.no === no.n; });
+        return '<div class="k8s-no' + (no.ok ? "" : " caido") + '"><b>' + no.n + (no.ok ? "" : " · NotReady") + "</b><div>" + (ps.map(function (q) { return '<span class="k8s-pod st-' + q.st.toLowerCase() + '" title="' + esc(q.nome + " · " + q.img + " · " + q.st) + '">' + esc(q.img.split(":")[1] || "") + "</span>"; }).join("") || '<small>sem pods</small>') + "</div></div>";
+      }).join("") + (pods.some(function (q) { return q.st === "Pending"; }) ? '<p class="instr">Pods Pending: nenhum nó disponível.</p>' : "") + (Object.keys(svcs).length ? '<p class="instr">Service ' + Object.keys(svcs).map(function (s) { return "<b>" + esc(s) + "</b> (" + esc(svcs[s].tipo) + ") → " + pods.filter(function (q) { return q.dep === svcs[s].dep && q.st === "Running"; }).length + " pods prontos"; }).join(", ") + "</p>" : "") + (hpa ? '<p class="instr">HPA: carga ' + carga + "% · réplicas " + (deps[hpa.dep] ? deps[hpa.dep].rep : 0) + " (min " + hpa.min + ", máx " + hpa.max + ")</p>" : "");
+    }
+    function opt(w, nome) { for (var i = 0; i < w.length; i++) { var m = new RegExp("^--" + nome + "=(.+)$").exec(w[i]); if (m) return m[1]; } return null; }
+    function exec(cmd) {
+      var a = cmd.trim(), w = a.split(/\s+/), m; p("$ " + a, "pr"); if (!a) return;
+      if (a === "clear") { O.innerHTML = ""; return; }
+      if (w[0] !== "kubectl") { p(w[0] + ": command not found", "er"); return; }
+      var v = w[1];
+      if (v === "create" && w[2] === "deployment" && w[3]) {
+        var img = opt(w, "image"); if (!img) { p("error: required flag(s) \"image\" not set", "er"); return; } if (deps[w[3]]) { p('error: deployments.apps "' + w[3] + '" already exists', "er"); return; }
+        deps[w[3]] = { nome: w[3], img: img.indexOf(":") < 0 ? img + ":latest" : img, rep: +(opt(w, "replicas") || 1), rs: sufixo().slice(0, 4), hist: [] }; reconcilia(); p("deployment.apps/" + w[3] + " created"); api.ev(cfg.id + ":create"); desenha(); return;
+      }
+      if (v === "get") {
+        var r = (w[2] || "").replace(/s$/, "");
+        if (r === "pod" || r === "po") { p("NAME" + "                         " + "READY   STATUS              NODE" + pods.map(function (q) { return "\n" + (q.nome + "                              ").slice(0, 29) + (q.st === "Running" ? "1/1" : "0/1") + "     " + (q.st + "                    ").slice(0, 20) + (q.no || "<none>"); }).join("")); api.ev(cfg.id + ":getpods"); return; }
+        if (r === "deployment" || r === "deploy") { p("NAME   READY   UP-TO-DATE   AVAILABLE" + Object.keys(deps).map(function (k) { var pr = pods.filter(function (q) { return q.dep === k && q.st === "Running"; }).length; return "\n" + k + "    " + pr + "/" + deps[k].rep + "     " + deps[k].rep + "            " + pr; }).join("")); return; }
+        if (r === "node" || r === "no") { p("NAME   STATUS" + nos.map(function (x) { return "\n" + x.n + "   " + (x.ok ? "Ready" : "NotReady"); }).join("")); return; }
+        if (r === "service" || r === "svc") { p("NAME         TYPE           PORT(S)" + "\nkubernetes   ClusterIP      443/TCP" + Object.keys(svcs).map(function (k) { return "\n" + (k + "           ").slice(0, 12) + " " + (svcs[k].tipo + "              ").slice(0, 14) + " " + svcs[k].porta + (svcs[k].tipo === "ClusterIP" ? "/TCP" : ":3" + (1000 + svcs[k].porta) + "/TCP"); }).join("")); return; }
+        if (r === "hpa") { p(hpa ? "NAME   REFERENCE        TARGETS        MINPODS   MAXPODS   REPLICAS\n" + hpa.dep + "    Deployment/" + hpa.dep + "   " + (hpa.uso || 0) + "%/" + hpa.cpu + "%   " + hpa.min + "         " + hpa.max + "         " + (deps[hpa.dep] || {}).rep : "No resources found"); return; }
+        p('error: the server doesn\'t have a resource type "' + (w[2] || "") + '"', "er"); return;
+      }
+      if (v === "scale" && /^deploy/.test(w[2] || "") && w[3]) { var d = deps[w[3]], n = opt(w, "replicas"); if (!d) { p('Error from server (NotFound): deployments.apps "' + w[3] + '" not found', "er"); return; } if (n == null || isNaN(+n)) { p("error: --replicas=COUNT is required", "er"); return; } d.rep = +n; reconcilia(); desenha(); p("deployment.apps/" + w[3] + " scaled"); api.ev(cfg.id + ":scale"); return; }
+      if ((m = /^scale\s+deployment\/(\S+)/.exec(w.slice(1).join(" ")))) { exec("kubectl scale deployment " + m[1] + " " + w.slice(3).join(" ")); return; }
+      if (v === "delete" && w[2] === "pod" && w[3]) { var pd = pods.filter(function (q) { return q.nome === w[3]; })[0]; if (!pd) { p('Error from server (NotFound): pods "' + w[3] + '" not found', "er"); return; } pd.st = "Terminating"; reconcilia(); desenha(); p('pod "' + w[3] + '" deleted'); p("(o ReplicaSet percebeu que faltou uma réplica e já criou outro pod: autocura)", "dir"); api.ev(cfg.id + ":heal"); return; }
+      if (v === "delete" && /^deploy/.test(w[2] || "") && w[3]) { if (!deps[w[3]]) { p("Error from server (NotFound)", "er"); return; } delete deps[w[3]]; pods.forEach(function (q) { if (q.dep === w[3]) q.st = "Terminating"; }); desenha(); p('deployment.apps "' + w[3] + '" deleted'); return; }
+      if (v === "expose" && /^deploy/.test(w[2] || "") && w[3]) { if (!deps[w[3]]) { p("Error from server (NotFound)", "er"); return; } var tp = opt(w, "type") || "ClusterIP", pt = +(opt(w, "port") || 80); svcs[w[3]] = { dep: w[3], tipo: tp, porta: pt }; desenha(); p("service/" + w[3] + " exposed" + (tp === "LoadBalancer" ? "\n(o provedor de nuvem cria um balanceador com IP externo)" : tp === "ClusterIP" ? "\n(acessível só de dentro do cluster)" : "")); api.ev(cfg.id + ":expose"); return; }
+      if (v === "set" && w[2] === "image" && (m = /^deployment\/(\S+)$/.exec(w[3] || "")) && w[4]) { var d3 = deps[m[1]]; if (!d3) { p("Error from server (NotFound)", "er"); return; } var ni = w[4].split("=")[1]; if (!ni) { p("error: use CONTAINER=IMAGEM, ex.: nginx=nginx:1.27", "er"); return; } d3.hist.push(d3.img); d3.img = ni; d3.rolando = true; p("deployment.apps/" + m[1] + " image updated\n(rolling update: os pods novos sobem um a um antes de os antigos saírem)"); return; }
+      if (v === "rollout" && (m = /^deployment\/(\S+)$/.exec(w[3] || ""))) { var d4 = deps[m[1]]; if (!d4) { p("Error from server (NotFound)", "er"); return; } if (w[2] === "status") { p(d4.rolando ? "Waiting for deployment \"" + m[1] + "\" rollout to finish..." : "deployment \"" + m[1] + "\" successfully rolled out"); return; } if (w[2] === "undo") { if (!d4.hist.length) { p("error: no rollout history found", "er"); return; } d4.img = d4.hist.pop(); d4.rolando = true; p("deployment.apps/" + m[1] + " rolled back"); api.ev(cfg.id + ":undo"); return; } }
+      if (v === "autoscale" && /^deploy/.test(w[2] || "") && w[3]) { if (!deps[w[3]]) { p("Error from server (NotFound)", "er"); return; } hpa = { dep: w[3], min: +(opt(w, "min") || 1), max: +(opt(w, "max") || 5), cpu: +(opt(w, "cpu-percent") || 80) }; p("horizontalpodautoscaler.autoscaling/" + w[3] + " autoscaled\n(agora use o botão \"Aumentar a carga\")"); desenha(); api.ev(cfg.id + ":autoscale"); return; }
+      if (v === "describe" && w[2] === "pod" && w[3]) { var q = pods.filter(function (x) { return x.nome === w[3]; })[0]; if (!q) { p("Error from server (NotFound)", "er"); return; } p("Name: " + q.nome + "\nNode: " + (q.no || "<none>") + "\nImage: " + q.img + "\nStatus: " + q.st + "\nControlled By: ReplicaSet/" + q.dep + "-" + deps[q.dep].rs + "\nEvents: Scheduled → Pulling → Pulled → Created → Started"); return; }
+      if (v === "apply") { p("(neste simulador, use os comandos imperativos: create, scale, expose…). Na vida real, prefira arquivos YAML com kubectl apply -f.", "dir"); return; }
+      p("error: comando não reconhecido neste simulador", "er");
+    }
+    $("[data-fail]", host).onclick = function () { var n2 = nos[1]; n2.ok = !n2.ok; this.textContent = n2.ok ? "Derrubar o nó 2" : "Religar o nó 2"; if (!n2.ok) { var afet = pods.filter(function (q) { return q.no === "no-2"; }); afet.forEach(function (q) { q.st = "Terminating"; }); p("no-2 ficou NotReady: " + afet.length + " pod(s) perdidos; o controlador recria nos nós saudáveis.", "dir"); reconcilia(); if (afet.length) api.ev(cfg.id + ":nodefail"); } desenha(); };
+    $("[data-load]", host).onclick = function () { carga = Math.min(400, carga + 40); p("Carga de tráfego: " + carga + "% de CPU somada entre os pods", "dir"); };
+    $("[data-calm]", host).onclick = function () { carga = 20; p("Carga normalizada (20%)", "dir"); };
+    I.addEventListener("keydown", function (e) { if (e.key === "Enter") { exec(I.value); I.value = ""; } });
+    var timer = setInterval(function () { if (!document.body.contains(host)) { clearInterval(timer); return; } tick(); }, 1500);
+    desenha(); p("Cluster com 3 nós pronto. Comece com: kubectl create deployment web --image=nginx:1.26 --replicas=3");
+  });
+
+  /* Caminho crítico (CPM): ida, volta, folgas e "e se". */
+  FSI.sim("cpm", function (host, cfg, api) {
+    var T = cfg.tarefas.map(function (t) { return { id: t.id, n: t.n, d: t.d, d0: t.d, dep: t.dep || [] }; });
+    function calc() {
+      var by = {}; T.forEach(function (t) { by[t.id] = t; t.es = t.ef = t.ls = t.lf = null; });
+      var feitos = 0, voltas = 0;
+      while (feitos < T.length && voltas++ < 50) T.forEach(function (t) { if (t.es != null) return; if (t.dep.every(function (d) { return by[d].ef != null; })) { t.es = t.dep.reduce(function (m, d) { return Math.max(m, by[d].ef); }, 0); t.ef = t.es + t.d; feitos++; } });
+      var fim = T.reduce(function (m, t) { return Math.max(m, t.ef); }, 0);
+      for (var k = T.length - 1, v2 = 0; v2 < 50; v2++) T.forEach(function (t) { if (t.lf != null) return; var suc = T.filter(function (s) { return s.dep.indexOf(t.id) >= 0; }); if (suc.every(function (s) { return s.ls != null; })) { t.lf = suc.length ? suc.reduce(function (m, s) { return Math.min(m, s.ls); }, Infinity) : fim; t.ls = t.lf - t.d; } });
+      T.forEach(function (t) { t.f = t.ls - t.es; });
+      return fim;
+    }
+    host.innerHTML = '<p class="instr"><b>Passo 1 (ida):</b> preencha o início mais cedo (IC) e o término mais cedo (TC) de cada tarefa. IC = maior TC entre as predecessoras (0 se não houver); TC = IC + duração.</p><div class="tbl-wrap"><table class="tbl" data-t></table></div><div class="sim-bar"><button type="button" class="btn" data-ida>Conferir a ida</button><button type="button" class="btn sec" data-crit>Conferir o caminho crítico</button></div><div class="sim-out" data-out aria-live="polite">Preencha e confira.</div><div data-g></div><div class="sim-bar" data-wi hidden><label>E se a tarefa <select data-wt></select> durar <input type="number" min="1" max="60" data-wd> dias?</label><button type="button" class="btn sec" data-wr>Recalcular</button></div>';
+    var out = $("[data-out]", host);
+    function tabela() {
+      $("[data-t]", host).innerHTML = "<thead><tr><th>Tarefa</th><th>Descrição</th><th class=\"num\">Duração</th><th>Depende de</th><th class=\"num\">IC</th><th class=\"num\">TC</th><th>Crítica?</th></tr></thead><tbody>" + T.map(function (t, i) { return "<tr><td><b>" + esc(t.id) + "</b></td><td>" + esc(t.n) + '</td><td class="num">' + t.d + "</td><td>" + (t.dep.join(", ") || "—") + '</td><td><input type="number" min="0" aria-label="IC de ' + esc(t.id) + '" data-es="' + i + '"></td><td><input type="number" min="0" aria-label="TC de ' + esc(t.id) + '" data-ef="' + i + '"></td><td><input type="checkbox" aria-label="' + esc(t.id) + ' é crítica" data-cr="' + i + '"></td></tr>'; }).join("") + "</tbody>";
+    }
+    function gantt(fim) {
+      var esc2 = 100 / fim;
+      $("[data-g]", host).innerHTML = '<div class="cpm-g">' + T.map(function (t) { return '<div class="cpm-l"><b>' + esc(t.id) + '</b><div class="cpm-tr"><span class="' + (t.f === 0 ? "crit" : "") + '" style="left:' + (t.es * esc2) + "%;width:" + (t.d * esc2) + '%">' + t.d + "d</span>" + (t.f > 0 ? '<i style="left:' + (t.ef * esc2) + "%;width:" + (t.f * esc2) + '%" title="folga"></i>' : "") + "</div></div>"; }).join("") + '<p class="instr">Duração do projeto: <b>' + fim + " dias</b>. Barras escuras = caminho crítico; listras = folga.</p></div>";
+    }
+    tabela();
+    $("[data-ida]", host).onclick = function () {
+      calc(); var err = [];
+      T.forEach(function (t, i) { var es = $('[data-es="' + i + '"]', host), ef = $('[data-ef="' + i + '"]', host); var ok = +es.value === t.es && es.value !== "" && +ef.value === t.ef && ef.value !== ""; es.classList.toggle("errado", !ok); ef.classList.toggle("errado", !ok); if (!ok) err.push(t.id); });
+      if (err.length) { out.className = "sim-out bad"; out.innerHTML = "Revise: <b>" + err.join(", ") + "</b>. Lembre: com mais de uma predecessora, o IC é o <b>maior</b> TC entre elas."; return; }
+      out.className = "sim-out ok"; out.innerHTML = "Ida correta! O projeto termina no dia <b>" + T.reduce(function (m, t) { return Math.max(m, t.ef); }, 0) + "</b>. Agora marque as tarefas críticas (folga zero)."; api.ev(cfg.id + ":ida");
+    };
+    $("[data-crit]", host).onclick = function () {
+      var fim = calc(), err = T.filter(function (t, i) { return $('[data-cr="' + i + '"]', host).checked !== (t.f === 0); });
+      if (err.length) { out.className = "sim-out bad"; out.innerHTML = "Ainda não. Crítica é a tarefa cuja folga (TT − TC) é zero: qualquer atraso nela atrasa o projeto inteiro."; return; }
+      out.className = "sim-out ok"; out.innerHTML = "Caminho crítico: <b>" + T.filter(function (t) { return t.f === 0; }).map(function (t) { return t.id; }).join(" → ") + "</b>. Teste o “e se” abaixo."; gantt(fim); api.ev(cfg.id + ":critico");
+      var wi = $("[data-wi]", host); wi.hidden = false; $("[data-wt]", host).innerHTML = T.map(function (t, i) { return '<option value="' + i + '">' + esc(t.id) + "</option>"; }).join(""); $("[data-wd]", host).value = T[0].d;
+    };
+    $("[data-wt]", host) && host.addEventListener("change", function (e) { if (e.target.hasAttribute("data-wt")) $("[data-wd]", host).value = T[+e.target.value].d; });
+    $("[data-wr]", host).onclick = function () {
+      var i = +$("[data-wt]", host).value, antes = calc(), t = T[i], f0 = t.f; t.d = Math.max(1, +$("[data-wd]", host).value || t.d); var fim = calc();
+      out.className = "sim-out"; out.innerHTML = "Com " + esc(t.id) + " durando " + t.d + " dias, o projeto passa de " + antes + " para <b>" + fim + " dias</b>. " + (fim === antes ? "Não mudou: a tarefa tinha folga de " + f0 + " dia(s), que absorveu a mudança." : fim > antes ? "Atrasou: a tarefa é (ou passou a ser) crítica." : "Adiantou: encurtar o caminho crítico encurta o projeto (até outro caminho virar crítico).");
+      gantt(fim); api.ev(cfg.id + ":whatif");
+    };
+  });
+
+  /* Perceptron: pesos, viés, fronteira de decisão e treinamento. */
+  FSI.sim("perceptron", function (host, cfg, api) {
+    var DS = cfg.conjuntos || {
+      AND: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]],
+      OR: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]],
+      XOR: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]],
+      "Aprovação (nota × frequência)": [[0.9, 0.95, 1], [0.7, 0.9, 1], [0.8, 0.6, 1], [0.3, 0.9, 0], [0.5, 0.4, 0], [0.2, 0.3, 0], [0.65, 0.8, 1], [0.4, 0.7, 0], [0.95, 0.5, 1], [0.15, 0.85, 0]]
+    }, nomes = Object.keys(DS), atual = nomes[0], w = [0.2, -0.4], b = 0.1, ep = 0;
+    host.innerHTML = '<div class="sim-bar"><label>Dados <select data-ds>' + nomes.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") + '</select></label></div><div class="pc-g"><svg viewBox="-0.2 -0.2 1.4 1.4" role="img" aria-label="Pontos e fronteira de decisão" data-sv></svg><div><label>w1 <input type="range" min="-2" max="2" step="0.05" data-w1></label><label>w2 <input type="range" min="-2" max="2" step="0.05" data-w2></label><label>viés b <input type="range" min="-2" max="2" step="0.05" data-b></label><p class="instr">Saída = 1 se w1·x1 + w2·x2 + b &gt; 0. A reta é onde a soma vale zero.</p><div class="sim-bar"><button type="button" class="btn" data-tr>Treinar 1 época</button><button type="button" class="btn sec" data-t10>Treinar 10 épocas</button><button type="button" class="btn sec" data-rs>Zerar</button></div></div></div><div class="sim-out" data-out aria-live="polite"></div>';
+    var out = $("[data-out]", host), sv = $("[data-sv]", host);
+    function pred(x) { return w[0] * x[0] + w[1] * x[1] + b > 0 ? 1 : 0; }
+    function desenha() {
+      $("[data-w1]", host).value = w[0]; $("[data-w2]", host).value = w[1]; $("[data-b]", host).value = b;
+      var D = DS[atual], ac = D.filter(function (x) { return pred(x) === x[2]; }).length, linha = "";
+      if (Math.abs(w[1]) > 1e-6) { var y0 = (-b - w[0] * -0.2) / w[1], y1 = (-b - w[0] * 1.2) / w[1]; linha = '<line x1="-0.2" y1="' + (1 - y0) + '" x2="1.2" y2="' + (1 - y1) + '" stroke="var(--accent)" stroke-width="0.02"/>'; }
+      else if (Math.abs(w[0]) > 1e-6) { var xv = -b / w[0]; linha = '<line x1="' + xv + '" y1="-0.2" x2="' + xv + '" y2="1.2" stroke="var(--accent)" stroke-width="0.02"/>'; }
+      sv.innerHTML = '<rect x="-0.2" y="-0.2" width="1.4" height="1.4" fill="var(--bg)"/><line x1="0" y1="1" x2="1.1" y2="1" stroke="var(--line)" stroke-width="0.008"/><line x1="0" y1="1" x2="0" y2="-0.1" stroke="var(--line)" stroke-width="0.008"/>' + linha + D.map(function (x) { var ok = pred(x) === x[2]; return '<g><circle cx="' + x[0] + '" cy="' + (1 - x[1]) + '" r="0.045" fill="' + (x[2] ? "#1F5BB5" : "#C2410C") + '" stroke="' + (ok ? "none" : "var(--bad)") + '" stroke-width="0.02"/>' + (x[2] ? "" : '<rect x="' + (x[0] - 0.02) + '" y="' + (1 - x[1] - 0.006) + '" width="0.04" height="0.012" fill="#fff"/>') + "</g>"; }).join("");
+      out.className = "sim-out" + (ac === D.length ? " ok" : ""); out.innerHTML = "Acertos: <b>" + ac + "/" + D.length + "</b> · w1 = " + w[0].toFixed(2) + ", w2 = " + w[1].toFixed(2) + ", b = " + b.toFixed(2) + (ep ? " · épocas: " + ep : "") + (atual === "XOR" && ep >= 10 && ac < 4 ? '<br>O XOR não é <b>linearmente separável</b>: nenhuma reta separa as classes. Por isso precisamos de redes com camadas ocultas.' : "") + '<br><small>Azul = classe 1 · laranja com traço = classe 0 · contorno vermelho = erro.</small>';
+      if (ac === D.length) api.ev(cfg.id + (ep ? ":treinou" : ":manual"));
+      if (atual === "XOR" && ep >= 10) api.ev(cfg.id + ":xor");
+    }
+    function epoca() { var lr = 0.2; DS[atual].forEach(function (x) { var e = x[2] - pred(x); w[0] += lr * e * x[0]; w[1] += lr * e * x[1]; b += lr * e; }); w = w.map(function (v) { return Math.max(-2, Math.min(2, v)); }); b = Math.max(-2, Math.min(2, b)); ep++; }
+    ["w1", "w2", "b"].forEach(function (k, i) { $("[data-" + k + "]", host).oninput = function () { var v = +this.value; if (i < 2) w[i] = v; else b = v; ep = 0; desenha(); }; });
+    $("[data-ds]", host).onchange = function () { atual = this.value; ep = 0; desenha(); };
+    $("[data-tr]", host).onclick = function () { epoca(); desenha(); };
+    $("[data-t10]", host).onclick = function () { for (var i = 0; i < 10; i++) epoca(); desenha(); };
+    $("[data-rs]", host).onclick = function () { w = [0.2, -0.4]; b = 0.1; ep = 0; desenha(); };
+    desenha();
+  });
+
+  /* Próximo token: softmax, temperatura e top-p. */
+  FSI.sim("tokens", function (host, cfg, api) {
+    var C = cfg.cenarios || [{ ctx: "O professor pediu para a turma entregar o", toks: [["trabalho", 3.2], ["relatório", 2.6], ["projeto", 2.4], ["caderno", 1.5], ["celular", 0.4], ["abacaxi", -1.5]] }, { ctx: "Para proteger a senha no banco de dados, use", toks: [["hash", 3.0], ["bcrypt", 2.7], ["criptografia", 2.2], ["texto puro", 0.1], ["post-it", -1.2]] }];
+    var ci = 0, T = 1, P = 1, usouT = false;
+    host.innerHTML = '<div class="sim-bar"><label>Contexto <select data-c>' + C.map(function (c, i) { return '<option value="' + i + '">' + esc(c.ctx) + " …</option>"; }).join("") + '</select></label></div><div class="sim-bar"><label>Temperatura <input type="range" min="0.1" max="2" step="0.1" value="1" data-t> <b data-tv>1.0</b></label><label>top-p <input type="range" min="0.1" max="1" step="0.05" value="1" data-p> <b data-pv>1.00</b></label></div><div data-bars></div><div class="sim-bar"><button type="button" class="btn" data-g>Gerar 10 continuações</button></div><div class="sim-out" data-out aria-live="polite">O modelo dá uma pontuação (logit) a cada token possível. O softmax transforma as pontuações em probabilidades.</div>';
+    function probs() {
+      var L = C[ci].toks, mx = Math.max.apply(null, L.map(function (x) { return x[1] / T; })), ex = L.map(function (x) { return Math.exp(x[1] / T - mx); }), s = ex.reduce(function (a, b) { return a + b; }, 0);
+      var pr = L.map(function (x, i) { return { t: x[0], p: ex[i] / s }; }).sort(function (a, b) { return b.p - a.p; }), ac = 0;
+      pr.forEach(function (x) { x.fora = ac >= P - 1e-9; ac += x.p; });
+      var sv = pr.filter(function (x) { return !x.fora; }).reduce(function (a, x) { return a + x.p; }, 0); pr.forEach(function (x) { x.q = x.fora ? 0 : x.p / sv; });
+      return pr;
+    }
+    function desenha() {
+      $("[data-tv]", host).textContent = T.toFixed(1); $("[data-pv]", host).textContent = P.toFixed(2);
+      $("[data-bars]", host).innerHTML = probs().map(function (x) { return '<div class="tk-l' + (x.fora ? " fora" : "") + '"><span>' + esc(x.t) + '</span><div><i style="width:' + (x.q * 100).toFixed(1) + '%"></i></div><b>' + (x.q * 100).toFixed(1) + "%</b></div>"; }).join("");
+    }
+    $("[data-c]", host).onchange = function () { ci = +this.value; desenha(); };
+    $("[data-t]", host).oninput = function () { T = +this.value; desenha(); if (!usouT) { usouT = true; } if (T <= 0.3 || T >= 1.5) api.ev(cfg.id + ":temp"); };
+    $("[data-p]", host).oninput = function () { P = +this.value; desenha(); if (P <= 0.6) api.ev(cfg.id + ":topp"); };
+    $("[data-g]", host).onclick = function () {
+      var pr = probs(), res = [];
+      for (var k = 0; k < 10; k++) { var r = Math.random(), a = 0; for (var j = 0; j < pr.length; j++) { a += pr[j].q; if (r <= a) { res.push(pr[j].t); break; } } if (res.length <= k) res.push(pr[0].t); }
+      var dist = {}; res.forEach(function (t) { dist[t] = (dist[t] || 0) + 1; });
+      $("[data-out]", host).innerHTML = "<b>" + esc(C[ci].ctx) + "</b> → " + res.map(esc).join(" · ") + "<br><small>" + Object.keys(dist).length + " token(s) diferente(s) em 10 tentativas, com temperatura " + T.toFixed(1) + ". " + (T < 0.5 ? "Temperatura baixa: respostas quase sempre iguais (mais previsível)." : T > 1.3 ? "Temperatura alta: mais variedade, e mais chance de escolhas estranhas." : "Temperatura média: equilíbrio entre variedade e coerência.") + "</small>";
+      api.ev(cfg.id + ":gerou");
+    };
+    desenha();
+  });
+
+  /* Blockchain: blocos encadeados por hash, mineração (prova de trabalho) e adulteração. */
+  FSI.sim("blockchain", function (host, cfg, api) {
+    var DIF = cfg.dificuldade || 3, Z = "0".repeat(DIF), adulterou = false;
+    var B = (cfg.blocos || ["Gênese", "Ana paga 10 para Bia", "Bia paga 4 para Caio", "Caio paga 1 para Ana"]).map(function (d, i) { return { n: i + 1, dados: d, nonce: 0, prev: "", hash: "" }; });
+    host.innerHTML = '<p class="instr">Cada bloco guarda o hash do anterior. Um bloco é válido quando o seu hash começa com <b>' + Z + '</b> (prova de trabalho). Mine os blocos em ordem; depois altere os dados de um bloco do meio.</p><div class="bc" data-bc></div><div class="sim-out" data-out aria-live="polite"></div>';
+    function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }); }
+    function txt(k) { return B[k].n + "|" + B[k].nonce + "|" + B[k].dados + "|" + B[k].prev; }
+    function refaz() { var k = 0; return (function passo() { if (k >= B.length) return Promise.resolve(); B[k].prev = k ? B[k - 1].hash : "0".repeat(64); return sha(txt(k)).then(function (h) { B[k].hash = h; k++; return passo(); }); })(); }
+    function valido(k) { return B[k].hash.indexOf(Z) === 0 && (k === 0 || B[k].prev === B[k - 1].hash); }
+    function desenha() {
+      $("[data-bc]", host).innerHTML = B.map(function (b, k) { var ok = valido(k); return '<div class="bc-b ' + (ok ? "ok" : "ruim") + '"><b>Bloco ' + b.n + (ok ? " ✔" : " ✘") + '</b><label>Dados <input type="text" value="' + esc(b.dados) + '" data-d="' + k + '"></label><small>Nonce: ' + b.nonce + "</small><small>Anterior: <code>" + b.prev.slice(0, 14) + "…</code></small><small>Hash: <code>" + b.hash.slice(0, 14) + '…</code></small><button type="button" class="btn sec" data-m="' + k + '">Minerar</button></div>'; }).join("");
+      var todos = B.every(function (b, k) { return valido(k); }), out = $("[data-out]", host);
+      out.className = "sim-out" + (todos ? " ok" : ""); out.innerHTML = todos ? (adulterou ? "Cadeia válida de novo, mas só porque você reminerou todos os blocos depois do alterado. Numa rede real, você competiria com milhares de nós honestos: por isso a adulteração é impraticável." : "Cadeia válida!") : "Há blocos inválidos (✘). Um bloco fica inválido se o hash não tiver o prefixo exigido ou se o “anterior” não bater com o hash do bloco de trás.";
+      if (todos && adulterou) api.ev(cfg.id + ":reparou");
+      $$("[data-d]", host).forEach(function (inp) { inp.onchange = function () { var k = +inp.getAttribute("data-d"); B[k].dados = inp.value; if (k > 0) { adulterou = true; api.ev(cfg.id + ":adulterou"); } refaz().then(desenha); }; });
+      $$("[data-m]", host).forEach(function (bt) { bt.onclick = function () { var k = +bt.getAttribute("data-m"); bt.disabled = true; bt.textContent = "Minerando…"; minera(k).then(function (t) { api.ev(cfg.id + ":minerou"); refaz().then(function () { desenha(); $("[data-out]", host).insertAdjacentHTML("afterbegin", "Bloco " + (k + 1) + " minerado em " + t + " tentativas. "); }); }); }; });
+    }
+    function minera(k) {
+      var tent = 0; B[k].prev = k ? B[k - 1].hash : "0".repeat(64); B[k].nonce = 0;
+      return new Promise(function (ok) { (function lote() { var fim = tent + 300, ps = []; for (; tent < fim; tent++) ps.push(sha(B[k].n + "|" + tent + "|" + B[k].dados + "|" + B[k].prev)); Promise.all(ps).then(function (hs) { for (var j = 0; j < hs.length; j++) if (hs[j].indexOf(Z) === 0) { B[k].nonce = fim - 300 + j; B[k].hash = hs[j]; ok(fim - 300 + j + 1); return; } if (tent > 200000) { ok(tent); return; } setTimeout(lote, 0); }); })(); });
+    }
+    refaz().then(desenha);
+  });
+
+  /* Teste de mesa (rastreamento): o aluno preenche o valor das variáveis depois de cada passo. */
+  FSI.sim("rastreio", function (host, cfg, api) {
+    var V = cfg.vars, P = cfg.passos;
+    host.innerHTML = '<div class="rs-g"><pre class="rs-cod" aria-label="Código"><code>' + cfg.codigo.split("\n").map(function (l, i) { return '<span data-l="' + (i + 1) + '"><i>' + (i + 1) + "</i>" + esc(l || " ") + "</span>"; }).join("\n") + '</code></pre><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Passo</th><th>Linha</th>' + V.map(function (v) { return "<th><code>" + esc(v) + "</code></th>"; }).join("") + (cfg.saida ? "<th>Saída</th>" : "") + "</tr></thead><tbody>" +
+      P.map(function (p, i) { return '<tr data-p="' + i + '"><td>' + (i + 1) + '</td><td class="num">' + p.l + "</td>" + V.map(function (v) { return '<td><input type="text" aria-label="Valor de ' + esc(v) + " no passo " + (i + 1) + '" data-c="' + i + "|" + esc(v) + '" spellcheck="false" autocomplete="off"></td>'; }).join("") + (cfg.saida ? '<td><input type="text" aria-label="Saída no passo ' + (i + 1) + '" data-c="' + i + '|_out" spellcheck="false" autocomplete="off"></td>' : "") + "</tr>"; }).join("") +
+      '</tbody></table></div></div><p class="instr">Escreva o valor de cada variável <b>depois</b> que a linha do passo é executada. Deixe em branco a variável que ainda não existe. ' + (cfg.saida ? "Na coluna Saída, escreva o que o print mostra naquele passo (ou deixe em branco)." : "") + '</p><div class="sim-bar"><button type="button" class="btn" data-ok>Conferir</button><button type="button" class="btn sec" data-ver>Mostrar o passo a passo</button></div><div class="sim-out" data-out aria-live="polite">Siga a execução linha por linha, como o computador faria.</div>';
+    var out = $("[data-out]", host);
+    function norm(x) { return String(x == null ? "" : x).trim().replace(/^["']|["']$/g, "").replace(",", ".").toLowerCase(); }
+    function realce(i) { $$("[data-l]", host).forEach(function (s) { s.classList.toggle("on", i != null && +s.getAttribute("data-l") === P[i].l); }); $$("tr[data-p]", host).forEach(function (r) { r.classList.toggle("on", +r.getAttribute("data-p") === i); }); }
+    host.addEventListener("focusin", function (e) { var c = e.target.getAttribute && e.target.getAttribute("data-c"); if (c) realce(+c.split("|")[0]); });
+    $("[data-ok]", host).onclick = function () {
+      var erros = 0, primeiro = null;
+      P.forEach(function (p, i) { V.concat(cfg.saida ? ["_out"] : []).forEach(function (v) { var inp = $('[data-c="' + i + "|" + v + '"]', host), esp = v === "_out" ? (p.out || "") : (p.v[v] == null ? "" : p.v[v]), ok = norm(inp.value) === norm(esp); inp.classList.toggle("errado", !ok); if (!ok) { erros++; if (primeiro === null) primeiro = i; } }); });
+      if (erros) { out.className = "sim-out bad"; out.innerHTML = erros + " célula(s) diferente(s). Comece revendo o passo <b>" + (primeiro + 1) + "</b> (linha " + P[primeiro].l + ")." + (P[primeiro].dica ? " Dica: " + esc(P[primeiro].dica) : ""); realce(primeiro); return; }
+      out.className = "sim-out ok"; out.innerHTML = "Teste de mesa perfeito! " + (cfg.fim || ""); realce(null); api.ev(cfg.id + ":ok");
+    };
+    $("[data-ver]", host).onclick = function () {
+      P.forEach(function (p, i) { V.forEach(function (v) { $('[data-c="' + i + "|" + v + '"]', host).value = p.v[v] == null ? "" : p.v[v]; }); if (cfg.saida) $('[data-c="' + i + '|_out"]', host).value = p.out || ""; });
+      out.className = "sim-out"; out.innerHTML = "Resposta revelada. Apague e tente refazer sem olhar."; api.ev(cfg.id + ":viu");
+    };
+  });
+
 })();
