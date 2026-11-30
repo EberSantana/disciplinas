@@ -792,10 +792,22 @@
   {
    "id": "material-complementar",
    "nome": "Material Complementar",
-   "versao": "b7bb9571da",
-   "bytes": 7169,
+   "versao": "6a5facf315",
+   "bytes": 7342,
    "arquivos": [
     "material-complementar/index.html"
+   ],
+   "externos": [
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+   ]
+  },
+  {
+   "id": "laboratorios",
+   "nome": "Laboratórios",
+   "versao": "11c2db723d",
+   "bytes": 41182,
+   "arquivos": [
+    "laboratorios/index.html"
    ],
    "externos": [
     "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"

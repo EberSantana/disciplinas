@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR" data-a11y-cores>
+<head>
+<meta charset="utf-8">
+<script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}.grp{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}.grp summary{cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:18px}.grp summary small{color:var(--muted);font-weight:400}.grp ul{list-style:none;margin:0;padding:0 12px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.grp li a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:inherit;height:100%}.grp li a:hover,.grp li a:focus-visible{border-color:var(--accent);outline:none}.grp li .tp{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--accent)}.grp li small{color:var(--muted)}#q{width:100%;max-width:460px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin:6px 0 14px}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratórios</title>
+<meta name="description" content="Todos os laboratórios do portal: simuladores, consoles e placas em 3D para praticar no navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>:root{--bg:#EEF2F0;--panel:#fff;--ink:#16261C;--ink-2:#3F4F5B;--muted:#5B6871;--line:#D5DDDA;--accent:#1F5135;--side:#16261C;--side-ink:#DCE5EA}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0F171D;--panel:#16222B;--ink:#E4ECEF;--ink-2:#B8C6CD;--muted:#8699A4;--line:#2A3A45;--accent:#6BAA68;--side:#0B140E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+header{background:var(--side);color:var(--side-ink);padding-inline:clamp(16px,5vw,64px);padding-block:40px 36px}
+.wrap{max-width:1040px;margin:0 auto}
+.back{display:inline-block;color:var(--accent);text-decoration:none;font-size:15px;margin-bottom:14px}
+.back:hover{text-decoration:underline}
+.eyebrow{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header .eyebrow,header .back{color:#7FBF7A}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(36px,6vw,58px);line-height:1.05;margin:8px 0 10px;color:#fff;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#B8C6CD}
+main{padding-inline:clamp(16px,5vw,64px);padding-block:28px 64px}
+h2.sec{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;margin:18px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+a.card{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:inherit}
+a.card:hover,a.card:focus-visible{border-color:var(--accent);outline:none}
+a.card h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28px;margin:0;line-height:1.1;text-wrap:balance}
+a.card p{margin:0;color:var(--ink-2);font-size:15.5px}
+a.card .go{margin-top:auto;padding-top:6px;font-weight:600;color:var(--accent)}
+.meta{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
+footer{color:var(--muted);font-size:14px;margin-top:32px}
+</style>
+<script src="../aparencia.js"></script>
+<script src="../barra-hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1F5135">
+<script src="../offline.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="back" href="../">← Todas as disciplinas</a>
+  <span class="eyebrow">Praticar no navegador</span>
+  <h1>Laboratórios</h1>
+  <p>Todos os laboratórios do portal num só lugar: 5 ambientes dedicados e 104 simuladores e consoles espalhados pelas disciplinas.</p>
+</div></header>
+<main><div class="wrap">
+  <h2 class="sec">Ambientes dedicados</h2>
+  <div class="grid">
+    <a class="card" href="../../PyNetSec/">
+      <span class="meta">50 missões · Python, Redes, Linux e Segurança</span>
+      <h2>PyNetSec</h2>
+      <p>Missões práticas no navegador: Python, terminal Linux, redes e segurança, com o seu progresso individual.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="../laboratorio-3d/esp32-lab-3d.html">
+      <span class="meta">Placa em 3D</span>
+      <h2>ESP32 Lab 3D</h2>
+      <p>Gire a placa, monte o circuito e programe o ESP32 direto no navegador.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="../laboratorio-3d/microbit-lab-3d.html">
+      <span class="meta">Placa em 3D</span>
+      <h2>micro:bit Lab 3D</h2>
+      <p>Explore o micro:bit em 3D e rode o seu código no simulador.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="https://learn-arduino-red.vercel.app/pt/">
+      <span class="meta">Placa em 3D · site externo</span>
+      <h2>Aprenda Arduino em 3D</h2>
+      <p>Aprenda Arduino montando o circuito em 3D.</p>
+      <span class="go">Abrir →</span>
+    </a>
+    <a class="card" href="https://learn-esp32.vercel.app/">
+      <span class="meta">Placa em 3D · site externo</span>
+      <h2>Aprenda ESP32 em 3D</h2>
+      <p>Roteiro de estudo do ESP32 em 3D.</p>
+      <span class="go">Abrir →</span>
+    </a>
+  </div>
+  <h2 class="sec" style="margin-top:28px">Laboratórios das disciplinas</h2>
+  <label for="q" class="meta">Filtrar por nome, tipo ou disciplina</label><br>
+  <input id="q" type="search" autocomplete="off" placeholder="Ex.: SQL, Docker, terminal, planilha…">
+  <p id="vazio" class="meta" hidden>Nenhum laboratório encontrado.</p>
+  <details class="grp" data-g>
+    <summary><span>Algoritmos e Lógica com Python</span><small>17 laboratórios</small></summary>
+    <ul>
+      <li data-b="algoritmos e lógica com python teste de mesa: o carrinho de compras teste de mesa primeiros programas"><a href="../algoritmos-logica-python/modulo-1.html"><b>Teste de mesa: o carrinho de compras</b><span class="tp">Teste de mesa</span><small>Módulo 1 · Primeiros programas</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: primeiros programas python primeiros programas"><a href="../algoritmos-logica-python/modulo-1.html"><b>Console Python: primeiros programas</b><span class="tp">Python</span><small>Módulo 1 · Primeiros programas</small></a></li>
+      <li data-b="algoritmos e lógica com python teste de mesa: strings e lógica teste de mesa tipos, operadores e entrada"><a href="../algoritmos-logica-python/modulo-2.html"><b>Teste de mesa: strings e lógica</b><span class="tp">Teste de mesa</span><small>Módulo 2 · Tipos, operadores e entrada</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: entrada e conversão python tipos, operadores e entrada"><a href="../algoritmos-logica-python/modulo-2.html"><b>Console Python: entrada e conversão</b><span class="tp">Python</span><small>Módulo 2 · Tipos, operadores e entrada</small></a></li>
+      <li data-b="algoritmos e lógica com python teste de mesa: frete grátis teste de mesa condições"><a href="../algoritmos-logica-python/modulo-3.html"><b>Teste de mesa: frete grátis</b><span class="tp">Teste de mesa</span><small>Módulo 3 · Condições</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: decisões python condições"><a href="../algoritmos-logica-python/modulo-3.html"><b>Console Python: decisões</b><span class="tp">Python</span><small>Módulo 3 · Condições</small></a></li>
+      <li data-b="algoritmos e lógica com python teste de mesa: somando os pares teste de mesa repetições"><a href="../algoritmos-logica-python/modulo-4.html"><b>Teste de mesa: somando os pares</b><span class="tp">Teste de mesa</span><small>Módulo 4 · Repetições</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: repetições python repetições"><a href="../algoritmos-logica-python/modulo-4.html"><b>Console Python: repetições</b><span class="tp">Python</span><small>Módulo 4 · Repetições</small></a></li>
+      <li data-b="algoritmos e lógica com python teste de mesa: fila e pilha teste de mesa listas, dicionários e tuplas"><a href="../algoritmos-logica-python/modulo-5.html"><b>Teste de mesa: fila e pilha</b><span class="tp">Teste de mesa</span><small>Módulo 5 · Listas, dicionários e tuplas</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: listas e dicionários python listas, dicionários e tuplas"><a href="../algoritmos-logica-python/modulo-5.html"><b>Console Python: listas e dicionários</b><span class="tp">Python</span><small>Módulo 5 · Listas, dicionários e tuplas</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: strings python trabalhando com strings"><a href="../algoritmos-logica-python/modulo-6.html"><b>Console Python: strings</b><span class="tp">Python</span><small>Módulo 6 · Trabalhando com strings</small></a></li>
+      <li data-b="algoritmos e lógica com python teste de mesa: uma função com desconto teste de mesa funções e módulos"><a href="../algoritmos-logica-python/modulo-7.html"><b>Teste de mesa: uma função com desconto</b><span class="tp">Teste de mesa</span><small>Módulo 7 · Funções e módulos</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: funções python funções e módulos"><a href="../algoritmos-logica-python/modulo-7.html"><b>Console Python: funções</b><span class="tp">Python</span><small>Módulo 7 · Funções e módulos</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: arquivos python arquivos"><a href="../algoritmos-logica-python/modulo-8.html"><b>Console Python: arquivos</b><span class="tp">Python</span><small>Módulo 8 · Arquivos</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: classes python classes e objetos"><a href="../algoritmos-logica-python/modulo-9.html"><b>Console Python: classes</b><span class="tp">Python</span><small>Módulo 9 · Classes e objetos</small></a></li>
+      <li data-b="algoritmos e lógica com python console sql: a escola sql banco de dados e próximos passos"><a href="../algoritmos-logica-python/modulo-10.html"><b>Console SQL: a escola</b><span class="tp">SQL</span><small>Módulo 10 · Banco de dados e próximos passos</small></a></li>
+      <li data-b="algoritmos e lógica com python console python: resultados como listas de tuplas python banco de dados e próximos passos"><a href="../algoritmos-logica-python/modulo-10.html"><b>Console Python: resultados como listas de tuplas</b><span class="tp">Python</span><small>Módulo 10 · Banco de dados e próximos passos</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Programação 1</span><small>8 laboratórios</small></summary>
+    <ul>
+      <li data-b="programação 1 console python: print e texto python algoritmos e o primeiro programa"><a href="../programacao-1/modulo-1.html"><b>Console Python: print e texto</b><span class="tp">Python</span><small>Módulo 1 · Algoritmos e o primeiro programa</small></a></li>
+      <li data-b="programação 1 console python: variáveis e entrada python variáveis, tipos e entrada de dados"><a href="../programacao-1/modulo-2.html"><b>Console Python: variáveis e entrada</b><span class="tp">Python</span><small>Módulo 2 · Variáveis, tipos e entrada de dados</small></a></li>
+      <li data-b="programação 1 console python: decisões python decisão: if, elif e else"><a href="../programacao-1/modulo-3.html"><b>Console Python: decisões</b><span class="tp">Python</span><small>Módulo 3 · Decisão: if, elif e else</small></a></li>
+      <li data-b="programação 1 console python: laços python repetição: while e for"><a href="../programacao-1/modulo-4.html"><b>Console Python: laços</b><span class="tp">Python</span><small>Módulo 4 · Repetição: while e for</small></a></li>
+      <li data-b="programação 1 console python: listas e strings python listas, matrizes e strings"><a href="../programacao-1/modulo-5.html"><b>Console Python: listas e strings</b><span class="tp">Python</span><small>Módulo 5 · Listas, matrizes e strings</small></a></li>
+      <li data-b="programação 1 console python: funções python funções"><a href="../programacao-1/modulo-6.html"><b>Console Python: funções</b><span class="tp">Python</span><small>Módulo 6 · Funções</small></a></li>
+      <li data-b="programação 1 console python: dicionários, erros e arquivos python dicionários, registros, erros e arquivos"><a href="../programacao-1/modulo-7.html"><b>Console Python: dicionários, erros e arquivos</b><span class="tp">Python</span><small>Módulo 7 · Dicionários, registros, erros e arquivos</small></a></li>
+      <li data-b="programação 1 console python: classes e módulos python classes, objetos e módulos"><a href="../programacao-1/modulo-8.html"><b>Console Python: classes e módulos</b><span class="tp">Python</span><small>Módulo 8 · Classes, objetos e módulos</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Programação Web</span><small>9 laboratórios</small></summary>
+    <ul>
+      <li data-b="programação web console python: http é texto python como a web funciona"><a href="../programacao-web/modulo-1.html"><b>Console Python: HTTP é texto</b><span class="tp">Python</span><small>Módulo 1 · Como a web funciona</small></a></li>
+      <li data-b="programação web console flask: suas primeiras rotas python primeiro servidor com flask"><a href="../programacao-web/modulo-2.html"><b>Console Flask: suas primeiras rotas</b><span class="tp">Python</span><small>Módulo 2 · Primeiro servidor com Flask</small></a></li>
+      <li data-b="programação web console flask: templates e formulários python templates e formulários"><a href="../programacao-web/modulo-3.html"><b>Console Flask: templates e formulários</b><span class="tp">Python</span><small>Módulo 3 · Templates e formulários</small></a></li>
+      <li data-b="programação web console flask: organização e erros python organização do projeto e mvc"><a href="../programacao-web/modulo-4.html"><b>Console Flask: organização e erros</b><span class="tp">Python</span><small>Módulo 4 · Organização do projeto e MVC</small></a></li>
+      <li data-b="programação web console flask: sessão e login python sessões, cookies e autenticação"><a href="../programacao-web/modulo-5.html"><b>Console Flask: sessão e login</b><span class="tp">Python</span><small>Módulo 5 · Sessões, cookies e autenticação</small></a></li>
+      <li data-b="programação web console sql: a loja da escola sql banco de dados e dao"><a href="../programacao-web/modulo-6.html"><b>Console SQL: a loja da escola</b><span class="tp">SQL</span><small>Módulo 6 · Banco de dados e DAO</small></a></li>
+      <li data-b="programação web console flask: dao e rotas python banco de dados e dao"><a href="../programacao-web/modulo-6.html"><b>Console Flask: DAO e rotas</b><span class="tp">Python</span><small>Módulo 6 · Banco de dados e DAO</small></a></li>
+      <li data-b="programação web console flask: api de tarefas python apis rest e json"><a href="../programacao-web/modulo-7.html"><b>Console Flask: API de tarefas</b><span class="tp">Python</span><small>Módulo 7 · APIs REST e JSON</small></a></li>
+      <li data-b="programação web console flask: classes, factory e testes python oo no servidor, testes e implantação"><a href="../programacao-web/modulo-8.html"><b>Console Flask: classes, factory e testes</b><span class="tp">Python</span><small>Módulo 8 · OO no servidor, testes e implantação</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Construção de Sites 1</span><small>9 laboratórios</small></summary>
+    <ul>
+      <li data-b="construção de sites 1 editor ao vivo: a página “sobre mim” html/css web e html5 semântico"><a href="../construcao-de-sites-1/modulo-1.html"><b>Editor ao vivo: a página “Sobre mim”</b><span class="tp">HTML/CSS</span><small>Módulo 1 · Web e HTML5 semântico</small></a></li>
+      <li data-b="construção de sites 1 editor ao vivo: inscrição na feira html/css links, mídias, tabelas e formulários"><a href="../construcao-de-sites-1/modulo-2.html"><b>Editor ao vivo: inscrição na feira</b><span class="tp">HTML/CSS</span><small>Módulo 2 · Links, mídias, tabelas e formulários</small></a></li>
+      <li data-b="construção de sites 1 editor ao vivo: o cartão do curso html/css css: seletores, cores e tipografia"><a href="../construcao-de-sites-1/modulo-3.html"><b>Editor ao vivo: o cartão do curso</b><span class="tp">HTML/CSS</span><small>Módulo 3 · CSS: seletores, cores e tipografia</small></a></li>
+      <li data-b="construção de sites 1 editor ao vivo: menu e vitrine com flexbox html/css box model e flexbox"><a href="../construcao-de-sites-1/modulo-4.html"><b>Editor ao vivo: menu e vitrine com Flexbox</b><span class="tp">HTML/CSS</span><small>Módulo 4 · Box model e Flexbox</small></a></li>
+      <li data-b="construção de sites 1 editor ao vivo: corrija a página html/css design, acessibilidade e publicação"><a href="../construcao-de-sites-1/modulo-5.html"><b>Editor ao vivo: corrija a página</b><span class="tp">HTML/CSS</span><small>Módulo 5 · Design, acessibilidade e publicação</small></a></li>
+      <li data-b="construção de sites 1 projeto 1 · confirmação de presença (formulário) html/css oficina: posicionamento, formulários e projetos"><a href="../construcao-de-sites-1/modulo-6.html"><b>Projeto 1 · Confirmação de presença (formulário)</b><span class="tp">HTML/CSS</span><small>Módulo 6 · Oficina: posicionamento, formulários e projetos</small></a></li>
+      <li data-b="construção de sites 1 projeto 2 · cartaz do show (seletores e propriedades) html/css oficina: posicionamento, formulários e projetos"><a href="../construcao-de-sites-1/modulo-6.html"><b>Projeto 2 · Cartaz do show (seletores e propriedades)</b><span class="tp">HTML/CSS</span><small>Módulo 6 · Oficina: posicionamento, formulários e projetos</small></a></li>
+      <li data-b="construção de sites 1 projeto 3 · cartão de perfil (box model) html/css oficina: posicionamento, formulários e projetos"><a href="../construcao-de-sites-1/modulo-6.html"><b>Projeto 3 · Cartão de perfil (box model)</b><span class="tp">HTML/CSS</span><small>Módulo 6 · Oficina: posicionamento, formulários e projetos</small></a></li>
+      <li data-b="construção de sites 1 projeto 4 · galeria com selo e banner fixo (position) html/css oficina: posicionamento, formulários e projetos"><a href="../construcao-de-sites-1/modulo-6.html"><b>Projeto 4 · Galeria com selo e banner fixo (position)</b><span class="tp">HTML/CSS</span><small>Módulo 6 · Oficina: posicionamento, formulários e projetos</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Engenharia de Software</span><small>1 laboratório</small></summary>
+    <ul>
+      <li data-b="engenharia de software terminal git simulado git case, testes, documentação e git"><a href="../engenharia-de-software/modulo-6.html"><b>Terminal Git simulado</b><span class="tp">Git</span><small>Módulo 6 · CASE, testes, documentação e Git</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Banco de Dados</span><small>8 laboratórios</small></summary>
+    <ul>
+      <li data-b="banco de dados console sql: a biblioteca da escola sql introdução a banco de dados"><a href="../banco-de-dados/modulo-1.html"><b>Console SQL: a biblioteca da escola</b><span class="tp">SQL</span><small>Módulo 1 · Introdução a Banco de Dados</small></a></li>
+      <li data-b="banco de dados console sql: seguindo as chaves sql modelo relacional"><a href="../banco-de-dados/modulo-4.html"><b>Console SQL: seguindo as chaves</b><span class="tp">SQL</span><small>Módulo 4 · Modelo relacional</small></a></li>
+      <li data-b="banco de dados console sql: dez desafios na biblioteca sql linguagem sql"><a href="../banco-de-dados/modulo-6.html"><b>Console SQL: dez desafios na biblioteca</b><span class="tp">SQL</span><small>Módulo 6 · Linguagem SQL</small></a></li>
+      <li data-b="banco de dados console sql: tente quebrar as regras sql integridade"><a href="../banco-de-dados/modulo-8.html"><b>Console SQL: tente quebrar as regras</b><span class="tp">SQL</span><small>Módulo 8 · Integridade</small></a></li>
+      <li data-b="banco de dados console sql: o painel do gerente sql data warehouse e olap"><a href="../banco-de-dados/modulo-9.html"><b>Console SQL: o painel do gerente</b><span class="tp">SQL</span><small>Módulo 9 · Data Warehouse e OLAP</small></a></li>
+      <li data-b="banco de dados console sql: consultas avançadas sql consultas complexas, visões e gatilhos"><a href="../banco-de-dados/modulo-10.html"><b>Console SQL: consultas avançadas</b><span class="tp">SQL</span><small>Módulo 10 · Consultas complexas, visões e gatilhos</small></a></li>
+      <li data-b="banco de dados console sql: begin, commit e rollback sql transações e concorrência"><a href="../banco-de-dados/modulo-12.html"><b>Console SQL: BEGIN, COMMIT e ROLLBACK</b><span class="tp">SQL</span><small>Módulo 12 · Transações e concorrência</small></a></li>
+      <li data-b="banco de dados matriz de riscos do banco da escola riscos segurança de dados"><a href="../banco-de-dados/modulo-13.html"><b>Matriz de riscos do banco da escola</b><span class="tp">Riscos</span><small>Módulo 13 · Segurança de dados</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Redes de Computadores</span><small>3 laboratórios</small></summary>
+    <ul>
+      <li data-b="redes de computadores calculadora de sub-redes com desafios redes camada de rede"><a href="../redes-de-computadores/modulo-4.html"><b>Calculadora de sub-redes com desafios</b><span class="tp">Redes</span><small>Módulo 4 · Camada de rede</small></a></li>
+      <li data-b="redes de computadores prompt de comando: a máquina sem internet prompt camada de rede"><a href="../redes-de-computadores/modulo-4.html"><b>Prompt de comando: a máquina sem internet</b><span class="tp">Prompt</span><small>Módulo 4 · Camada de rede</small></a></li>
+      <li data-b="redes de computadores prompt: veja macs e conexões prompt camada de enlace"><a href="../redes-de-computadores/modulo-5.html"><b>Prompt: veja MACs e conexões</b><span class="tp">Prompt</span><small>Módulo 5 · Camada de enlace</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Projeto de Redes</span><small>2 laboratórios</small></summary>
+    <ul>
+      <li data-b="projeto de redes planejando os endereços dos setores redes projeto da rede lógica"><a href="../projeto-de-redes/modulo-2.html"><b>Planejando os endereços dos setores</b><span class="tp">Redes</span><small>Módulo 2 · Projeto da rede lógica</small></a></li>
+      <li data-b="projeto de redes teste de aceitação: a máquina 7 da contabilidade prompt teste e documentação"><a href="../projeto-de-redes/modulo-5.html"><b>Teste de aceitação: a máquina 7 da contabilidade</b><span class="tp">Prompt</span><small>Módulo 5 · Teste e documentação</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Segurança da Informação</span><small>4 laboratórios</small></summary>
+    <ul>
+      <li data-b="segurança da informação cifra de césar: cifre e quebre criptografia introdução à segurança"><a href="../seguranca-da-informacao/modulo-1.html"><b>Cifra de César: cifre e quebre</b><span class="tp">Criptografia</span><small>Módulo 1 · Introdução à segurança</small></a></li>
+      <li data-b="segurança da informação verificador de integridade (sha-256) criptografia os três pilares"><a href="../seguranca-da-informacao/modulo-3.html"><b>Verificador de integridade (SHA-256)</b><span class="tp">Criptografia</span><small>Módulo 3 · Os três pilares</small></a></li>
+      <li data-b="segurança da informação laboratório de senhas senhas malware, ataques e engenharia social"><a href="../seguranca-da-informacao/modulo-7.html"><b>Laboratório de senhas</b><span class="tp">Senhas</span><small>Módulo 7 · Malware, ataques e engenharia social</small></a></li>
+      <li data-b="segurança da informação matriz de riscos da escola riscos vulnerabilidades e riscos"><a href="../seguranca-da-informacao/modulo-8.html"><b>Matriz de riscos da escola</b><span class="tp">Riscos</span><small>Módulo 8 · Vulnerabilidades e riscos</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Fundamentos de Sistemas Operacionais</span><small>9 laboratórios</small></summary>
+    <ul>
+      <li data-b="fundamentos de sistemas operacionais simulador: cpu × e/s sistemas operacionais multiprogramação e threads"><a href="../sistemas-operacionais/modulo-3.html"><b>Simulador: CPU × E/S</b><span class="tp">Sistemas operacionais</span><small>Módulo 3 · Multiprogramação e threads</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais simulador de estados com pcb sistemas operacionais processos"><a href="../sistemas-operacionais/modulo-4.html"><b>Simulador de estados com PCB</b><span class="tp">Sistemas operacionais</span><small>Módulo 4 · Processos</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais condição de corrida no caixa eletrônico sistemas operacionais sincronização, interrupções e e/s"><a href="../sistemas-operacionais/modulo-5.html"><b>Condição de corrida no caixa eletrônico</b><span class="tp">Sistemas operacionais</span><small>Módulo 5 · Sincronização, interrupções e E/S</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais spooling de impressão sistemas operacionais sincronização, interrupções e e/s"><a href="../sistemas-operacionais/modulo-5.html"><b>Spooling de impressão</b><span class="tp">Sistemas operacionais</span><small>Módulo 5 · Sincronização, interrupções e E/S</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais simulador de escalonamento sistemas operacionais escalonamento de processos"><a href="../sistemas-operacionais/modulo-6.html"><b>Simulador de escalonamento</b><span class="tp">Sistemas operacionais</span><small>Módulo 6 · Escalonamento de processos</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais memória real: first, best e worst-fit memória gerência de memória"><a href="../sistemas-operacionais/modulo-7.html"><b>Memória real: first, best e worst-fit</b><span class="tp">Memória</span><small>Módulo 7 · Gerência de memória</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais paginação: do endereço lógico ao físico memória gerência de memória"><a href="../sistemas-operacionais/modulo-7.html"><b>Paginação: do endereço lógico ao físico</b><span class="tp">Memória</span><small>Módulo 7 · Gerência de memória</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais substituição de páginas: fifo, lru e ótimo memória gerência de memória"><a href="../sistemas-operacionais/modulo-7.html"><b>Substituição de páginas: FIFO, LRU e Ótimo</b><span class="tp">Memória</span><small>Módulo 7 · Gerência de memória</small></a></li>
+      <li data-b="fundamentos de sistemas operacionais terminal linux do laboratório linux arquivos, e/s e linux na prática"><a href="../sistemas-operacionais/modulo-8.html"><b>Terminal Linux do laboratório</b><span class="tp">Linux</span><small>Módulo 8 · Arquivos, E/S e Linux na prática</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Organização de Computadores</span><small>3 laboratórios</small></summary>
+    <ul>
+      <li data-b="organização de computadores painel de bits: decimal, binário, octal e hexadecimal bits evolução e sistemas de numeração"><a href="../organizacao-de-computadores/modulo-1.html"><b>Painel de bits: decimal, binário, octal e hexadecimal</b><span class="tp">Bits</span><small>Módulo 1 · Evolução e sistemas de numeração</small></a></li>
+      <li data-b="organização de computadores cpu simulada: busca, decodificação e execução cpu arquitetura de von neumann e a cpu"><a href="../organizacao-de-computadores/modulo-2.html"><b>CPU simulada: busca, decodificação e execução</b><span class="tp">CPU</span><small>Módulo 2 · Arquitetura de Von Neumann e a CPU</small></a></li>
+      <li data-b="organização de computadores cache com poucas linhas: quem sai quando lota? memória hierarquia de memória"><a href="../organizacao-de-computadores/modulo-3.html"><b>Cache com poucas linhas: quem sai quando lota?</b><span class="tp">Memória</span><small>Módulo 3 · Hierarquia de memória</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Informática Básica</span><small>4 laboratórios</small></summary>
+    <ul>
+      <li data-b="informática básica painel de bits bits introdução à informática"><a href="../informatica-basica/modulo-1.html"><b>Painel de bits</b><span class="tp">Bits</span><small>Módulo 1 · Introdução à informática</small></a></li>
+      <li data-b="informática básica treino de atalhos atalhos teclado e atalhos"><a href="../informatica-basica/modulo-5.html"><b>Treino de atalhos</b><span class="tp">Atalhos</span><small>Módulo 5 · Teclado e atalhos</small></a></li>
+      <li data-b="informática básica medidor de senhas senhas internet, nuvem e segurança"><a href="../informatica-basica/modulo-6.html"><b>Medidor de senhas</b><span class="tp">Senhas</span><small>Módulo 6 · Internet, nuvem e segurança</small></a></li>
+      <li data-b="informática básica boletim da turma planilha planilhas (calc e excel)"><a href="../informatica-basica/modulo-8.html"><b>Boletim da turma</b><span class="tp">Planilha</span><small>Módulo 8 · Planilhas (Calc e Excel)</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Fundamentos para Sistemas de Informação</span><small>3 laboratórios</small></summary>
+    <ul>
+      <li data-b="fundamentos para sistemas de informação monte e rode o sistema da pizzaria fluxo conceitos fundamentais"><a href="../fundamentos-de-sistemas-de-informacao/modulo-1.html"><b>Monte e rode o sistema da pizzaria</b><span class="tp">Fluxo</span><small>Módulo 1 · Conceitos fundamentais</small></a></li>
+      <li data-b="fundamentos para sistemas de informação do dado à informação: as vendas da cantina dados informação e organizações"><a href="../fundamentos-de-sistemas-de-informacao/modulo-2.html"><b>Do dado à informação: as vendas da cantina</b><span class="tp">Dados</span><small>Módulo 2 · Informação e organizações</small></a></li>
+      <li data-b="fundamentos para sistemas de informação matriz de riscos da clínica riscos segurança dos sistemas"><a href="../fundamentos-de-sistemas-de-informacao/modulo-6.html"><b>Matriz de riscos da clínica</b><span class="tp">Riscos</span><small>Módulo 6 · Segurança dos sistemas</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Cloud, DevOps e Containers</span><small>6 laboratórios</small></summary>
+    <ul>
+      <li data-b="cloud, devops e containers calculadora de disponibilidade planilha arquitetura, disponibilidade e custos"><a href="../cloud-devops-containers/modulo-2.html"><b>Calculadora de disponibilidade</b><span class="tp">Planilha</span><small>Módulo 2 · Arquitetura, disponibilidade e custos</small></a></li>
+      <li data-b="cloud, devops e containers terminal docker docker virtualização e contêineres"><a href="../cloud-devops-containers/modulo-3.html"><b>Terminal Docker</b><span class="tp">Docker</span><small>Módulo 3 · Virtualização e contêineres</small></a></li>
+      <li data-b="cloud, devops e containers build, volumes e compose docker docker na prática"><a href="../cloud-devops-containers/modulo-4.html"><b>Build, volumes e Compose</b><span class="tp">Docker</span><small>Módulo 4 · Docker na prática</small></a></li>
+      <li data-b="cloud, devops e containers cluster kubernetes simulado kubernetes orquestração com kubernetes"><a href="../cloud-devops-containers/modulo-5.html"><b>Cluster Kubernetes simulado</b><span class="tp">Kubernetes</span><small>Módulo 5 · Orquestração com Kubernetes</small></a></li>
+      <li data-b="cloud, devops e containers monte o pipeline de ci/cd fluxo devops, ci/cd e sre"><a href="../cloud-devops-containers/modulo-6.html"><b>Monte o pipeline de CI/CD</b><span class="tp">Fluxo</span><small>Módulo 6 · DevOps, CI/CD e SRE</small></a></li>
+      <li data-b="cloud, devops e containers métricas dora e orçamento de erros planilha devops, ci/cd e sre"><a href="../cloud-devops-containers/modulo-6.html"><b>Métricas DORA e orçamento de erros</b><span class="tp">Planilha</span><small>Módulo 6 · DevOps, CI/CD e SRE</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>Governança, Gestão e Projetos de TI</span><small>7 laboratórios</small></summary>
+    <ul>
+      <li data-b="governança, gestão e projetos de ti painel de indicadores da ti planilha estratégia e indicadores"><a href="../governanca-gestao-projetos-ti/modulo-2.html"><b>Painel de indicadores da TI</b><span class="tp">Planilha</span><small>Módulo 2 · Estratégia e indicadores</small></a></li>
+      <li data-b="governança, gestão e projetos de ti os chamados do mês dados gestão de serviços com itil"><a href="../governanca-gestao-projetos-ti/modulo-3.html"><b>Os chamados do mês</b><span class="tp">Dados</span><small>Módulo 3 · Gestão de serviços com ITIL</small></a></li>
+      <li data-b="governança, gestão e projetos de ti caminho crítico: o novo laboratório gestão gerenciamento de projetos"><a href="../governanca-gestao-projetos-ti/modulo-4.html"><b>Caminho crítico: o novo laboratório</b><span class="tp">Gestão</span><small>Módulo 4 · Gerenciamento de projetos</small></a></li>
+      <li data-b="governança, gestão e projetos de ti estimativa pert planilha gerenciamento de projetos"><a href="../governanca-gestao-projetos-ti/modulo-4.html"><b>Estimativa PERT</b><span class="tp">Planilha</span><small>Módulo 4 · Gerenciamento de projetos</small></a></li>
+      <li data-b="governança, gestão e projetos de ti valor agregado do projeto “novo sistema da biblioteca” planilha custos, riscos e qualidade"><a href="../governanca-gestao-projetos-ti/modulo-5.html"><b>Valor agregado do projeto “Novo sistema da biblioteca”</b><span class="tp">Planilha</span><small>Módulo 5 · Custos, riscos e qualidade</small></a></li>
+      <li data-b="governança, gestão e projetos de ti matriz de riscos do projeto do laboratório riscos custos, riscos e qualidade"><a href="../governanca-gestao-projetos-ti/modulo-5.html"><b>Matriz de riscos do projeto do laboratório</b><span class="tp">Riscos</span><small>Módulo 5 · Custos, riscos e qualidade</small></a></li>
+      <li data-b="governança, gestão e projetos de ti previsões com velocidade e lei de little planilha métodos ágeis"><a href="../governanca-gestao-projetos-ti/modulo-6.html"><b>Previsões com velocidade e lei de Little</b><span class="tp">Planilha</span><small>Módulo 6 · Métodos ágeis</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>LGPD, TI Pública e Contratações</span><small>4 laboratórios</small></summary>
+    <ul>
+      <li data-b="lgpd, ti pública e contratações mini-ripd: reconhecimento facial na portaria do campus riscos segurança, incidentes e a anpd"><a href="../lgpd-ti-publica-contratacoes/modulo-3.html"><b>Mini-RIPD: reconhecimento facial na portaria do campus</b><span class="tp">Riscos</span><small>Módulo 3 · Segurança, incidentes e a ANPD</small></a></li>
+      <li data-b="lgpd, ti pública e contratações cabe dispensa por valor? (limites de 2026) planilha nova lei de licitações"><a href="../lgpd-ti-publica-contratacoes/modulo-5.html"><b>Cabe dispensa por valor? (limites de 2026)</b><span class="tp">Planilha</span><small>Módulo 5 · Nova Lei de Licitações</small></a></li>
+      <li data-b="lgpd, ti pública e contratações em que fase entra cada artefato? fluxo contratações de tic"><a href="../lgpd-ti-publica-contratacoes/modulo-6.html"><b>Em que fase entra cada artefato?</b><span class="tp">Fluxo</span><small>Módulo 6 · Contratações de TIC</small></a></li>
+      <li data-b="lgpd, ti pública e contratações imr: cálculo da glosa do mês planilha contratações de tic"><a href="../lgpd-ti-publica-contratacoes/modulo-6.html"><b>IMR: cálculo da glosa do mês</b><span class="tp">Planilha</span><small>Módulo 6 · Contratações de TIC</small></a></li>
+    </ul>
+  </details>
+  <details class="grp" data-g>
+    <summary><span>IA e Tecnologias Emergentes</span><small>7 laboratórios</small></summary>
+    <ul>
+      <li data-b="ia e tecnologias emergentes console python: métricas e algoritmos python aprendizado de máquina"><a href="../ia-tecnologias-emergentes/modulo-2.html"><b>Console Python: métricas e algoritmos</b><span class="tp">Python</span><small>Módulo 2 · Aprendizado de máquina</small></a></li>
+      <li data-b="ia e tecnologias emergentes perceptron interativo ia redes neurais e deep learning"><a href="../ia-tecnologias-emergentes/modulo-3.html"><b>Perceptron interativo</b><span class="tp">IA</span><small>Módulo 3 · Redes neurais e deep learning</small></a></li>
+      <li data-b="ia e tecnologias emergentes um neurônio em python python redes neurais e deep learning"><a href="../ia-tecnologias-emergentes/modulo-3.html"><b>Um neurônio em Python</b><span class="tp">Python</span><small>Módulo 3 · Redes neurais e deep learning</small></a></li>
+      <li data-b="ia e tecnologias emergentes o próximo token: temperatura e top-p ia ia generativa e llms"><a href="../ia-tecnologias-emergentes/modulo-4.html"><b>O próximo token: temperatura e top-p</b><span class="tp">IA</span><small>Módulo 4 · IA generativa e LLMs</small></a></li>
+      <li data-b="ia e tecnologias emergentes embeddings e uma busca semântica em miniatura python ia generativa e llms"><a href="../ia-tecnologias-emergentes/modulo-4.html"><b>Embeddings e uma busca semântica em miniatura</b><span class="tp">Python</span><small>Módulo 4 · IA generativa e LLMs</small></a></li>
+      <li data-b="ia e tecnologias emergentes avaliação de impacto: ia que sinaliza risco de evasão riscos ética, riscos e regulação da ia"><a href="../ia-tecnologias-emergentes/modulo-5.html"><b>Avaliação de impacto: IA que sinaliza risco de evasão</b><span class="tp">Riscos</span><small>Módulo 5 · Ética, riscos e regulação da IA</small></a></li>
+      <li data-b="ia e tecnologias emergentes blockchain de bolso blockchain tecnologias emergentes"><a href="../ia-tecnologias-emergentes/modulo-6.html"><b>Blockchain de bolso</b><span class="tp">Blockchain</span><small>Módulo 6 · Tecnologias emergentes</small></a></li>
+    </ul>
+  </details>
+  <footer>Prof. Eber Santana · IFS Campus Tobias Barreto. O progresso fica salvo no navegador do aparelho que você usar.</footer>
+</div></main>
+<script>
+(function () {
+  var q = document.getElementById("q"), gs = [].slice.call(document.querySelectorAll("[data-g]")), vz = document.getElementById("vazio");
+  q.addEventListener("input", function () {
+    var t = q.value.trim().toLowerCase(), alguma = false;
+    gs.forEach(function (g) { var n = 0; [].forEach.call(g.querySelectorAll("li"), function (li) { var ok = !t || li.getAttribute("data-b").indexOf(t) >= 0; li.hidden = !ok; if (ok) n++; }); g.hidden = !n; if (t && n) g.open = true; if (!t) g.open = false; if (n) alguma = true; });
+    vz.hidden = alguma;
+  });
+})();
+</script>
+<script src="../config.js"></script>
+<script src="../progresso-turma.js"></script>
+<script src="../acessibilidade.js" defer></script>
+</body>
+</html>
