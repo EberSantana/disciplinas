@@ -12,7 +12,9 @@
 .hub-logo img{display:block;width:100%;max-width:236px;height:auto}
 .hub-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hub-sep{margin:18px 16px 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .hub-nav a{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16.5px;white-space:nowrap}
-.hub-nav a svg{flex:none;width:24px;height:24px}
+.hub-nav a svg,.hub-nav button svg{flex:none;width:24px;height:24px}
+.hub-nav button{width:100%;font:inherit;background:none;border:0;cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border-radius:12px;color:var(--ink);font-weight:600;font-size:16.5px}
+.hub-nav button:hover{background:var(--accent-soft,#DDF5E6)}.hub-nav button:focus-visible{outline:3px solid var(--a11y-focus,#0B6BCB);outline-offset:2px}
 .hub-nav a:hover{background:var(--accent-soft,#DDF5E6)}
 .hub-nav a:focus-visible{outline:3px solid var(--a11y-focus,#0B6BCB);outline-offset:2px}
 .hub-nav a[aria-current="page"]{background:linear-gradient(90deg,#00A844,#22C55E);color:#fff;box-shadow:0 6px 14px rgba(0,168,68,.28)}
@@ -228,6 +230,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   <p class="hub-sep">Outros ambientes</p>
   <ul>
     <li><a href="../TrilhaRali/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="6"/><path d="M6.5 13h4M8.5 11v4"/><circle cx="15.5" cy="12" r=".8" fill="currentColor"/><circle cx="17.5" cy="14" r=".8" fill="currentColor"/></svg>Jogos · Trilha Rali</a></li>
+    <li><button type="button" id="hub-acess" aria-label="Abrir aparência e acessibilidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14M12 8.5V14m0 0-3 6.5M12 14l3 6.5"/></svg>Acessibilidade</button></li>
   </ul></nav>
   <div class="hub-ifs"><img src="img/ifs-mark.png" alt="Logotipo do Instituto Federal" width="52" height="70"><div><b>INSTITUTO FEDERAL</b>Sergipe<br>Campus Tobias Barreto</div></div>
 </aside>
@@ -242,6 +245,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
       <ul class="busca-res" id="busca-res" hidden></ul>
       <p class="sr-only" id="busca-n" role="status" aria-live="polite"></p>
     </div>
+    <button class="hub-avatar" id="hub-acess-top" type="button" aria-label="Aparência e acessibilidade" title="Aparência e acessibilidade" style="width:44px;height:44px;border-width:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14M12 8.5V14m0 0-3 6.5M12 14l3 6.5"/></svg></button>
     <button class="hub-avatar" id="hub-avatar" type="button" aria-label="Meu perfil e progresso"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.4-7 8.5-7s7.7 2.4 8.5 7z"/></svg></button>
   </div>
 <main id="conteudo"><div class="wrap">
@@ -535,6 +539,8 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   side.addEventListener("click", function (e) { if (e.target.closest("a") && side.classList.contains("aberto")) menu(false); });
   function painel() { var f = document.querySelector(".pt-fab"); if (P && P.perfil() && f) f.click(); else if (P) P.entrar(); }
   document.getElementById("hub-avatar").onclick = function (e) { e.stopPropagation(); painel(); };
+  function acess() { if (window.A11Y_AP) window.A11Y_AP.abrir(); }
+  ["hub-acess", "hub-acess-top"].forEach(function (id) { var b = document.getElementById(id); if (b) b.onclick = function (e) { e.stopPropagation(); acess(); }; });
   function ola() { var p = P && P.perfil(), n = p ? (p.apelido || String(p.nome || "").split(" ")[0]) : ""; document.getElementById("hub-ola").textContent = "Ol\u00e1, " + (n || "estudante") + "! \ud83d\udc4b"; }
   window.addEventListener("perfil:mudou", ola); ola();
   /* ?volta=<endereço do jogo>: depois de entrar (curso, ano, turma e nome na lista), o aluno volta para o jogo. */
