@@ -145,7 +145,15 @@
     }).catch(function () { /* fonte externa indisponível: o portal usa a fonte do sistema */ });
   }
 
-  function permitidos() { var PA = window.PORTAL_ALUNO; return (M ? M.grupos : []).filter(function (g) { return !PA || !PA.permitida || PA.permitida(g.id); }); }
+  function permitidos() {
+    var PA = window.PORTAL_ALUNO, ms = PA && PA.perfil && PA.perfil() && PA.minhas ? PA.minhas() : null;
+    if (!ms) return (M ? M.grupos : []).filter(function (g) { return !PA || !PA.permitida || PA.permitida(g.id); });
+    /* Aluno logado: só as disciplinas da turma e os módulos que o professor liberou (a mesma lista do portal). */
+    var ids = {}; ms.forEach(function (d) { ids[d[1]] = 1; });
+    if (ids["informatica-basica"]) ids["office-visual-img"] = 1;
+    if (ids["laboratorio-3d"] || ids["pynetsec"]) ids["laboratorios"] = 1;
+    return (M ? M.grupos : []).filter(function (g) { return ids[g.id] && (!PA.permitida || PA.permitida(g.id)); });
+  }
   /* Baixa, uma a uma, todas as disciplinas da turma que ainda n\u00e3o est\u00e3o prontas ou t\u00eam atualiza\u00e7\u00e3o. */
   function baixarTudo() {
     var b = baixados(), fila = permitidos().filter(function (g) { return !b[g.id] || b[g.id].versao !== g.versao; });
