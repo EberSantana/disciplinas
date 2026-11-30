@@ -293,7 +293,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   </section>
   <section id="modulos" hidden>
     <h2 class="sec" style="margin-bottom:2px">Laboratórios</h2>
-    <p class="meta" style="margin:0 0 12px">Placas em 3D com simulador de código, para praticar no navegador.</p>
+    <p class="meta" style="margin:0 0 12px">PyNetSec e placas em 3D com simulador de código, para praticar no navegador.</p>
     <div class="grid" id="labs-grid"></div>
     <div id="outros-mod" hidden>
       <h2 class="sec" style="margin:22px 0 2px">Outros módulos liberados pelo professor</h2>
@@ -465,7 +465,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
     if (!curso) { meu.hidden = true; modW.hidden = true; aviso.hidden = livre; return; }
     var lista = (P.minhas() || curso.disciplinas).map(function (d) { return d[1]; });
     var nMod = 0, nOutros = 0;
-    lista.forEach(function (f) { cards.forEach(function (a) { if (pasta(a) !== f) return; if (f === "laboratorio-3d") { labsGrid.appendChild(a); nMod++; } else if (comuns.indexOf(f) >= 0) { modGrid.appendChild(a); nMod++; nOutros++; } else meuGrid.appendChild(a); }); });
+    lista.forEach(function (f) { cards.forEach(function (a) { if (pasta(a) !== f) return; if (f === "laboratorio-3d" || f === "pynetsec") { labsGrid.appendChild(a); nMod++; } else if (comuns.indexOf(f) >= 0) { modGrid.appendChild(a); nMod++; nOutros++; } else meuGrid.appendChild(a); }); });
     document.getElementById("meu-curso-titulo").textContent = (p.curso || curso.nome) + " · " + p.turma + (p.turno ? " · " + p.turno : "");
     meu.hidden = false; modW.hidden = !nMod; outrosMod.hidden = !nOutros; aviso.hidden = true;
   }
