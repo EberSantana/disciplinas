@@ -311,12 +311,16 @@
     var escuro = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
     var el = document.createElement("div"); el.id = "pt-bloq"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "pt-bloq-t");
     el.style.cssText = "position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:24px;overflow:auto;background:" + (escuro ? "#071225" : "#EEF2F0") + ";color:" + (escuro ? "#E4ECEF" : "#0B1F3B") + ";font:16px/1.55 " + F;
-    el.innerHTML = '<div style="max-width:460px"><h1 id="pt-bloq-t" style="font:700 30px/1.15 ' + FD + ';margin:0 0 10px;color:inherit">' + titulo + "</h1>" +
+    el.style.placeItems = "start center"; el.style.paddingTop = "0";
+    var topo = '<header style="position:sticky;top:0;width:100vw;margin:0 -24px 12vh;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:' + (escuro ? "#0F1E36" : "#FFFFFF") + ";border-bottom:1px solid " + (escuro ? "#22324D" : "#D5DBE3") + '">' +
+      '<a href="' + esc(BASE) + '" aria-label="Trilha Rali HUB, p\u00e1gina inicial"><img src="' + esc(BASE + (escuro ? "img/logo-hub-escuro.png" : "img/logo-hub.png")) + '" alt="Trilha Rali HUB" width="120" height="40" style="display:block;height:40px;width:auto"></a>' +
+      '<a href="' + esc(BASE) + '" style="font-weight:600;text-decoration:underline;color:' + (escuro ? "#E4ECEF" : "#0B1F3B") + '">Minhas disciplinas</a></header>';
+    el.innerHTML = topo + '<div style="max-width:460px"><h1 id="pt-bloq-t" style="font:700 30px/1.15 ' + FD + ';margin:0 0 10px;color:inherit">' + titulo + "</h1>" +
       '<p style="margin:0 0 12px">' + texto + "</p>" +
       '<p style="margin:0 0 18px;font-size:14.5px;opacity:.85">Acha que isso \u00e9 um engano? Fale com o professor.</p>' +
       '<a href="' + esc(BASE + "index.html") + '" style="display:inline-block;padding:13px 20px;border-radius:10px;background:' + (escuro ? "#6BAA68" : "#007A35") + ";color:" + (escuro ? "#0B1F3B" : "#fff") + ';font-weight:600;text-decoration:none">Ir para as minhas disciplinas</a></div>';
     document.body.appendChild(el); root.style.overflow = "hidden";
-    var lk = el.querySelector("a"); if (lk) lk.focus();
+    var lk = el.querySelector("div > a"); if (lk) lk.focus();
   }
   function bloquear() {
     var rel = relAtual(), pasta = pastaAtual();
@@ -400,6 +404,7 @@
         '<div class="pt-list pt-turmas"></div>' +
         '<div class="pt-msg" role="status" aria-live="polite"></div>' +
         '<p class="pt-note">Primeira vez? Veja o <a href="' + esc(BASE + "como-usar.html") + '">Como usar o portal</a>.</p>' +
+        '<p class="pt-note">S\u00f3 quer jogar? <a href="https://ebersantana.github.io/TrilhaRali/">Ir para os Jogos</a> \u00b7 <a href="' + esc(BASE + "professor.html") + '">\u00c1rea do professor</a></p>' +
         '<details class="pt-priv"><summary>Como seus dados s\u00e3o usados</summary><p>Guardamos o seu nome, a sua turma, o seu PIN, o seu progresso e pontos, o dia do \u00faltimo acesso e o tipo de aparelho (por exemplo, \u201cAndroid \u00b7 Chrome\u201d). Isso serve s\u00f3 para o professor acompanhar a sua aprendizagem e montar o ranking, que mostra apenas o primeiro nome e a inicial do sobrenome.</p><p>Nada \u00e9 vendido ou compartilhado, e n\u00e3o usamos an\u00fancios nem rastreadores. Voc\u00ea pode pedir ao professor para ver, corrigir ou apagar os seus dados (LGPD, Lei n\u00ba 13.709/2018).</p></details>' +
       "</div>" +
       '<div class="pt-step" data-step="2" hidden>' +
