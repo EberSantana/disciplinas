@@ -208,7 +208,7 @@
     if (o && o.length) { var t = todasDisc(); l = o.filter(function (f) { return t[f]; }).map(function (f) { return t[f]; }); }
     var tem = {}; l.forEach(function (d) { tem[d[1]] = 1; });
     var extras = []; var t = todasDisc(); for (var f in t) if (!tem[f] && !ehComum(f) && liberadaPeloProfessor(f)) extras.push(t[f]);
-    return l.concat(extras, comunsLiberados()).filter(function (d) { return regra(d[1]) !== "o"; });
+    var visto = {}; return l.concat(extras, comunsLiberados()).filter(function (d) { if (visto[d[1]]) return false; visto[d[1]] = 1; return regra(d[1]) !== "o"; });
   }
   /* Disciplina fora do ementário da turma que o professor marcou como "Visível" (ou com data já alcançada). */
   function liberadaPeloProfessor(p) {
