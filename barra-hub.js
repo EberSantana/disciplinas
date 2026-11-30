@@ -30,7 +30,7 @@
     var nome = (titulo.textContent || "").trim();
     barra.innerHTML =
       '<div class="in">' +
-      '<a href="' + base + 'portal.html" aria-label="Trilha Rali HUB, página inicial">' +
+      '<a href="' + (base || './') + '" aria-label="Trilha Rali HUB, página inicial">' +
       '<picture><source media="(prefers-color-scheme: dark)" srcset="' + base + 'img/logo-hub-escuro.png">' +
       '<img src="' + base + 'img/logo-hub.png" alt="Trilha Rali HUB" width="120" height="40"></picture></a>' +
       '<nav aria-label="Você está em"><span class="sep" aria-hidden="true">›</span>' +

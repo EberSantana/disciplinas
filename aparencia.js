@@ -119,6 +119,7 @@
     ".a11y-ap-btn:focus-visible{outline-offset:-3px!important}.a11y-ap-btn:focus-visible,.a11y-ap :is(button,input,select,summary):focus-visible,.a11y-ap-dica button:focus-visible{outline:3px solid var(--u-focus)!important;outline-offset:2px}" +
     ".a11y-ap{position:fixed;left:16px;bottom:72px;z-index:9999;width:min(94vw,400px);max-height:min(82vh,720px);overflow:auto;background:var(--u-bg);color:var(--u-ink);border:2px solid var(--u-acc);border-radius:16px;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.35);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left}" +
     ".a11y-ap[hidden],.a11y-ap-dica[hidden]{display:none}" +
+    ".a11y-ap-btn{position:relative}.a11y-ap-btn.a11y-novo::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#E11D48;box-shadow:0 0 0 2px var(--u-bg)}" +
     ".a11y-ap h2{font:700 20px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;margin:0 0 4px;color:var(--u-ink);letter-spacing:0;word-spacing:0}" +
     ".a11y-ap h2:focus{outline:none}.a11y-ap p{margin:0 0 12px;color:var(--u-ink2);font-size:14.5px;letter-spacing:0;word-spacing:0;line-height:1.5}" +
     ".a11y-ap fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}.a11y-ap legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px;color:var(--u-ink)}" +
@@ -451,12 +452,23 @@
     btn.focus();
   }
   function fecharDica(semSalvar) {
+    if (btn && btn.classList.contains("a11y-novo")) { btn.classList.remove("a11y-novo"); btn.setAttribute("aria-label", "Ajustes e acessibilidade"); btn.removeAttribute("title"); var pv = perfil(); if (pv && semSalvar) gravarLS("a11y-aparencia-visto:" + pv.id, "1"); }
     if (!dica || dica.hidden) return;
     dica.hidden = true;
     if (!semSalvar) return;
     var p = perfil(); if (p) gravarLS("a11y-aparencia-visto:" + p.id, "1");
   }
+  /* Lei de Jakob: em vez de um aviso por cima do conteúdo, só um ponto de "novo" no botão Ajustes,
+     como as marcas de novidade de outros apps. Some quando o aluno abre os ajustes. */
   function mostrarDica() {
+    var p = perfil();
+    if (!btn) return;
+    var novo = !!p && !lerLS("a11y-aparencia:" + p.id) && !lerLS("a11y-aparencia-visto:" + p.id);
+    btn.classList.toggle("a11y-novo", novo);
+    btn.setAttribute("aria-label", novo ? "Ajustes e acessibilidade (novo: personalize cores e letra)" : "Ajustes e acessibilidade");
+    if (novo) btn.title = "Novo: deixe o portal do seu jeito"; else btn.removeAttribute("title");
+  }
+  function mostrarDicaAntiga() {
     var p = perfil();
     if (!p || lerLS("a11y-aparencia:" + p.id) || lerLS("a11y-aparencia-visto:" + p.id)) return;
     if (!dica) {

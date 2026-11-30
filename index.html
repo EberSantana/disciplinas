@@ -152,7 +152,7 @@ a.card p{margin:0;color:var(--ink-2);font-size:15.5px}
 a.card .go{margin-top:auto;padding-top:6px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:4px}
 a.card:hover .go svg{transform:translateX(3px)}
 .go svg{transition:transform .15s ease}
-.meta{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
+.meta{font-size:14px;color:var(--muted)}
 footer{color:var(--muted);font-size:14px;margin-top:32px}
 .entrar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:16px 20px;margin:8px 0 6px}
 @media (prefers-color-scheme:dark){.continuar a{--on-accent:#0B140E}}
@@ -197,6 +197,14 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
 .entrar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-color-scheme:dark){.entrar button{color:#0B140E}.entrar button:hover{background:#8CC98A}}
 </style>
+<style>
+/* Painel do aluno: faixa compacta, o conteúdo vem primeiro (Lei de Jakob) */
+.hero{padding:18px 0 18px clamp(20px,3vw,32px);border-radius:18px;box-shadow:none}
+.hero h1{font-size:clamp(26px,2.6vw,34px)}
+.hero p{margin:6px 0 0;font-size:16px}
+.hero img{max-height:120px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding:16px 20px}.hero img{display:none}}
+</style>
 <script src="aparencia.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -209,7 +217,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="hub">
 <aside class="hub-side" id="hub-side" aria-label="Menu principal">
-  <a class="hub-logo" href="portal.html" title="Portal Trilha Rali HUB"><picture><source srcset="img/logo-hub-escuro.png" media="(prefers-color-scheme: dark)"><img src="img/logo-hub.png" alt="Trilha Rali HUB, página inicial" width="520" height="172"></picture></a>
+  <a class="hub-logo" href="./" title="Início do Trilha Rali HUB"><picture><source srcset="img/logo-hub-escuro.png" media="(prefers-color-scheme: dark)"><img src="img/logo-hub.png" alt="Trilha Rali HUB, página inicial" width="520" height="172"></picture></a>
   <nav class="hub-nav" aria-label="Seções do HUB"><ul>
     <li><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>Início</a></li>
     <li><a href="#minhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12"/></svg>Minhas disciplinas</a></li>
@@ -220,7 +228,6 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   <p class="hub-sep">Outros ambientes</p>
   <ul>
     <li><a href="../TrilhaRali/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="6"/><path d="M6.5 13h4M8.5 11v4"/><circle cx="15.5" cy="12" r=".8" fill="currentColor"/><circle cx="17.5" cy="14" r=".8" fill="currentColor"/></svg>Jogos · Trilha Rali</a></li>
-    <li><a href="portal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao portal</a></li>
   </ul></nav>
   <div class="hub-ifs"><img src="img/ifs-mark.png" alt="Logotipo do Instituto Federal" width="52" height="70"><div><b>INSTITUTO FEDERAL</b>Sergipe<br>Campus Tobias Barreto</div></div>
 </aside>
@@ -238,12 +245,18 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
     <button class="hub-avatar" id="hub-avatar" type="button" aria-label="Meu perfil e progresso"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.4-7 8.5-7s7.7 2.4 8.5 7z"/></svg></button>
   </div>
 <main id="conteudo"><div class="wrap">
+  <div class="painel-estudo" id="painel-estudo" hidden>
+    <div class="continuar" id="continuar" hidden>
+      <div><small>Continuar de onde parou</small><b id="continuar-t"></b></div>
+      <a id="continuar-a" href="#">Continuar</a>
+    </div>
+    <p class="seq" id="seq" role="status"></p>
+  </div>
   <section class="hero" aria-labelledby="hero-t">
     <div>
       <h1 id="hero-t">Ambiente de Estudos</h1>
       <p>As disciplinas da sua turma, com apostilas, laboratórios, flashcards e atividades.</p>
-      <a class="btn-hub" id="hero-btn" href="#minhas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><span id="hero-btn-t">Ver minhas disciplinas</span></a>
-    </div>
+          </div>
     <img src="img/hub-hero.webp" alt="" width="900" height="458">
   </section>
 
@@ -272,13 +285,6 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
     <p class="meta" style="margin:0 0 10px">Quem mais pontuou na sua turma: XP de disciplinas, PyNetSec e jogos da Trilha Rali, somados na planilha da turma. Veja seus selos e nível em Conquistas.</p>
     <ol class="cq-rank" id="cq-rank"><li class="cq-vazio">Carregando…</li></ol>
   </section>
-  <div class="painel-estudo" id="painel-estudo" hidden>
-    <div class="continuar" id="continuar" hidden>
-      <div><small>Continuar de onde parou</small><b id="continuar-t"></b></div>
-      <a id="continuar-a" href="#">Continuar</a>
-    </div>
-    <p class="seq" id="seq" role="status"></p>
-  </div>
   <section id="meu-curso" hidden>
     <div id="minhas"></div>
     <h2 class="sec" style="margin-bottom:2px">Minhas disciplinas</h2>
@@ -477,7 +483,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
     if (!P.perfil()) { painel.hidden = true; return; }
     painel.hidden = false;
     var ul = P.ultima(), box = document.getElementById("continuar");
-    if (ul && P.permitida(pasta(ul.u))) { document.getElementById("continuar-t").textContent = ul.t; document.getElementById("continuar-a").href = ul.u; box.hidden = false; document.getElementById("hero-btn").href = ul.u; document.getElementById("hero-btn-t").textContent = "Continuar de onde parei"; } else box.hidden = true;
+    if (ul && P.permitida(pasta(ul.u))) { document.getElementById("continuar-t").textContent = ul.t; document.getElementById("continuar-a").href = ul.u; box.hidden = false; } else box.hidden = true;
     var s = P.sequencia(), el = document.getElementById("seq");
     el.textContent = s.dias > 1 ? "Sequ\u00eancia de estudo: " + s.dias + " dias seguidos." + (s.hoje ? " Hoje j\u00e1 contou!" : " Estude hoje para continuar.") : s.hoje ? "Voc\u00ea estudou hoje. Volte amanh\u00e3 para come\u00e7ar uma sequ\u00eancia." : s.total ? "Estude hoje para come\u00e7ar uma nova sequ\u00eancia." : "";
   }
