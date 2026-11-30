@@ -792,8 +792,8 @@
   {
    "id": "material-complementar",
    "nome": "Material Complementar",
-   "versao": "6a5facf315",
-   "bytes": 7342,
+   "versao": "c785f783c1",
+   "bytes": 7346,
    "arquivos": [
     "material-complementar/index.html"
    ],
@@ -804,8 +804,8 @@
   {
    "id": "laboratorios",
    "nome": "Laboratórios",
-   "versao": "11c2db723d",
-   "bytes": 41182,
+   "versao": "bb29452b47",
+   "bytes": 5461,
    "arquivos": [
     "laboratorios/index.html"
    ],
