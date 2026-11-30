@@ -293,7 +293,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   </section>
   <section id="modulos" hidden>
     <h2 class="sec" style="margin-bottom:2px">Laboratórios</h2>
-    <p class="meta" style="margin:0 0 12px">PyNetSec e placas em 3D com simulador de código, para praticar no navegador.</p>
+    <p class="meta" style="margin:0 0 12px">PyNetSec e as placas em 3D (ESP32, micro:bit e Arduino), para praticar no navegador.</p>
     <div class="grid" id="labs-grid"></div>
     <p class="meta" style="margin:10px 0 0"><a href="laboratorios/">Abrir a página Laboratórios →</a></p>
     <div id="outros-mod" hidden>
@@ -461,6 +461,8 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
   var todas = document.getElementById("todas-grid"), meu = document.getElementById("meu-curso"),
       meuGrid = document.getElementById("meu-curso-grid"), aviso = document.getElementById("entrar-aviso");
   var cards = Array.prototype.slice.call(todas.querySelectorAll("a.card"));
+  var LAB3D = [["laboratorio-3d/esp32-lab-3d.html", "ESP32 Lab 3D", "Placa em 3D", "Gire a placa, monte o circuito e programe o ESP32 direto no navegador."], ["laboratorio-3d/microbit-lab-3d.html", "micro:bit Lab 3D", "Placa em 3D", "Explore o micro:bit em 3D e rode o seu código no simulador."], ["https://learn-arduino-red.vercel.app/pt/", "Aprenda Arduino em 3D", "Placa em 3D · site externo", "Aprenda Arduino montando o circuito em 3D."], ["https://learn-esp32.vercel.app/", "Aprenda ESP32 em 3D", "Placa em 3D · site externo", "Roteiro de estudo do ESP32 em 3D."]];
+  function lab3d() { return LAB3D.map(function (l) { var a = document.createElement("a"); a.className = "card"; a.href = l[0]; a.setAttribute("aria-label", "Abrir " + l[1]); var m = document.createElement("span"); m.className = "meta"; m.textContent = l[2]; var h = document.createElement("h2"); h.textContent = l[1]; var p = document.createElement("p"); p.textContent = l[3]; var g = document.createElement("span"); g.className = "go"; g.setAttribute("aria-hidden", "true"); g.textContent = "Abrir \u2192"; a.appendChild(m); a.appendChild(h); a.appendChild(p); a.appendChild(g); return a; }); }
   function pasta(a) { return a.getAttribute("data-pasta") || a.getAttribute("href").replace(/\/$/, ""); }
   var modW = document.getElementById("modulos"), modGrid = document.getElementById("modulos-grid"), labsGrid = document.getElementById("labs-grid"), outrosMod = document.getElementById("outros-mod");
   var comuns = (P.comuns || []).map(function (d) { return d[1]; });
@@ -472,7 +474,7 @@ a.pc-l:focus-visible{outline:3px solid #0B6BCB;outline-offset:2px}
     if (!curso) { meu.hidden = true; modW.hidden = true; aviso.hidden = livre; return; }
     var lista = (P.minhas() || curso.disciplinas).map(function (d) { return d[1]; });
     var nMod = 0, nOutros = 0;
-    lista.forEach(function (f) { cards.forEach(function (a) { if (pasta(a) !== f) return; if (f === "laboratorio-3d" || f === "pynetsec") { labsGrid.appendChild(a); nMod++; } else if (comuns.indexOf(f) >= 0) { modGrid.appendChild(a); nMod++; nOutros++; } else meuGrid.appendChild(a); }); });
+    lista.forEach(function (f) { cards.forEach(function (a) { if (pasta(a) !== f) return; if (f === "laboratorio-3d") { lab3d().forEach(function (c) { labsGrid.appendChild(c); }); nMod++; } else if (f === "pynetsec") { labsGrid.appendChild(a); nMod++; } else if (comuns.indexOf(f) >= 0) { modGrid.appendChild(a); nMod++; nOutros++; } else meuGrid.appendChild(a); }); });
     document.getElementById("meu-curso-titulo").textContent = (p.curso || curso.nome) + " · " + p.turma + (p.turno ? " · " + p.turno : "");
     meu.hidden = false; modW.hidden = !nMod; outrosMod.hidden = !nOutros; aviso.hidden = true;
   }
