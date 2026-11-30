@@ -804,8 +804,8 @@
   {
    "id": "laboratorios",
    "nome": "Laboratórios",
-   "versao": "bb29452b47",
-   "bytes": 5461,
+   "versao": "ffedcce765",
+   "bytes": 5480,
    "arquivos": [
     "laboratorios/index.html"
    ],
