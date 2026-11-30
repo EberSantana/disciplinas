@@ -790,6 +790,18 @@
    ]
   },
   {
+   "id": "material-complementar",
+   "nome": "Material Complementar",
+   "versao": "b7bb9571da",
+   "bytes": 7169,
+   "arquivos": [
+    "material-complementar/index.html"
+   ],
+   "externos": [
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+   ]
+  },
+  {
    "id": "laboratorio-3d",
    "nome": "Laboratório 3D",
    "versao": "f1a0df02a8",

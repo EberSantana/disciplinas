@@ -27,6 +27,7 @@ NOMES = {
     "organizacao-de-computadores": "Organização de Computadores",
     "mapas-mentais": "Mapas Mentais de TI",
     "recursos-de-aula": "Recursos de aula",
+    "material-complementar": "Material Complementar",
     "laboratorio-3d": "Laboratório 3D",
 }
 EXTRAS = {"programacao-1": ["motor-interativo"], "cloud-devops-containers": ["motor-interativo"], "governanca-gestao-projetos-ti": ["motor-interativo"], "lgpd-ti-publica-contratacoes": ["motor-interativo"], "ia-tecnologias-emergentes": ["motor-interativo"], "algoritmos-logica-python": ["motor-interativo"], "programacao-web": ["motor-interativo"], "engenharia-de-software": ["motor-interativo"], "construcao-de-sites-1": ["motor-interativo"], "projeto-de-redes": ["motor-interativo"], "redes-de-computadores": ["motor-interativo"], "seguranca-da-informacao": ["motor-interativo"], "banco-de-dados": ["motor-interativo"], "informatica-basica": ["motor-interativo", "office-visual-img"], "fundamentos-de-sistemas-de-informacao": ["motor-interativo"], "mapas-mentais": ["motor-interativo"], "sistemas-operacionais": ["motor-interativo"], "organizacao-de-computadores": ["motor-interativo"]}  # pastas de imagens usadas por uma disciplina
