@@ -191,11 +191,19 @@
     return "v";
   }
   function dataBR(d) { return d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); }
+  /* Escopo do painel "Liberar conte\u00fado" por curso e per\u00edodo: c:int1..4 (Integrado) e c:sub1..3 (Subsequente). */
+  function escopoCurso(p) {
+    var b = baseDe(p.curso) || baseDe(p.turma), n = nivelDe(p.curso) || nivelDe(p.turma) || (b === BASE_SUB ? 1 : 0);
+    return b && n ? "c:" + (b === BASE_INT ? "int" : "sub") + n : "";
+  }
   function atualizarVis() {
     if (!URL_ || !perfil || LIVRE || navigator.onLine === false) return;
-    fetch(URL_ + "?acao=visibilidade&turma=" + encodeURIComponent(perfil.turma)).then(function (x) { return x.json(); }).then(function (j) {
+    var cl = escopoCurso(perfil), pega = function (t) { return fetch(URL_ + "?acao=visibilidade&turma=" + encodeURIComponent(t)).then(function (x) { return x.json(); }); };
+    Promise.all([pega(perfil.turma), cl ? pega(cl).catch(function () { return null; }) : Promise.resolve(null)]).then(function (rs) {
+      var j = rs[0], jc = rs[1];
       if (!j || !j.ok) return;
-      var m = {}, k; for (k in (j.todas || {})) m[k] = j.todas[k]; for (k in (j.turma || {})) m[k] = j.turma[k];
+      /* ordem: todas as turmas < curso/per\u00edodo < turma */
+      var m = {}, k; for (k in (j.todas || {})) m[k] = j.todas[k]; if (jc && jc.ok) for (k in (jc.turma || {})) m[k] = jc.turma[k]; for (k in (j.turma || {})) m[k] = j.turma[k];
       var antes = JSON.stringify(lerVis() || {}), agora = JSON.stringify(m);
       try { localStorage.setItem(VKEY, JSON.stringify({ turma: perfil.turma, r: m, ts: Date.now() })); } catch (e) {}
       VIS = m;

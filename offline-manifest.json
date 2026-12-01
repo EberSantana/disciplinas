@@ -830,6 +830,15 @@
     "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
     "https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap"
    ]
+  },
+  {
+   "id": "blocklypy",
+   "nome": "Programação para Iniciantes (Blockly + Python)",
+   "versao": "1",
+   "bytes": 8800000,
+   "arquivos": [],
+   "externos": [],
+   "remoto": "../BlocklyPy/offline.json"
   }
  ]
 }
