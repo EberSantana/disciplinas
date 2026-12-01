@@ -19,7 +19,24 @@
   var PD = window.PORTAL_DADOS || { cursos: [], niveis: {}, base: function () { return ""; }, nivel: function () { return 0; } };
   var NOMEPD = {}; PD.cursos.forEach(function (c) { c.disciplinas.forEach(function (d) { NOMEPD[d[1]] = d[0]; }); });
   function cursoNivel(nome) { var m = /^(.*) \u00b7 (.+)$/.exec(nome); return m ? { base: m[1], nivel: m[2] } : null; }
+  /* Escopo por curso e per\u00edodo: "c:int1".."c:int4" (Integrado, ano) e "c:sub1".."c:sub3" (Subsequente, per\u00edodo). */
+  var CLASSES = [["int", 4, "ano"], ["sub", 3, "per\u00edodo"]];
+  function baseDeCod(c) { return c === "int" ? PD.BASE_INT : PD.BASE_SUB; }
+  function ehClasse(k) { return /^c:(int|sub)[1-4]$/.test(k || ""); }
+  function rotuloClasse(k) { var m = /^c:(int|sub)([1-4])$/.exec(k); return m ? baseDeCod(m[1]) + " \u00b7 " + m[2] + "\u00ba " + (m[1] === "int" ? "ano" : "per\u00edodo") : k; }
+  function classeDaTurma(t) {
+    var c = cursoDaTurma(t) || "", b = PD.base(c) || PD.base(t), n = PD.nivel(c) || PD.nivel(t) || (b && b === PD.BASE_SUB ? 1 : 0);
+    return b && n ? "c:" + (b === PD.BASE_INT ? "int" : "sub") + n : "";
+  }
+  function ementarioDeClasse(k) {
+    var m = /^c:(int|sub)([1-4])$/.exec(k); if (!m) return null;
+    var nome = rotuloClasse(k), cur = PD.cursos.filter(function (x) { return x.nome === nome; })[0];
+    return { nome: nome, pastas: cur ? cur.disciplinas.map(function (d) { return d[1]; }) : [] };
+  }
+  function heranca() { return S.escopo === "*" ? [] : ehClasse(S.escopo) ? ["*"] : (classeDaTurma(S.escopo) ? [classeDaTurma(S.escopo), "*"] : ["*"]); }
+  function herdado(k) { var h = heranca(); for (var i = 0; i < h.length; i++) { var v = (S.rascunho[h[i]] || {})[k]; if (v) return v; } return ""; }
   function ementarioDaTurma(t) {
+    if (ehClasse(t)) return ementarioDeClasse(t);
     var c = cursoDaTurma(t) || "", b = PD.base(c) || PD.base(t), n = PD.nivel(c) || PD.nivel(t) || (b && b === PD.BASE_SUB ? 1 : 0); /* Subsequente sem per\u00edodo no nome = 1\u00ba per\u00edodo */
     if (!b || !n || !PD.niveis[b] || !PD.niveis[b][n - 1]) return null;
     var nome = b + " \u00b7 " + PD.niveis[b][n - 1], cur = PD.cursos.filter(function (x) { return x.nome === nome; })[0];
@@ -29,7 +46,7 @@
   function ehComum(k) { var b = String(k).split("#")[0]; return b !== "laboratorio-3d" && (PPC.complementares || []).indexOf(b) >= 0; } /* Laborat\u00f3rios j\u00e1 nascem liberados */
   function nivelTurma(t) { var m = /([1-4])\s*[\u00ba\u00b0o]?\s*(ano|per[i\u00ed]odo)/i.exec(cursoDaTurma(t) + " " + t); return m ? +m[1] : 0; }
   function rotulo(v) { return !v ? "" : v === "o" ? "Oculta" : v === "v" ? "Visível" : "Abre em " + br(v); }
-  function efetivo(k) { var d = S.rascunho[S.escopo] || {}; if (d[k]) return d[k]; if (S.escopo !== "*") return (S.rascunho["*"] || {})[k] || ""; return ""; }
+  function efetivo(k) { var d = S.rascunho[S.escopo] || {}; if (d[k]) return d[k]; return S.escopo !== "*" ? herdado(k) : ""; }
   function situacao(v) { if (v === "o") return "o"; if (/^\d{4}-\d{2}-\d{2}$/.test(v || "") && v > hoje()) return "d"; return "v"; }
 
   function cursoDaTurma(t) { for (var i = 0; i < S.alunos.length; i++) if (S.alunos[i].turma === t) return S.alunos[i].curso || ""; return ""; }
@@ -41,10 +58,10 @@
 
   /* ---------- controle de uma linha (disciplina ou módulo) ---------- */
   function controle(k, nome, sub, oculto) {
-    var d = S.rascunho[S.escopo] || {}, v = d[k] || "", her = S.escopo !== "*" ? (S.rascunho["*"] || {})[k] || "" : "";
+    var d = S.rascunho[S.escopo] || {}, v = d[k] || "", her = S.escopo !== "*" ? herdado(k) : "";
     var sel = v === "" ? "" : v === "o" ? "o" : v === "v" ? "v" : "d", id = "c-" + k.replace(/[^a-z0-9]/g, "-") + "-" + (++UID);
     var cm = oculto === undefined ? ehComum(k) : oculto, pad = cm ? "Oculta" : "Vis\u00edvel";
-    var padrao = S.escopo === "*" ? pad + " (padr\u00e3o)" : "Igual a todas as turmas" + (her ? " \u00b7 " + rotulo(her) : " \u00b7 " + pad);
+    var padrao = S.escopo === "*" ? pad + " (padr\u00e3o)" : (ehClasse(S.escopo) ? "Igual a todos os cursos" : "Igual ao curso/todas") + (her ? " \u00b7 " + rotulo(her) : " \u00b7 " + pad);
     var ef = situacao(efetivo(k) || (cm ? "o" : ""));
     return '<div class="lc-row' + (sub ? " sub" : "") + '" data-k="' + esc(k) + '"><span class="lc-st ' + ef + '" aria-hidden="true"></span>' +
       '<label class="lc-nome" for="' + id + '">' + nome + "</label>" +
@@ -89,7 +106,8 @@
   }
   function desenha() {
     var turmas = {}; S.alunos.forEach(function (a) { if (a.turma) turmas[a.turma] = a.curso || ""; });
-    var opts = '<option value="*">Todas as turmas</option>' + Object.keys(turmas).sort().map(function (t) { return '<option value="' + esc(t) + '"' + (S.escopo === t ? " selected" : "") + ">" + esc(t) + (turmas[t] ? " · " + esc(turmas[t]) : "") + "</option>"; }).join("");
+    var gClasses = CLASSES.map(function (g) { var b = baseDeCod(g[0]), o = ""; for (var i = 1; i <= g[1]; i++) { var k = "c:" + g[0] + i; o += '<option value="' + k + '"' + (S.escopo === k ? " selected" : "") + ">" + esc(b) + " \u00b7 " + i + "\u00ba " + g[2] + "</option>"; } return '<optgroup label="' + esc(b) + '">' + o + "</optgroup>"; }).join("");
+    var opts = '<option value="*">Todas as turmas</option>' + gClasses + '<optgroup label="S\u00f3 uma turma (opcional)">' + Object.keys(turmas).sort().map(function (t) { return '<option value="' + esc(t) + '"' + (S.escopo === t ? " selected" : "") + ">" + esc(t) + (turmas[t] ? " · " + esc(turmas[t]) : "") + "</option>"; }).join("") + "</optgroup>";
     var vistos = {}, corpo = "";
     if (S.escopo === "*") {
       var porBase = {};
@@ -114,12 +132,12 @@
     Object.keys(d).forEach(function (k) { var s = situacao(d[k]); if (s === "o") ocultas++; else if (s === "d") agend++; });
     host.innerHTML =
       '<div class="lc-topo cartao"><div class="lc-esc"><label for="lc-escopo">Aplicar a</label><select id="lc-escopo">' + opts.replace('value="*">', 'value="*"' + (S.escopo === "*" ? " selected" : "") + ">") + "</select></div>" +
-      '<p class="lc-dica">' + (S.escopo === "*" ? "Estas regras valem para <b>todas as turmas</b>. Para ajustar uma turma específica, escolha-a acima: o que você definir para ela vale por cima destas regras." : "Regras só da turma <b>" + esc(S.escopo) + "</b>. “Igual a todas as turmas” segue o que foi definido para todas. Aparecem só as disciplinas do curso dessa turma.") +
+      '<p class="lc-dica">' + (S.escopo === "*" ? "Estas regras valem para <b>todas as turmas</b>. Para ajustar uma turma específica, escolha-a acima: o que você definir para ela vale por cima destas regras." : (ehClasse(S.escopo) ? "Regras para <b>todos os alunos de " + esc(rotuloClasse(S.escopo)) + "</b>, hoje e nos próximos semestres. Disciplinas do ementário já ficam visíveis; as optativas (módulos comuns) ficam ocultas até você liberar." : "Regras só da turma <b>" + esc(S.escopo) + "</b>. “Igual ao curso/todas” segue o que foi definido para o curso e para todas as turmas. Aparecem só as disciplinas do curso dessa turma.")) +
       " Itens <b>ocultos</b> somem do portal e da disciplina; itens com <b>data</b> aparecem com cadeado até o dia escolhido.</p>" +
       '<p class="lc-res"><span><i class="lc-st v"></i>Visível</span><span><i class="lc-st o"></i>Oculta · ' + ocultas + '</span><span><i class="lc-st d"></i>Agendada · ' + agend + "</span></p>" +
       '<div class="lc-acoes"><button type="button" class="btn" data-tudo="">Voltar tudo ao padrão</button><button type="button" class="btn" data-tudo="o">Ocultar todas as disciplinas</button></div></div>' +
       '<div class="lc-lista">' + corpo + "</div>" +
-      '<div class="lc-salvar" role="region" aria-label="Salvar alterações"><span id="lc-st" role="status" aria-live="polite">' + (contaAlteracoes() ? "Há alterações não salvas." : S.msg || "Tudo salvo.") + '</span><button type="button" class="btn pri" id="lc-salva"' + (contaAlteracoes() ? "" : " disabled") + ">Salvar para " + (S.escopo === "*" ? "todas as turmas" : esc(S.escopo)) + "</button></div>";
+      '<div class="lc-salvar" role="region" aria-label="Salvar alterações"><span id="lc-st" role="status" aria-live="polite">' + (contaAlteracoes() ? "Há alterações não salvas." : S.msg || "Tudo salvo.") + '</span><button type="button" class="btn pri" id="lc-salva"' + (contaAlteracoes() ? "" : " disabled") + ">Salvar para " + (S.escopo === "*" ? "todas as turmas" : esc(ehClasse(S.escopo) ? rotuloClasse(S.escopo) : S.escopo)) + "</button></div>";
   }
   function marca(k, v) {
     var d = S.rascunho[S.escopo] = S.rascunho[S.escopo] || {};

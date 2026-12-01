@@ -129,9 +129,9 @@
     });
   }
 
-  function baixarExterno(u) {
+  function baixarExterno(u, avisa) {
     return fetch(u).then(function (r) {
-      if (!r.ok) return;
+      if (!r.ok) return avisa ? false : undefined;
       return caches.open(EXT).then(function (c) {
         var copia = r.clone();
         return c.put(u, r).then(function () {
@@ -142,7 +142,7 @@
           });
         });
       });
-    }).catch(function () { /* fonte externa indisponível: o portal usa a fonte do sistema */ });
+    }).catch(function () { return avisa ? false : undefined; /* fonte externa indisponível: o portal usa a fonte do sistema */ });
   }
 
   function permitidos() {
@@ -162,23 +162,36 @@
     return prox();
   }
 
+  /* Lista de arquivos de um grupo. Ambientes de outro endere\u00e7o (ex.: BlocklyPy) trazem a pr\u00f3pria lista (offline.json). */
+  function listaDe(g) {
+    if (!g.remoto) return Promise.resolve({ arquivos: g.arquivos.map(url), externos: g.externos });
+    var raiz = new URL(g.remoto, BASE).href;
+    return fetch(raiz, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) {
+      var us = (j.arquivos || []).map(function (p) { return new URL(encodeURI(p), raiz).href; }).concat((j.compartilhados || []).map(function (p) { return new URL(p, raiz).href; }));
+      us.push(new URL("./", raiz).href); /* a pasta (index) */
+      return { arquivos: us, externos: j.externos || [] };
+    });
+  }
   function baixar(id) {
     var g = M.grupos.filter(function (x) { return x.id === id; })[0];
     if (!g || estado.ocupado) return Promise.resolve();
     if (navigator.onLine === false) { estado.msg = "Sem internet agora. Conecte-se para baixar."; atualiza(); return Promise.resolve(); }
-    estado.ocupado = id; estado.msg = "Baixando " + g.nome + "…"; estado.prog = { v: 0, max: g.arquivos.length };
+    estado.ocupado = id; estado.msg = "Baixando " + g.nome + "…"; estado.prog = { v: 0, max: 1 };
     atualiza();
     var falhas = 0;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* opcional */ }
-    return caches.open(MAT).then(function (c) {
-      return pool(g.arquivos, 4, function (p) {
-        return fetch(url(p), { cache: "reload" }).then(function (r) {
-          if (!r.ok) throw new Error("falha");
-          return c.put(url(p), r);
-        }).catch(function () { falhas++; }).then(function () { estado.prog.v++; atualizaProgresso(); });
-      });
-    }).then(function () {
-      return pool(g.externos.concat(M.externosCore || []), 3, baixarExterno);
+    return listaDe(g).then(function (L) {
+      estado.prog = { v: 0, max: L.arquivos.length + L.externos.length }; atualizaProgresso();
+      return caches.open(MAT).then(function (c) {
+        return pool(L.arquivos, 4, function (u) {
+          return fetch(u, { cache: "reload" }).then(function (r) {
+            if (!r.ok) throw new Error("falha");
+            return c.put(u, r);
+          }).catch(function () { falhas++; }).then(function () { estado.prog.v++; atualizaProgresso(); });
+        });
+      }).then(function () {
+        return pool(L.externos, 2, function (u) { return baixarExterno(u, true).then(function (ok) { if (ok === false) falhas++; estado.prog.v++; atualizaProgresso(); }); });
+      }).then(function () { return pool((M.externosCore || []), 3, function (u) { return baixarExterno(u); }); });
     }).then(function () {
       if (falhas) { estado.msg = "Não foi possível baixar " + falhas + " arquivo(s) de " + g.nome + ". Tente de novo com uma conexão melhor."; }
       else {
@@ -192,8 +205,8 @@
   function apagar(id) {
     var g = M.grupos.filter(function (x) { return x.id === id; })[0];
     if (!g || estado.ocupado) return Promise.resolve();
-    return caches.open(MAT).then(function (c) {
-      return Promise.all(g.arquivos.map(function (p) { return c.delete(url(p)); }));
+    return listaDe(g).catch(function () { return { arquivos: [], externos: [] }; }).then(function (L) {
+      return caches.open(MAT).then(function (c) { return Promise.all(L.arquivos.map(function (u) { return c.delete(u); })); });
     }).then(function () {
       var b = baixados(); delete b[id]; salvaBaixados(b);
       estado.msg = g.nome + ": material apagado deste aparelho."; atualiza();

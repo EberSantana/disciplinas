@@ -66,6 +66,9 @@ def grupo(slug):
 def principal():
     core = [c for c in CORE if c == "offline-manifest.json" or os.path.exists(c)]
     gs = [grupo(s) for s in NOMES if os.path.isdir(s)]
+    # Ambientes que ficam em outro endereço: a lista de arquivos vem do próprio ambiente (offline.json dele), lida na hora do download.
+    gs.append({"id": "blocklypy", "nome": "Programação para Iniciantes (Blockly + Python)", "versao": "1", "bytes": 8800000,
+               "arquivos": [], "externos": [], "remoto": "../BlocklyPy/offline.json"})
     ext_core = set()
     if os.path.exists("index.html"):
         ext_core.update(EXT.findall(open("index.html", encoding="utf-8").read()))
