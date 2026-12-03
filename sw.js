@@ -1,7 +1,7 @@
 /* Service worker do portal · uso offline.
  * Só guarda o que o aluno escolheu baixar (e o essencial do portal). Tudo o mais vai direto à internet.
  * Para forçar atualização de todos os aparelhos, mude VERSAO. */
-var VERSAO = "v23";
+var VERSAO = "v24";
 /* O material baixado pelo aluno (MAT) e as fontes/externos (EXT) têm nome fixo: mudar VERSAO atualiza o portal sem apagar os downloads. */
 var CORE = "portal-core-" + VERSAO, MAT = "portal-mat-v1", EXT = "portal-ext-v1";
 var BASE = new URL("./", self.location).href;
