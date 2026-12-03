@@ -69,8 +69,8 @@
   {
    "id": "projeto-de-redes",
    "nome": "Projeto de Redes",
-   "versao": "a29f6fe500",
-   "bytes": 1218623,
+   "versao": "8d444a7fb1",
+   "bytes": 1219620,
    "arquivos": [
     "projeto-de-redes/atividades.html",
     "projeto-de-redes/dados/m1.js",
@@ -86,6 +86,7 @@
     "projeto-de-redes/modulo-4.html",
     "projeto-de-redes/modulo-5.html",
     "projeto-de-redes/simulado.html",
+    "projeto-de-redes/tema-portal.css",
     "projeto-de-redes/trilha.html",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",

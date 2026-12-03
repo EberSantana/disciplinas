@@ -1,0 +1,20 @@
+/* Paleta do portal (Trilha Rali HUB) aplicada ao Projeto de Redes: neutros azulados + verde do hub. */
+:root{
+  --bg:#F4F6F8; --panel:#FFFFFF; --panel-2:#F1F5F9; --ink:#0F172A; --ink-2:#344054; --muted:#5D6B7E;
+  --line:#D5DBE3; --accent:#007A35; --accent-ink:#FFFFFF; --accent-soft:#E3F7E8;
+  --blue:#1D6FE0; --blue-soft:#E4F0FF;
+  --side:#0B1F3B; --side-ink:#E2E8F0; --side-muted:#94A3B8; --side-hi:#1E3355;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#071225; --panel:#0F1E36; --panel-2:#13264A; --ink:#F1F5F9; --ink-2:#B8C4D6; --muted:#8FA0B8;
+    --line:#22324D; --accent:#3BE37A; --accent-ink:#06210F; --accent-soft:#0B3A2A;
+    --blue:#60A5FA; --blue-soft:#13264A; --side:#050E1C; --side-ink:#E2E8F0; --side-muted:#8FA0B8; --side-hi:#16294A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#071225; --panel:#0F1E36; --panel-2:#13264A; --ink:#F1F5F9; --ink-2:#B8C4D6; --muted:#8FA0B8;
+  --line:#22324D; --accent:#3BE37A; --accent-ink:#06210F; --accent-soft:#0B3A2A;
+  --blue:#60A5FA; --blue-soft:#13264A; --side:#050E1C; --side-ink:#E2E8F0; --side-muted:#8FA0B8; --side-hi:#16294A;
+}
+header .eyebrow,header .back{color:#7EE2A0}
