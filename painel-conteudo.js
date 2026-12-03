@@ -19,8 +19,8 @@
   var PD = window.PORTAL_DADOS || { cursos: [], niveis: {}, base: function () { return ""; }, nivel: function () { return 0; } };
   var NOMEPD = {}; PD.cursos.forEach(function (c) { c.disciplinas.forEach(function (d) { NOMEPD[d[1]] = d[0]; }); });
   function cursoNivel(nome) { var m = /^(.*) \u00b7 (.+)$/.exec(nome); return m ? { base: m[1], nivel: m[2] } : null; }
-  /* Escopo por curso e per\u00edodo: "c:int1".."c:int4" (Integrado, ano) e "c:sub1".."c:sub3" (Subsequente, per\u00edodo). */
-  var CLASSES = [["int", 4, "ano"], ["sub", 3, "per\u00edodo"]];
+  /* Escopo por curso e per\u00edodo: "c:int1".."c:int4" (Integrado, ano) e "c:sub1".."c:sub4" (Subsequente, per\u00edodo). */
+  var CLASSES = [["int", 4, "ano"], ["sub", 4, "per\u00edodo"]];
   function baseDeCod(c) { return c === "int" ? PD.BASE_INT : PD.BASE_SUB; }
   function ehClasse(k) { return /^c:(int|sub)[1-4]$/.test(k || ""); }
   function rotuloClasse(k) { var m = /^c:(int|sub)([1-4])$/.exec(k); return m ? baseDeCod(m[1]) + " \u00b7 " + m[2] + "\u00ba " + (m[1] === "int" ? "ano" : "per\u00edodo") : k; }
