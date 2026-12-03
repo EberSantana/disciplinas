@@ -13,6 +13,7 @@ NOMES = {
     "seguranca-da-informacao": "Segurança da Informação",
     "informatica-basica": "Informática Básica",
     "engenharia-de-software": "Engenharia de Software",
+    "projeto-integrador": "Projeto Integrador",
     "construcao-de-sites-1": "Construção de Sites 1",
     "programacao-1": "Programação 1",
     "programacao-web": "Programação Web",
@@ -31,7 +32,7 @@ NOMES = {
     "laboratorios": "Laboratórios",
     "laboratorio-3d": "Laboratório 3D",
 }
-EXTRAS = {"programacao-1": ["motor-interativo"], "cloud-devops-containers": ["motor-interativo"], "governanca-gestao-projetos-ti": ["motor-interativo"], "lgpd-ti-publica-contratacoes": ["motor-interativo"], "ia-tecnologias-emergentes": ["motor-interativo"], "algoritmos-logica-python": ["motor-interativo"], "programacao-web": ["motor-interativo"], "engenharia-de-software": ["motor-interativo"], "construcao-de-sites-1": ["motor-interativo"], "projeto-de-redes": ["motor-interativo"], "redes-de-computadores": ["motor-interativo"], "seguranca-da-informacao": ["motor-interativo"], "banco-de-dados": ["motor-interativo"], "informatica-basica": ["motor-interativo", "office-visual-img"], "fundamentos-de-sistemas-de-informacao": ["motor-interativo"], "mapas-mentais": ["motor-interativo"], "sistemas-operacionais": ["motor-interativo"], "organizacao-de-computadores": ["motor-interativo"]}  # pastas de imagens usadas por uma disciplina
+EXTRAS = {"projeto-integrador": ["motor-interativo"], "programacao-1": ["motor-interativo"], "cloud-devops-containers": ["motor-interativo"], "governanca-gestao-projetos-ti": ["motor-interativo"], "lgpd-ti-publica-contratacoes": ["motor-interativo"], "ia-tecnologias-emergentes": ["motor-interativo"], "algoritmos-logica-python": ["motor-interativo"], "programacao-web": ["motor-interativo"], "engenharia-de-software": ["motor-interativo"], "construcao-de-sites-1": ["motor-interativo"], "projeto-de-redes": ["motor-interativo"], "redes-de-computadores": ["motor-interativo"], "seguranca-da-informacao": ["motor-interativo"], "banco-de-dados": ["motor-interativo"], "informatica-basica": ["motor-interativo", "office-visual-img"], "fundamentos-de-sistemas-de-informacao": ["motor-interativo"], "mapas-mentais": ["motor-interativo"], "sistemas-operacionais": ["motor-interativo"], "organizacao-de-computadores": ["motor-interativo"]}  # pastas de imagens usadas por uma disciplina
 CORE = ["index.html", "config.js", "progresso-turma.js", "acessibilidade.js", "aparencia.js", "barra-hub.js", "atividades-comum.css", "atividades-comum.js", "img/logo-hub.png", "img/logo-hub-escuro.png", "offline.js",
         "manifest.webmanifest", "offline.html", "offline-manifest.json",
         "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png", "favicon.ico", "busca-index.json", "como-usar.html", "icons/apple-touch-icon.png"]

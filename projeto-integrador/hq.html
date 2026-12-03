@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR" data-a11y-cores>
+<head>
+<meta charset="utf-8">
+<script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQ: A Aventura do Conhecimento · Projeto Integrador</title>
+<meta name="description" content="História em quadrinhos do Projeto Integrador: a equipe da Sofia cria o Jardineiro Automático, do problema à apresentação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#EEF2F0;--panel:#fff;--ink:#16261C;--ink-2:#3F4F5B;--muted:#5B6871;--line:#D5DDDA;--accent:#1F5135;--accent-ink:#fff;--accent-soft:#E3F1E6;--side:#16261C;--side-ink:#DCE5EA}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0F171D;--panel:#16222B;--ink:#E4ECEF;--ink-2:#B8C6CD;--muted:#8699A4;--line:#2A3A45;--accent:#6BAA68;--accent-ink:#0B140E;--accent-soft:#1D3325;--side:#0B140E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+header{background:var(--side);color:var(--side-ink);padding:28px clamp(16px,5vw,64px) 24px}
+.wrap{max-width:1180px;margin:0 auto}
+.back{display:inline-block;color:#7FBF7A;text-decoration:none;font-size:15px;margin-bottom:10px}
+.back:hover{text-decoration:underline}
+.eyebrow{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7FBF7A}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(34px,5.5vw,52px);line-height:1.05;margin:6px 0 8px;color:#fff}
+header p{margin:0;max-width:70ch;color:#B8C6CD}
+main{padding:22px clamp(12px,4vw,48px) 64px}
+.leitor{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.palco{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.palco figure{margin:0;display:flex;justify-content:center;background:#0c0c0c;border-radius:10px;overflow:hidden;touch-action:pan-y}
+.palco img{display:block;width:100%;max-width:760px;height:auto;max-height:calc(100vh - 150px);object-fit:contain;cursor:zoom-in;transition:opacity .2s}
+.palco.zoom img{max-height:none;max-width:none;width:100%;cursor:zoom-out}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15.5px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.cont{margin:0 auto;font:600 15px "JetBrains Mono",monospace;color:var(--ink-2)}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.lado{display:grid;gap:14px;position:sticky;top:70px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:26px;line-height:1.1;margin:0 0 6px}
+.mod{display:inline-block;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card p{margin:0 0 10px;color:var(--ink-2)}
+.pensa{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin-top:8px}
+.pensa b{display:block;margin-bottom:6px}
+.pensa .resp{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.card a.ir{color:var(--accent);font-weight:700;text-decoration:none}
+.card a.ir:hover{text-decoration:underline}
+.minis{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:16px}
+.minis button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;position:relative}
+.minis button[aria-current=true]{border-color:var(--accent)}
+.minis button.lida::after{content:"✓";position:absolute;right:4px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
+.minis img{display:block;width:100%;height:auto}
+.outras{display:flex;gap:10px;flex-wrap:wrap}
+.dica{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+:focus-visible{outline:3px solid var(--a11y-focus,#0B6BCB);outline-offset:2px}
+@media (max-width:960px){.leitor{grid-template-columns:1fr}.lado{position:static}.minis{grid-template-columns:repeat(5,minmax(0,1fr))}.palco img{max-height:none}}
+</style>
+<script src="../aparencia.js"></script>
+<script src="../barra-hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<meta name="theme-color" content="#16261C">
+<script src="../offline.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="back" href="./">← Projeto Integrador</a>
+  <span class="eyebrow">Outra forma de estudar · História em quadrinhos</span>
+  <h1>HQ: A Aventura do Conhecimento</h1>
+  <p>Acompanhe a equipe da Sofia criando o <b>Jardineiro Automático</b>, do problema da horta até a apresentação. Cada página traz uma pergunta para pensar e o módulo da trilha que aprofunda o assunto.</p>
+</div></header>
+<main><div class="wrap">
+  <div class="leitor">
+    <section class="palco" aria-label="Leitor da HQ">
+      <figure><img id="pag" src="hq/pagina-1.jpg" alt="" width="1200" height="1607"></figure>
+      <div class="prog" aria-hidden="true"><i id="barra" style="width:11%"></i></div>
+      <div class="barra">
+        <button class="btn" id="ant" type="button" aria-label="Página anterior">← Anterior</button>
+        <span class="cont" id="cont" aria-live="polite">Página 1 de 9</span>
+        <button class="btn" id="tela" type="button">Tela cheia</button>
+        <button class="btn pri" id="prox" type="button" aria-label="Próxima página">Próxima →</button>
+      </div>
+      <p class="dica">Use as setas do teclado ou deslize o dedo. Toque na imagem para ampliar.</p>
+      <nav class="minis" id="minis" aria-label="Páginas da HQ"></nav>
+    </section>
+    <aside class="lado">
+      <section class="card" aria-live="polite">
+        <span class="mod" id="m-mod"></span>
+        <h2 id="m-tit"></h2>
+        <p id="m-txt"></p>
+        <div class="pensa"><b>Pausa para pensar</b><span id="m-perg"></span>
+          <div><button class="btn" id="m-ver" type="button" style="margin-top:10px;min-height:38px">Ver uma resposta possível</button></div>
+          <div class="resp" id="m-resp" hidden></div></div>
+        <p style="margin:12px 0 0"><a class="ir" id="m-link" href="#"></a></p>
+      </section>
+      <section class="card">
+        <h2>Outras formas de estudar</h2>
+        <p>O mesmo conteúdo em formatos diferentes. Escolha o que funciona melhor para você.</p>
+        <div class="outras"><a class="btn pri" href="trilha.html">Trilha interativa</a><a class="btn" href="storyline.html">Storyline</a><a class="btn" href="ebook-projeto-integrador-ii.pdf">E-book (PDF)</a></div>
+      </section>
+    </aside>
+  </div>
+</div></main>
+<script>
+(function () {
+  var P = [
+    { mod: "Capa", t: "A Aventura do Conhecimento", x: "O professor Eber e três estudantes partem numa jornada: transformar uma ideia em projeto real.", q: "Olhando a capa, que pistas aparecem sobre o que a equipe vai criar?", r: "Robô, placa eletrônica, lâmpada (ideia) e engrenagens: tecnologia, invenção e trabalho em equipe.", l: ["Começar a trilha", "trilha.html"] },
+    { mod: "Módulo 1", t: "O que é um projeto?", x: "Um projeto é uma jornada com começo, meio e fim, um objetivo claro e um resultado único. A jornada começa com a metodologia STEAM.", q: "O que diferencia um projeto de uma rotina, como regar a horta toda semana?", r: "O projeto é temporário e cria algo único com objetivo claro; a rotina se repete sem fim.", l: ["Módulo 1: Desvendando o mundo dos projetos", "modulo-1.html"] },
+    { mod: "Módulo 1", t: "A primeira missão: um problema real", x: "A equipe procura um problema da escola e propõe o Jardineiro Automático para a horta, usando Ciência, Tecnologia, Engenharia, Artes e Matemática.", q: "No mapa da equipe, qual área do STEAM cuida do design do robô e da tela do app?", r: "Artes: criatividade, design e experiência do usuário.", l: ["Laboratório do Módulo 1 (STEAM)", "modulo-1.html"] },
+    { mod: "Módulo 2", t: "Construindo soluções digitais", x: "Quadro Kanban com A fazer, Fazendo e Feito; levantamento de requisitos; protótipo em papel; HTML, CSS e JavaScript.", q: "Por que a Sofia desenha a tela no papel antes de alguém programar?", r: "Protótipo de baixa fidelidade é rápido e barato de mudar; corrigir software pronto custa muito mais.", l: ["Módulo 2: Construindo soluções digitais", "modulo-2.html"] },
+    { mod: "Módulo 2", t: "A primeira impressão é a que fica", x: "A interface precisa ser bonita e fácil: com o protótipo testado, o usuário rega a planta em apenas 3 toques. Métodos ágeis fazem o app ganhar vida.", q: "“Regar em apenas 3 toques” mostra qual princípio da boa interface?", r: "Eficiência: realizar a tarefa com o mínimo de cliques e esforço.", l: ["Laboratório do Módulo 2 (interface)", "modulo-2.html"] },
+    { mod: "Módulo 3", t: "Dando vida aos objetos", x: "Chega o Arduino. O sensor de umidade mede a água no solo, os dados vão para o app em tempo real pela Internet das Coisas e o LED acende quando a planta precisa de água.", q: "No Jardineiro, quem é o sensor, quem é o atuador e quem é o controlador?", r: "Sensor de umidade (sensor), LED e bomba d'água (atuadores), Arduino (controlador).", l: ["Módulo 3: Dando vida aos objetos", "modulo-3.html"] },
+    { mod: "Módulo 3", t: "Da ideia ao protótipo", x: "O sensor detecta a terra seca e liga a bomba; os dados chegam ao app. A equipe integrou hardware, software e design: isso é o Projeto Integrador!", q: "Quais camadas da IoT aparecem nesta página?", r: "Dispositivo (Arduino, sensor e bomba), envio pela rede (gateway) e aplicação (o app no tablet); a nuvem guarda os dados.", l: ["Laboratório do Módulo 3 (IoT e Arduino)", "modulo-3.html"] },
+    { mod: "Módulo 4", t: "Mostrando o trabalho para o mundo", x: "A Sofia apresenta: começa pelo problema da horta, mostra o protótipo regando ao vivo e o app de monitoramento. A plateia aplaude.", q: "Que passos do pitch você reconhece na apresentação da equipe?", r: "Abertura com o problema, proposta de valor, demonstração ao vivo e fechamento com o sucesso do projeto.", l: ["Módulo 4: A arte de apresentar", "modulo-4.html"] },
+    { mod: "Fim", t: "A jornada nunca acaba", x: "“Todo grande projeto começa com uma simples ideia e uma equipe unida. Agora, vão mudar o mundo!”", q: "Qual problema da sua escola ou do seu bairro poderia virar o seu projeto integrador?", r: "Resposta pessoal: um problema real e específico, que a turma consiga resolver no semestre.", l: ["Jogar a Storyline do Jardineiro", "storyline.html"] }
+  ];
+  var KEY = "pi-hq", st = { i: 0, lidas: {} };
+  try { st = JSON.parse(localStorage.getItem(KEY)) || st; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); }, N = P.length;
+  $("minis").innerHTML = P.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Página ' + (i + 1) + ': ' + p.t + '"><img src="hq/mini-' + (i + 1) + '.jpg" alt="" loading="lazy" width="240" height="321"></button>'; }).join("");
+  function vai(i) {
+    st.i = Math.max(0, Math.min(N - 1, i)); st.lidas[st.i] = 1; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    var p = P[st.i], img = $("pag");
+    img.style.opacity = .3; img.onload = function () { img.style.opacity = 1; };
+    img.src = "hq/pagina-" + (st.i + 1) + ".jpg"; img.alt = "Página " + (st.i + 1) + " da HQ: " + p.t + ". " + p.x;
+    $("cont").textContent = "Página " + (st.i + 1) + " de " + N;
+    $("barra").style.width = Math.round(100 * (st.i + 1) / N) + "%";
+    $("ant").disabled = st.i === 0; $("prox").disabled = st.i === N - 1;
+    $("m-mod").textContent = p.mod; $("m-tit").textContent = p.t; $("m-txt").textContent = p.x; $("m-perg").textContent = p.q;
+    $("m-resp").hidden = true; $("m-resp").textContent = p.r; $("m-ver").hidden = false;
+    $("m-link").textContent = p.l[0] + " →"; $("m-link").href = p.l[1];
+    Array.prototype.forEach.call($("minis").children, function (b, k) { b.setAttribute("aria-current", String(k === st.i)); b.classList.toggle("lida", !!st.lidas[k]); });
+    if (st.i < N - 1) { var pre = new Image(); pre.src = "hq/pagina-" + (st.i + 2) + ".jpg"; }
+  }
+  $("ant").onclick = function () { vai(st.i - 1); };
+  $("prox").onclick = function () { vai(st.i + 1); };
+  $("minis").onclick = function (e) { var b = e.target.closest("button[data-i]"); if (b) vai(+b.getAttribute("data-i")); };
+  $("m-ver").onclick = function () { $("m-resp").hidden = false; this.hidden = true; };
+  $("pag").onclick = function () { this.closest(".palco").classList.toggle("zoom"); };
+  $("tela").onclick = function () { var f = document.querySelector(".palco figure"); if (document.fullscreenElement) document.exitFullscreen(); else if (f.requestFullscreen) f.requestFullscreen(); };
+  document.addEventListener("keydown", function (e) { if (e.target.closest("input,textarea,select")) return; if (e.key === "ArrowRight") vai(st.i + 1); if (e.key === "ArrowLeft") vai(st.i - 1); });
+  var x0 = null; var fig = document.querySelector(".palco figure");
+  fig.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  fig.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) vai(st.i + (dx < 0 ? 1 : -1)); x0 = null; });
+  vai(st.i || 0);
+})();
+</script>
+<script src="../config.js"></script>
+<script src="../progresso-turma.js"></script>
+<script src="../acessibilidade.js" defer></script>
+</body>
+</html>
