@@ -4,19 +4,19 @@
  * então não mexe nas apostilas, nos módulos nem nos laboratórios. */
 (function () {
   "use strict";
-  var d = document;
+  var d = document, SRC = d.currentScript && d.currentScript.src; /* lido na carga: depois do DOMContentLoaded currentScript é nulo */
   function montar() {
     if (d.querySelector(".hub-barra")) return;
     var voltar = d.querySelector("header a.back");
     var titulo = d.querySelector("header h1");
     if (!voltar || !titulo || !d.body) return;
-    var base = (d.currentScript && d.currentScript.src) ? d.currentScript.src.replace(/barra-hub\.js.*$/, "") : "../";
+    var base = SRC ? SRC.replace(/barra-hub\.js.*$/, "") : "../";
     var css = d.createElement("style");
     css.textContent =
       ".hub-barra{position:sticky;top:0;z-index:40;background:var(--panel,#fff);border-bottom:1px solid var(--line,#D5DBE3)}" +
       ".hub-barra .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px clamp(12px,3vw,32px)}" +
       ".hub-barra img{height:40px;width:auto;display:block}" +
-      ".hub-barra nav{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:15px;color:var(--ink-2,#344054)}" +
+      ".hub-barra nav{position:static;background:none;border:0;border-radius:0;padding:0;display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:15px;color:var(--ink-2,#344054)}" +
       ".hub-barra nav a{color:var(--accent,#007A35);text-decoration:none}" +
       ".hub-barra nav a:hover{text-decoration:underline}" +
       ".hub-barra nav b{color:var(--ink,#0F172A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
