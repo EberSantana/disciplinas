@@ -503,3 +503,12 @@ input[type=range]{accent-color:var(--accent)}
 .rs-cod i{display:inline-block;width:2.2em;color:#8FB8A0;font-style:normal;user-select:none}
 .rs-g .tbl input{width:100%;min-width:56px;box-sizing:border-box;min-height:36px;font:14px "JetBrains Mono",monospace}
 .rs-g tr.on td{background:var(--ok-soft)}
+
+/* Barra do Trilha Rali HUB nas páginas de estudo (logo + caminho Estudos › disciplina) */
+.topo .hubm{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.topo .hubm .hlogo{display:block;flex:none}.topo .hubm img{display:block;height:36px;width:auto}
+.topo .hcam{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:15px;color:var(--ink-2,var(--ink))}
+.topo .hcam a{color:var(--accent);text-decoration:none}.topo .hcam a:hover{text-decoration:underline}
+.topo .hcam a.atual{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .conq{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;padding:8px 6px}.topo .conq:hover{text-decoration:underline}
+@media (max-width:640px){.topo .hubm{flex:1 1 100%}.topo .conq{margin-left:auto}}
