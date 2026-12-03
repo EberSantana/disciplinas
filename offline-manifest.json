@@ -840,6 +840,15 @@
    "arquivos": [],
    "externos": [],
    "remoto": "../BlocklyPy/offline.json"
+  },
+  {
+   "id": "ardunet-lab",
+   "nome": "ArduNet Lab · Projeto de Redes com Arduino",
+   "versao": "1",
+   "bytes": 360000,
+   "arquivos": [],
+   "externos": [],
+   "remoto": "../ArduNet-Lab/offline.json"
   }
  ]
 }

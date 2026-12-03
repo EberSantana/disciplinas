@@ -69,6 +69,8 @@ def principal():
     # Ambientes que ficam em outro endereço: a lista de arquivos vem do próprio ambiente (offline.json dele), lida na hora do download.
     gs.append({"id": "blocklypy", "nome": "Programação para Iniciantes (Blockly + Python)", "versao": "1", "bytes": 8800000,
                "arquivos": [], "externos": [], "remoto": "../BlocklyPy/offline.json"})
+    gs.append({"id": "ardunet-lab", "nome": "ArduNet Lab \u00b7 Projeto de Redes com Arduino", "versao": "1", "bytes": 360000,
+               "arquivos": [], "externos": [], "remoto": "../ArduNet-Lab/offline.json"})
     ext_core = set()
     if os.path.exists("index.html"):
         ext_core.update(EXT.findall(open("index.html", encoding="utf-8").read()))
