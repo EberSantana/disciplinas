@@ -15,6 +15,8 @@
  * Aba "Visibilidade" (criada sozinha): o que cada turma vê, definido no painel do professor (Liberar conteúdo).
  *   escopo ("*" = todas as turmas, ou o nome da turma) | regras (JSON) | atualizado
  *
+ * Aba "Arquivadas" (criada sozinha): turmas encerradas pelo painel (Arquivar turma); somem do login, mas os dados ficam.
+ *
  * Nada de nome completo, matrícula ou PIN sai da planilha para o site público:
  * a lista de nomes mostra só o primeiro nome e a inicial do sobrenome.
  */
@@ -52,6 +54,14 @@ const jorn_ = () => aba_(ABA_JORN, CAB_JORN);
 const ABA_VIS = "Visibilidade";
 const CAB_VIS = ["escopo", "regras", "atualizado"];
 const vis_ = () => aba_(ABA_VIS, CAB_VIS);
+// Turmas arquivadas: saem do login e das listas publicas, mas nada e apagado (aba "Arquivadas": turma | arquivada em).
+const ABA_ARQ = "Arquivadas", CAB_ARQ = ["turma", "arquivada em"];
+const arq_ = () => aba_(ABA_ARQ, CAB_ARQ);
+function arquivadas_() {
+  const m = {};
+  arq_().getDataRange().getValues().slice(1).forEach(r => { const k = chave_(r[0]); if (k) m[k] = String(r[0]).trim(); });
+  return m;
+}
 
 // Regras de visibilidade: { "pasta": "o" | "v" | "aaaa-mm-dd", "pasta#n": ... } por escopo ("*" ou turma).
 function lerVis_() {
@@ -121,8 +131,8 @@ function doGet(e) {
   const p = e.parameter || {};
   const acao = String(p.acao || "");
   if (acao === "turmas") {
-    const m = {};
-    lerTurmas_().forEach(a => { if (!m[a.turma]) m[a.turma] = { turma: a.turma, curso: a.curso, turno: a.turno, alunos: 0 }; m[a.turma].alunos++; });
+    const m = {}, ar = arquivadas_();
+    lerTurmas_().forEach(a => { if (ar[chave_(a.turma)]) return; if (!m[a.turma]) m[a.turma] = { turma: a.turma, curso: a.curso, turno: a.turno, alunos: 0 }; m[a.turma].alunos++; });
     return json_({ ok: true, turmas: Object.keys(m).sort().map(k => m[k]) });
   }
   if (acao === "visibilidade") {
@@ -135,6 +145,7 @@ function doGet(e) {
   }
   if (acao === "alunos") {
     const t = chave_(p.turma);
+    if (arquivadas_()[t]) return json_({ ok: true, alunos: [] });
     const lista = lerTurmas_().filter(a => chave_(a.turma) === t).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     const curtos = nomesCurtos_(lista.map(a => a.nome));
     return json_({ ok: true, alunos: lista.map((a, i) => ({ id: idDe_(a.matricula), nome: curtos[i], temPin: !!a.pin })) });
@@ -175,6 +186,7 @@ function doGet(e) {
 // Confere turma + id + PIN. No primeiro acesso (sem PIN na planilha), grava o PIN novo.
 function autenticar_(d, sh) {
   const t = chave_(d.turma), id = String(d.id || "");
+  if (arquivadas_()[t]) return { erro: "Esta turma foi encerrada. Fale com o professor." };
   const a = lerTurmas_().find(x => chave_(x.turma) === t && idDe_(x.matricula) === id);
   if (!a) return { erro: "Aluno não encontrado nesta turma. Fale com o professor." };
   const agora = new Date();
@@ -286,7 +298,7 @@ function painel_(d) {
       bloqueado: !!(a.bloqueio && a.bloqueio > agora), pediuPin: a.pedido && a.pin ? a.pedido.getTime() : null, xp: ms.reduce((t, x) => t + x.pontos, 0) + xpJogos_(j.jogos), diasEstudo: j.dias.length, ultimoDia: j.dias[j.dias.length - 1] || "",
       jogos: Object.keys(j.jogos).map(k => Object.assign({ token: k }, j.jogos[k])) };
   });
-  return { ok: true, agora: agora.getTime(), diasAlerta: DIAS_ALERTA, alunos: lista, visibilidade: lerVis_() };
+  return { ok: true, agora: agora.getTime(), diasAlerta: DIAS_ALERTA, alunos: lista, visibilidade: lerVis_(), arquivadas: Object.keys(arquivadas_()).map(k => arquivadas_()[k]) };
 }
 
 
@@ -366,6 +378,7 @@ function renomearTurma_(d) {
   let iDe = 0, iPara = 0;
   for (let i = 1; i < vv.length; i++) { const k = String(vv[i][0]).trim(); if (k === de) iDe = i + 1; if (k === para) iPara = i + 1; }
   if (iDe && !iPara) sv.getRange(iDe, 1).setValue(para);
+  trocar(arq_(), 1);
   CacheService.getScriptCache().remove("vis");
   return { ok: true, alunos: alunos };
 }
@@ -378,9 +391,23 @@ function excluirTurma_(d) {
   return { ok: true, removidos: n };
 }
 
+function arquivarTurma_(d) {
+  const erro = chaveErro_(d); if (erro) return { ok: false, erro: erro };
+  const turma = txt_(d.turma, 60); if (!turma) return { ok: false, erro: "Escolha a turma." };
+  if (!lerTurmas_().some(a => chave_(a.turma) === chave_(turma))) return { ok: false, erro: "Turma nao encontrada." };
+  const sh = arq_(), v = sh.getDataRange().getValues();
+  let linha = 0;
+  for (let i = 1; i < v.length; i++) if (chave_(v[i][0]) === chave_(turma)) { linha = i + 1; break; }
+  if (d.arquivar === false) { if (linha) sh.deleteRow(linha); }
+  else if (!linha) sh.appendRow([turma, new Date()]);
+  CacheService.getScriptCache().removeAll(["vis", "rk2:" + chave_(turma)]);
+  return { ok: true, arquivada: d.arquivar !== false };
+}
+
 // "Esqueci o PIN": público, só marca o pedido para o professor ver no painel (nenhum dado volta para o site).
 function pedirPin_(d) {
   const t = chave_(d.turma), id = String(d.id || "");
+  if (arquivadas_()[t]) return { ok: false, erro: "Esta turma foi encerrada." };
   const a = lerTurmas_().find(x => chave_(x.turma) === t && idDe_(x.matricula) === id);
   if (!a) return { ok: false, erro: "Aluno não encontrado nesta turma." };
   if (!a.pin) return { ok: true, semPin: true };
@@ -400,6 +427,7 @@ function doPost(e) {
     if (d.acao === "alunosImportar") return json_(importarAlunos_(d));
     if (d.acao === "turmaRenomear") return json_(renomearTurma_(d));
     if (d.acao === "turmaExcluir") return json_(excluirTurma_(d));
+    if (d.acao === "turmaArquivar") return json_(arquivarTurma_(d));
     if (d.acao === "pedirPin") return json_(pedirPin_(d));
     const sh = turmas_();
     const r = autenticar_(d, sh);
