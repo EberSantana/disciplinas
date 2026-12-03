@@ -23,20 +23,21 @@
     cs1: ["Constru\u00e7\u00e3o de Sites 1", "construcao-de-sites-1"], pw: ["Programa\u00e7\u00e3o Web (back-end)", "programacao-web"],
     bd: ["Banco de Dados", "banco-de-dados"], es: ["Engenharia de Software", "engenharia-de-software"],
     rc: ["Redes de Computadores", "redes-de-computadores"], pr: ["Projeto de Redes", "projeto-de-redes"],
-    si: ["Seguran\u00e7a da Informa\u00e7\u00e3o", "seguranca-da-informacao"] };
+    si: ["Seguran\u00e7a da Informa\u00e7\u00e3o", "seguranca-da-informacao"],
+    pi: ["Projeto Integrador", "projeto-integrador"] };
   function L() { return Array.prototype.map.call(arguments, function (k) { return D[k]; }); }
   /* Disciplinas de cada turma conforme os ement\u00e1rios (Integrado: TDS-INT, Subsequente: INF-SUB).
      O nome do curso precisa come\u00e7ar com BASE_INT ou BASE_SUB e terminar com "\u00b7 1\u00ba ano" ou "\u00b7 1\u00ba per\u00edodo". */
   var CURSOS = [
     { nome: BASE_INT + " \u00b7 1\u00ba ano", disciplinas: L("cs1", "oc", "so", "ib") },
-    { nome: BASE_INT + " \u00b7 2\u00ba ano", disciplinas: L("bd", "es") },
-    { nome: BASE_INT + " \u00b7 3\u00ba ano", disciplinas: L("rc", "si", "pr") },
+    { nome: BASE_INT + " \u00b7 2\u00ba ano", disciplinas: L("bd", "es", "pi") },
+    { nome: BASE_INT + " \u00b7 3\u00ba ano", disciplinas: L("rc", "si", "pr", "pi") },
     { nome: BASE_SUB + " \u00b7 1\u00ba per\u00edodo", disciplinas: L("oc", "so", "ib") },
     { nome: BASE_SUB + " \u00b7 2\u00ba per\u00edodo", disciplinas: L("bd", "cs1") },
     { nome: BASE_SUB + " \u00b7 3\u00ba per\u00edodo", disciplinas: L("es") },
-    { nome: BASE_SUB + " \u00b7 4\u00ba per\u00edodo", disciplinas: L("rc", "pr", "si") },
+    { nome: BASE_SUB + " \u00b7 4\u00ba per\u00edodo", disciplinas: L("rc", "pr", "si", "pi") },
     /* turma do Subsequente sem per\u00edodo no nome: enxerga as disciplinas de todos os per\u00edodos */
-    { nome: BASE_SUB, disciplinas: L("oc", "so", "ib", "bd", "cs1", "es", "rc", "pr", "si") },
+    { nome: BASE_SUB, disciplinas: L("oc", "so", "ib", "bd", "cs1", "es", "rc", "pr", "si", "pi") },
     { nome: "T\u00e9cnico em Inform\u00e1tica", disciplinas: L("rc", "pr", "si", "so") }
   ];
   /* M\u00f3dulos comuns a todos os cursos: ficam ocultos at\u00e9 o professor liberar (painel > Liberar conte\u00fado). */
