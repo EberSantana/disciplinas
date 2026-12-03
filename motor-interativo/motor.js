@@ -88,10 +88,11 @@
   FSI.casca = function (atual) {
     var lista = ids();
     var topo = el("header", { class: "topo" },
-      '<a class="marca" href="' + IDX() + '">' + MARCA + '<span><b>' + esc(FSI.cfg.nome) + "</b><small>" + esc(FSI.cfg.eixo || "Prof. Eber Santana") + "</small></span></a>" +
+      '<span class="marca hubm"><a class="hlogo" href="../" aria-label="Trilha Rali HUB, página inicial"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/logo-hub-escuro.png"><img src="../img/logo-hub.png" alt="Trilha Rali HUB" width="108" height="36"></picture></a>' +
+      '<nav class="hcam" aria-label="Você está em"><span class="sep" aria-hidden="true">›</span><a href="../">Estudos</a><span class="sep" aria-hidden="true">›</span><a class="atual" href="' + IDX() + '" aria-current="page">' + esc(FSI.cfg.nome) + "</a></nav></span>" +
       '<div class="xpbox"><b data-xp>0 XP</b><small data-nv>Nível 1</small></div>' +
       '<div class="gprog" title="Progresso na disciplina"><span data-gt>0 / 0</span><div class="bar" aria-hidden="true"><i data-gb></i></div></div>' +
-      '<a class="portal" href="../">← Portal</a>');
+      '<a class="conq" href="../#conquistas">Conquistas</a><a class="portal" href="../">← Estudos</a>');
     var lay = el("div", { class: "lay" });
     var lado = el("details", { class: "lado", open: "" });
     var h = '<summary>Módulos da disciplina</summary><nav aria-label="Módulos da disciplina"><p class="lt">Módulos da disciplina</p>';
