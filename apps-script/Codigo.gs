@@ -345,6 +345,30 @@ function importarAlunos_(d) {
   if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, 11).setValues(linhas);
   return { ok: true, novos: linhas.length, pulados: pulados.slice(0, 20), totalPulados: pulados.length };
 }
+function renomearTurma_(d) {
+  const erro = chaveErro_(d); if (erro) return { ok: false, erro: erro };
+  const de = txt_(d.turma, 60), para = txt_(d.novo, 60);
+  if (!de || !para) return { ok: false, erro: "Informe o nome atual e o novo." };
+  if (de === para) return { ok: false, erro: "O nome novo é igual ao atual." };
+  const trocar = (sh, col) => {
+    const n = sh.getLastRow(); if (n < 2) return 0;
+    const r = sh.getRange(2, col, n - 1, 1), v = r.getValues(); let c = 0;
+    for (let i = 0; i < v.length; i++) if (String(v[i][0]).trim() === de) { v[i][0] = para; c++; }
+    if (c) r.setValues(v);
+    return c;
+  };
+  const alunos = trocar(turmas_(), 1);
+  if (!alunos) return { ok: false, erro: "Turma não encontrada." };
+  trocar(aba_(ABA_PROG, CAB_PROG), 6);
+  trocar(jorn_(), 3);
+  // Leva junto as regras de liberação que estavam salvas para o nome antigo (se o novo ainda não tiver regras).
+  const sv = vis_(), vv = sv.getDataRange().getValues();
+  let iDe = 0, iPara = 0;
+  for (let i = 1; i < vv.length; i++) { const k = String(vv[i][0]).trim(); if (k === de) iDe = i + 1; if (k === para) iPara = i + 1; }
+  if (iDe && !iPara) sv.getRange(iDe, 1).setValue(para);
+  CacheService.getScriptCache().remove("vis");
+  return { ok: true, alunos: alunos };
+}
 function excluirTurma_(d) {
   const erro = chaveErro_(d); if (erro) return { ok: false, erro: erro };
   const turma = txt_(d.turma, 60); if (!turma) return { ok: false, erro: "Escolha a turma." };
@@ -374,6 +398,7 @@ function doPost(e) {
     if (d.acao === "visibilidade") return json_(salvarVis_(d));
     if (d.acao === "alunoNovo" || d.acao === "alunoPin" || d.acao === "alunoEditar") return json_(gerenciar_(d));
     if (d.acao === "alunosImportar") return json_(importarAlunos_(d));
+    if (d.acao === "turmaRenomear") return json_(renomearTurma_(d));
     if (d.acao === "turmaExcluir") return json_(excluirTurma_(d));
     if (d.acao === "pedirPin") return json_(pedirPin_(d));
     const sh = turmas_();

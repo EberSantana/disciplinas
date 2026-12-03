@@ -261,6 +261,7 @@ dialog#dlg-aluno h2{margin:0 0 4px}
       <div><label for="f-turma" class="sr">Turma</label><select id="f-turma" class="turma-sel"></select></div>
       <button type="button" class="btn pri" id="novo-aluno"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo aluno</button>
       <button type="button" class="btn" id="imp-aluno">Importar planilha</button>
+      <button type="button" class="btn" id="ren-turma">Renomear turma</button>
       <button type="button" class="btn" id="exc-turma">Excluir turma</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por situação"></div>
@@ -491,6 +492,18 @@ dialog#dlg-aluno h2{margin:0 0 4px}
       $("dlg-imp").close();
       if (r.demo) { lista.forEach(function (o) { D.alunos.push({ turma: o.turma, curso: o.curso, turno: o.turno, nome: o.nome, matricula: o.matricula, aparelho: "", acesso: null, dias: null, feitas: 0, total: 0, pontos: 0, materiais: [], semPin: true, xp: 0, jogos: [] }); }); preenche(); desenha(); } else carregar(chaveAtual());
       aviso((r.novos != null ? r.novos : lista.length) + " aluno(s) incluído(s) na turma " + turma + (r.totalPulados ? ". Ignorados: " + r.totalPulados + " (" + r.pulados.slice(0, 3).join("; ") + (r.totalPulados > 3 ? "…" : "") + ")" : "."));
+    });
+  };
+  $("ren-turma").onclick = function () {
+    var t = $("f-turma").value;
+    if (!D || !t) { aviso("Escolha uma turma no filtro ao lado antes de renomear."); return; }
+    var novo = window.prompt("Novo nome para a turma \u201c" + t + "\u201d:", t);
+    if (novo === null) return; novo = novo.trim().replace(/\s+/g, " ");
+    if (!novo || novo === t) return;
+    enviar({ acao: "turmaRenomear", turma: t, novo: novo }).then(function (r) {
+      if (!r.ok) { aviso(r.erro && /desconhecida/.test(r.erro) ? "Atualize o Apps Script da planilha (nova versão) para renomear turma." : (r.erro || "Não foi possível renomear.")); return; }
+      if (r.demo) { D.alunos.forEach(function (x) { if (x.turma === t) x.turma = novo; }); preenche(); $("f-turma").value = novo; desenha(); } else carregar(chaveAtual());
+      aviso("Turma renomeada para " + novo + ".");
     });
   };
   $("exc-turma").onclick = function () {
