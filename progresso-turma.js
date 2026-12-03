@@ -191,7 +191,7 @@
     return "v";
   }
   function dataBR(d) { return d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); }
-  /* Escopo do painel "Liberar conte\u00fado" por curso e per\u00edodo: c:int1..4 (Integrado) e c:sub1..3 (Subsequente). */
+  /* Escopo do painel "Liberar conte\u00fado" por curso e per\u00edodo: c:int1..4 (Integrado) e c:sub1..4 (Subsequente). */
   function escopoCurso(p) {
     var b = baseDe(p.curso) || baseDe(p.turma), n = nivelDe(p.curso) || nivelDe(p.turma) || (b === BASE_SUB ? 1 : 0);
     return b && n ? "c:" + (b === BASE_INT ? "int" : "sub") + n : "";
