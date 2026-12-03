@@ -199,6 +199,9 @@ a.btn{text-decoration:none}
 .pede-pin{margin-top:4px;padding:3px 10px;border:1px solid #B45309;border-radius:999px;background:#FEF3C7;color:#7A3E00;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .chip[data-s="pin"]{border-color:#B45309}
 dialog#dlg-aluno{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}
+dialog#dlg-imp{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:620px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}
+dialog#dlg-imp::backdrop{background:rgba(11,31,59,.55)}
+dialog#dlg-imp textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 dialog#dlg-aluno::backdrop{background:rgba(11,31,59,.55)}
 dialog#dlg-aluno h2{margin:0 0 4px}
 .grade-f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.grade-f .cp:first-child{grid-column:1/-1}
@@ -257,6 +260,8 @@ dialog#dlg-aluno h2{margin:0 0 4px}
       <div class="busca"><label for="f-busca" class="sr">Buscar aluno</label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="f-busca" type="search" placeholder="Buscar por nome ou matrícula" autocomplete="off"></div>
       <div><label for="f-turma" class="sr">Turma</label><select id="f-turma" class="turma-sel"></select></div>
       <button type="button" class="btn pri" id="novo-aluno"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo aluno</button>
+      <button type="button" class="btn" id="imp-aluno">Importar planilha</button>
+      <button type="button" class="btn" id="exc-turma">Excluir turma</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por situação"></div>
     <p class="sr" id="contagem" role="status" aria-live="polite"></p>
@@ -269,6 +274,21 @@ dialog#dlg-aluno h2{margin:0 0 4px}
     <div class="rodape"><span id="rod"></span><span>Este painel mostra nomes e matrículas. Não deixe aberto em tela compartilhada e guarde o arquivo exportado fora do repositório.</span></div>
     </div>
     <div id="aba-lib" role="tabpanel" aria-labelledby="t-lib" hidden></div>
+  <dialog id="dlg-imp" aria-labelledby="imp-t">
+    <form id="f-imp" method="dialog" novalidate>
+      <h2 id="imp-t">Importar alunos</h2>
+      <p class="leg">Cole as linhas do Excel ou escolha um arquivo CSV. Cada linha: matrícula e nome completo (em qualquer ordem, separados por tab, ponto e vírgula ou vírgula). Matrículas já cadastradas são ignoradas.</p>
+      <div class="grade-f">
+        <label class="cp">Turma<input id="i-turma" list="l-turmas" autocomplete="off" required maxlength="60"></label>
+        <label class="cp">Curso<input id="i-curso" list="l-cursos" autocomplete="off" maxlength="80"></label>
+        <label class="cp">Turno<select id="i-turno"><option>Integral</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></label>
+        <label class="cp">Arquivo CSV<input id="i-arq" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+      </div>
+      <label class="cp">Lista de alunos<textarea id="i-txt" rows="8" style="width:100%" placeholder="20261234	Maria da Silva Souza"></textarea></label>
+      <p class="msg" id="imp-msg" role="status"></p>
+      <div class="acoes-f"><button type="button" class="btn" id="imp-cancelar">Cancelar</button><button type="submit" class="btn pri" id="imp-salvar">Importar</button></div>
+    </form>
+  </dialog>
   <dialog id="dlg-aluno" aria-labelledby="dlg-t">
     <form id="f-aluno" method="dialog" novalidate>
       <h2 id="dlg-t">Novo aluno</h2>
@@ -438,6 +458,52 @@ dialog#dlg-aluno h2{margin:0 0 4px}
     $("dlg-aluno").showModal(); $("a-nome").focus();
   }
   $("a-turma").addEventListener("change", function () { var t = this.value, r = D && D.alunos.filter(function (x) { return x.turma === t; })[0]; if (r && !editando) { $("a-curso").value = r.curso; $("a-turno").value = r.turno || "Integral"; } });
+  /* ---------- importar planilha e excluir turma ---------- */
+  function lerLista(txt) {
+    var out = [];
+    String(txt || "").split(/\r?\n/).forEach(function (ln) {
+      var c = ln.split(/\t|;|,/).map(function (x) { return x.trim().replace(/^"|"$/g, ""); }).filter(Boolean), m = "", n = "";
+      c.forEach(function (x) { if (!m && /^[A-Za-z0-9.-]{3,30}$/.test(x) && /\d/.test(x)) m = x; else if (!n && /\s/.test(x)) n = x.replace(/\s+/g, " "); });
+      if (m && n) out.push({ matricula: m, nome: n });
+    });
+    return out;
+  }
+  $("imp-aluno").onclick = function () {
+    if (!D) return;
+    var tm = {}, cs = {}; D.alunos.forEach(function (x) { tm[x.turma] = 1; cs[x.curso] = 1; });
+    $("l-turmas").innerHTML = Object.keys(tm).sort().map(function (t) { return '<option value="' + esc(t) + '">'; }).join("");
+    $("l-cursos").innerHTML = Object.keys(cs).filter(Boolean).sort().map(function (c) { return '<option value="' + esc(c) + '">'; }).join("");
+    $("i-turma").value = $("f-turma").value || ""; $("i-txt").value = ""; $("i-arq").value = ""; $("imp-msg").textContent = ""; $("imp-msg").className = "msg";
+    $("dlg-imp").showModal(); $("i-turma").focus();
+  };
+  $("imp-cancelar").onclick = function () { $("dlg-imp").close(); };
+  $("i-arq").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { $("i-txt").value = String(r.result || ""); }; r.readAsText(f, "utf-8"); };
+  $("f-imp").onsubmit = function (e) {
+    e.preventDefault();
+    var m = $("imp-msg"), turma = $("i-turma").value.trim(), lista = lerLista($("i-txt").value);
+    if (!turma) { m.textContent = "Escreva o nome da turma."; m.className = "msg bad"; $("i-turma").focus(); return; }
+    if (!lista.length) { m.textContent = "Não encontrei alunos. Cada linha precisa de matrícula e nome completo."; m.className = "msg bad"; return; }
+    lista.forEach(function (a) { a.turma = turma; a.curso = $("i-curso").value.trim(); a.turno = $("i-turno").value; });
+    m.textContent = "Importando " + lista.length + " aluno(s)…"; m.className = "msg"; $("imp-salvar").disabled = true;
+    enviar({ acao: "alunosImportar", alunos: lista }).then(function (r) {
+      $("imp-salvar").disabled = false;
+      if (!r.ok) { m.textContent = r.erro && /desconhecida/.test(r.erro) ? "Atualize o Apps Script da planilha (nova versão) para importar." : (r.erro || "Não foi possível importar."); m.className = "msg bad"; return; }
+      $("dlg-imp").close();
+      if (r.demo) { lista.forEach(function (o) { D.alunos.push({ turma: o.turma, curso: o.curso, turno: o.turno, nome: o.nome, matricula: o.matricula, aparelho: "", acesso: null, dias: null, feitas: 0, total: 0, pontos: 0, materiais: [], semPin: true, xp: 0, jogos: [] }); }); preenche(); desenha(); } else carregar(chaveAtual());
+      aviso((r.novos != null ? r.novos : lista.length) + " aluno(s) incluído(s) na turma " + turma + (r.totalPulados ? ". Ignorados: " + r.totalPulados + " (" + r.pulados.slice(0, 3).join("; ") + (r.totalPulados > 3 ? "…" : "") + ")" : "."));
+    });
+  };
+  $("exc-turma").onclick = function () {
+    var t = $("f-turma").value;
+    if (!D || !t) { aviso("Escolha uma turma no filtro ao lado antes de excluir."); return; }
+    var n = D.alunos.filter(function (x) { return x.turma === t; }).length;
+    if (!window.confirm("Excluir a turma \u201c" + t + "\u201d e os " + n + " aluno(s) dela da planilha? Isso não pode ser desfeito.")) return;
+    enviar({ acao: "turmaExcluir", turma: t }).then(function (r) {
+      if (!r.ok) { aviso(r.erro && /desconhecida/.test(r.erro) ? "Atualize o Apps Script da planilha (nova versão) para excluir turma." : (r.erro || "Não foi possível excluir.")); return; }
+      if (r.demo) { D.alunos = D.alunos.filter(function (x) { return x.turma !== t; }); $("f-turma").value = ""; preenche(); desenha(); } else carregar(chaveAtual());
+      aviso("Turma " + t + " excluída (" + (r.removidos != null ? r.removidos : n) + " aluno(s)).");
+    });
+  };
   $("novo-aluno").onclick = function () { if (D) abrirDialogo(null); };
   $("dlg-cancelar").onclick = function () { $("dlg-aluno").close(); };
   $("f-aluno").onsubmit = function (e) {

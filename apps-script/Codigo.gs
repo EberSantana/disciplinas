@@ -327,6 +327,33 @@ function gerenciar_(d) {
   return { ok: false, erro: "Ação desconhecida." };
 }
 
+// Importar vários alunos de uma vez (colados do Excel/CSV) e excluir uma turma inteira. Exigem a senha do painel.
+function importarAlunos_(d) {
+  const erro = chaveErro_(d); if (erro) return { ok: false, erro: erro };
+  const sh = turmas_(), lista = Array.isArray(d.alunos) ? d.alunos.slice(0, 500) : [];
+  if (!lista.length) return { ok: false, erro: "Nenhum aluno para importar." };
+  const v = sh.getDataRange().getValues(), ja = {};
+  for (let i = 1; i < v.length; i++) ja[String(v[i][3]).trim()] = 1;
+  const linhas = [], pulados = [];
+  lista.forEach(function (a) {
+    const m = txt_(a.matricula, 30), nome = txt_(a.nome, 100), turma = txt_(a.turma, 60);
+    if (!/^[A-Za-z0-9.-]{3,30}$/.test(m) || nome.split(" ").length < 2 || !turma) { pulados.push((nome || m || "?") + " (dados incompletos)"); return; }
+    if (ja[m]) { pulados.push(nome + " (matrícula já cadastrada)"); return; }
+    ja[m] = 1;
+    linhas.push([turma, txt_(a.curso, 80), txt_(a.turno, 20), "'" + m, nome, "", "", 0, "", "", ""]);
+  });
+  if (linhas.length) sh.getRange(sh.getLastRow() + 1, 1, linhas.length, 11).setValues(linhas);
+  return { ok: true, novos: linhas.length, pulados: pulados.slice(0, 20), totalPulados: pulados.length };
+}
+function excluirTurma_(d) {
+  const erro = chaveErro_(d); if (erro) return { ok: false, erro: erro };
+  const turma = txt_(d.turma, 60); if (!turma) return { ok: false, erro: "Escolha a turma." };
+  const sh = turmas_(), v = sh.getDataRange().getValues();
+  let n = 0;
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]).trim() === turma) { sh.deleteRow(i + 1); n++; }
+  return { ok: true, removidos: n };
+}
+
 // "Esqueci o PIN": público, só marca o pedido para o professor ver no painel (nenhum dado volta para o site).
 function pedirPin_(d) {
   const t = chave_(d.turma), id = String(d.id || "");
@@ -346,6 +373,8 @@ function doPost(e) {
     if (d.acao === "painel") return json_(painel_(d));
     if (d.acao === "visibilidade") return json_(salvarVis_(d));
     if (d.acao === "alunoNovo" || d.acao === "alunoPin" || d.acao === "alunoEditar") return json_(gerenciar_(d));
+    if (d.acao === "alunosImportar") return json_(importarAlunos_(d));
+    if (d.acao === "turmaExcluir") return json_(excluirTurma_(d));
     if (d.acao === "pedirPin") return json_(pedirPin_(d));
     const sh = turmas_();
     const r = autenticar_(d, sh);
