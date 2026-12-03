@@ -262,6 +262,7 @@ dialog#dlg-aluno h2{margin:0 0 4px}
       <button type="button" class="btn pri" id="novo-aluno"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo aluno</button>
       <button type="button" class="btn" id="imp-aluno">Importar planilha</button>
       <button type="button" class="btn" id="ren-turma">Renomear turma</button>
+      <button type="button" class="btn" id="arq-turma">Arquivar turma</button>
       <button type="button" class="btn" id="exc-turma">Excluir turma</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por situação"></div>
@@ -352,9 +353,11 @@ dialog#dlg-aluno h2{margin:0 0 4px}
   function pct(a) { return a.total ? Math.round(100 * a.feitas / a.total) : 0; }
 
   /* ---------- filtro e ordenação ---------- */
+  /* Turmas arquivadas ficam fora das contas gerais; aparecem quando a turma é escolhida no filtro. */
+  function escopo() { var t = $("f-turma").value; return D.alunos.filter(function (a) { return t ? a.turma === t : !a.arq; }); }
   function base() {
     var q = $("f-busca").value.trim().toLowerCase(), t = $("f-turma").value;
-    return D.alunos.filter(function (a) { return (!q || a.nome.toLowerCase().indexOf(q) >= 0 || String(a.matricula).indexOf(q) >= 0) && (!t || a.turma === t); });
+    return D.alunos.filter(function (a) { return (t || !a.arq) && (!q || a.nome.toLowerCase().indexOf(q) >= 0 || String(a.matricula).indexOf(q) >= 0) && (!t || a.turma === t); });
   }
   function filtrados() {
     var l = base().filter(function (a) { return !sit || (sit === "pin" ? !!a.pediuPin : sit === "hoje" ? ["hoje", "agora"].indexOf(situ(a)) >= 0 : situ(a) === sit); });
@@ -371,7 +374,7 @@ dialog#dlg-aluno h2{margin:0 0 4px}
 
   /* ---------- desenho ---------- */
   function kpis() {
-    var c = D.alunos, n = function (f) { return c.filter(f).length; }, tot = c.length || 1;
+    var c = escopo(), n = function (f) { return c.filter(f).length; }, tot = c.length || 1;
     var ativosHoje = n(function (a) { return ["agora", "hoje"].indexOf(situ(a)) >= 0; });
     var comProg = c.filter(function (a) { return a.total > 0; }), med = comProg.length ? Math.round(comProg.reduce(function (s, a) { return s + pct(a); }, 0) / comProg.length) : 0;
     var K = [["Alunos", c.length, "cadastrados", I.users, ""], ["Online agora", n(function (a) { return situ(a) === "agora"; }), "últimos 15 min", I.wifi, "k-ok"],
@@ -382,11 +385,11 @@ dialog#dlg-aluno h2{margin:0 0 4px}
   function graficos() {
     var hoje = new Date(D.agora); hoje.setHours(0, 0, 0, 0);
     var dias = [], i; for (i = 6; i >= 0; i--) { var d = new Date(hoje); d.setDate(d.getDate() - i); dias.push({ t: d.getTime(), n: 0, r: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") }); }
-    D.alunos.forEach(function (a) { if (!a.acesso) return; var x = new Date(a.acesso); x.setHours(0, 0, 0, 0); dias.forEach(function (dd) { if (dd.t === x.getTime()) dd.n++; }); });
+    escopo().forEach(function (a) { if (!a.acesso) return; var x = new Date(a.acesso); x.setHours(0, 0, 0, 0); dias.forEach(function (dd) { if (dd.t === x.getTime()) dd.n++; }); });
     var mx = Math.max.apply(null, dias.map(function (x) { return x.n; }).concat([1]));
     $("g-dias").innerHTML = dias.map(function (x) { return '<div class="col"><em>' + x.n + '</em><i style="height:' + Math.max(2, Math.round(84 * x.n / mx)) + 'px"></i><span>' + x.r + "</span></div>"; }).join("");
     $("g-dias").setAttribute("aria-label", "Último acesso por dia: " + dias.map(function (x) { return x.r + " " + x.n; }).join(", "));
-    var ts = {}; D.alunos.forEach(function (a) { if (a.total > 0) { (ts[a.turma] = ts[a.turma] || []).push(pct(a)); } });
+    var ts = {}; escopo().forEach(function (a) { if (a.total > 0) { (ts[a.turma] = ts[a.turma] || []).push(pct(a)); } });
     var ks = Object.keys(ts).sort();
     $("g-turmas").innerHTML = ks.length ? ks.map(function (t) { var m = Math.round(ts[t].reduce(function (s, x) { return s + x; }, 0) / ts[t].length); return '<div class="hbar"><span>' + esc(t) + '</span><div class="t" role="presentation"><i style="width:' + m + '%"></i></div><b>' + m + "%</b></div>"; }).join("") : '<p class="leg">Ainda não há progresso enviado.</p>';
   }
@@ -414,8 +417,8 @@ dialog#dlg-aluno h2{margin:0 0 4px}
         (ab ? '<tr class="det"><td colspan="7">' + det + "</td></tr>" : "");
     }).join("");
     $("vazio").hidden = l.length > 0;
-    $("contagem").textContent = l.length + " de " + D.alunos.length + " alunos";
-    $("rod").textContent = "Mostrando " + l.length + " de " + D.alunos.length + " alunos";
+    $("contagem").textContent = l.length + " de " + escopo().length + " alunos";
+    $("rod").textContent = "Mostrando " + l.length + " de " + escopo().length + " alunos";
   }
 
   /* ---------- ficha do aluno ---------- */
@@ -506,6 +509,18 @@ dialog#dlg-aluno h2{margin:0 0 4px}
       aviso("Turma renomeada para " + novo + ".");
     });
   };
+  $("arq-turma").onclick = function () {
+    var t = $("f-turma").value;
+    if (!D || !t) { aviso("Escolha uma turma no filtro ao lado antes de arquivar."); return; }
+    var lista = D.alunos.filter(function (x) { return x.turma === t; }), reativar = !!(lista[0] && lista[0].arq);
+    var txt = reativar ? "Reativar a turma \u201c" + t + "\u201d? Ela volta para o login e para as listas dos alunos." : "Arquivar a turma \u201c" + t + "\u201d (" + lista.length + " aluno(s))? Ela sai do login e das listas, mas todos os dados ficam guardados na planilha.";
+    if (!window.confirm(txt)) return;
+    enviar({ acao: "turmaArquivar", turma: t, arquivar: !reativar }).then(function (r) {
+      if (!r.ok) { aviso(r.erro && /desconhecida/.test(r.erro) ? "Atualize o Apps Script da planilha (nova versão) para arquivar turma." : (r.erro || "Não foi possível arquivar.")); return; }
+      if (r.demo) { lista.forEach(function (x) { x.arq = !reativar; }); preenche(); desenha(); } else carregar(chaveAtual());
+      aviso(reativar ? "Turma " + t + " reativada." : "Turma " + t + " arquivada. Os dados continuam na planilha.");
+    });
+  };
   $("exc-turma").onclick = function () {
     var t = $("f-turma").value;
     if (!D || !t) { aviso("Escolha uma turma no filtro ao lado antes de excluir."); return; }
@@ -549,12 +564,20 @@ dialog#dlg-aluno h2{margin:0 0 4px}
   });
   function desenha() { kpis(); graficos(); chips(); cabecalho(); linhas(); }
   function preenche() {
-    var ts = {}; D.alunos.forEach(function (a) { ts[a.turma] = 1; }); var atual = $("f-turma").value;
-    $("f-turma").innerHTML = '<option value="">Todas as turmas</option>' + Object.keys(ts).sort().map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + "</option>"; }).join("");
+    var ts = {}, arq = {}; D.alunos.forEach(function (a) { ts[a.turma] = 1; if (a.arq) arq[a.turma] = 1; }); var atual = $("f-turma").value;
+    var ks = Object.keys(ts).sort(), ativas = ks.filter(function (t) { return !arq[t]; }), velhas = ks.filter(function (t) { return arq[t]; });
+    var op = function (t, r) { return '<option value="' + esc(t) + '">' + esc(t) + (r || "") + "</option>"; };
+    $("f-turma").innerHTML = '<option value="">Todas as turmas</option>' + ativas.map(function (t) { return op(t); }).join("") + velhas.map(function (t) { return op(t, " (arquivada)"); }).join("");
     $("f-turma").value = ts[atual] ? atual : "";
+    botaoArq();
+  }
+  function botaoArq() {
+    var t = $("f-turma").value, b = $("arq-turma"), x = D && t && D.alunos.filter(function (a) { return a.turma === t; })[0];
+    b.textContent = x && x.arq ? "Reativar turma" : "Arquivar turma";
   }
   function mostra(r) {
-    D = r; msg(""); $("entrada").hidden = true; $("painel").hidden = false;
+    D = r; var av = {}; (r.arquivadas || []).forEach(function (t) { av[String(t).trim().toLowerCase()] = 1; });
+    D.alunos.forEach(function (a) { a.arq = !!av[String(a.turma).trim().toLowerCase()]; }); msg(""); $("entrada").hidden = true; $("painel").hidden = false;
     ["atualizar", "sair"].forEach(function (i) { $(i).hidden = false; }); $("menu-exp").hidden = false;
     $("atual").hidden = false; $("atual").textContent = "Atualizado às " + new Date(D.agora).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     $("demo").hidden = !DEMO; preenche(); desenha();
@@ -599,7 +622,7 @@ dialog#dlg-aluno h2{margin:0 0 4px}
   /* ---------- eventos ---------- */
   $("form").onsubmit = function (e) { e.preventDefault(); carregar($("chave").value); };
   $("f-busca").addEventListener("input", function () { if (D) { chips(); linhas(); } });
-  $("f-turma").addEventListener("change", function () { if (D) desenha(); });
+  $("f-turma").addEventListener("change", function () { if (D) { botaoArq(); desenha(); } });
   $("chips").addEventListener("click", function (e) { var b = e.target.closest("button[data-s]"); if (!b) return; sit = b.getAttribute("data-s"); chips(); linhas(); var n = $("chips").querySelector('[data-s="' + sit + '"]'); if (n) n.focus(); });
   $("cab").addEventListener("click", function (e) { var b = e.target.closest("button[data-o]"); if (!b) return; var k = b.getAttribute("data-o"); if (ord.k === k) ord.d = -ord.d; else { ord.k = k; ord.d = (k === "acesso" || k === "prog" || k === "pts") ? -1 : 1; } cabecalho(); linhas(); var n = $("cab").querySelector('[data-o="' + k + '"]'); if (n) n.focus(); });
   $("corpo").addEventListener("click", function (e) { var b = e.target.closest("button.exp[data-m]"); if (!b) return; var m = b.getAttribute("data-m"); abertos[m] = !abertos[m]; linhas(); var n = $("corpo").querySelector('[data-m="' + m + '"]'); if (n) n.focus(); });
