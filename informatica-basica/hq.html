@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR" data-a11y-cores>
+<head>
+<meta charset="utf-8">
+<script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQ: Aventuras na Informática Básica · Informática Básica</title>
+<meta name="description" content="História em quadrinhos de Informática Básica: Alex aprende hardware, software, Windows, arquivos, planilhas, apresentações e internet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#EEF2F0;--panel:#fff;--ink:#16261C;--ink-2:#3F4F5B;--muted:#5B6871;--line:#D5DDDA;--accent:#1F5135;--accent-ink:#fff;--accent-soft:#E3F1E6;--side:#16261C;--side-ink:#DCE5EA}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0F171D;--panel:#16222B;--ink:#E4ECEF;--ink-2:#B8C6CD;--muted:#8699A4;--line:#2A3A45;--accent:#6BAA68;--accent-ink:#0B140E;--accent-soft:#1D3325;--side:#0B140E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+header{background:var(--side);color:var(--side-ink);padding:28px clamp(16px,5vw,64px) 24px}
+.wrap{max-width:1180px;margin:0 auto}
+.back{display:inline-block;color:#7FBF7A;text-decoration:none;font-size:15px;margin-bottom:10px}
+.back:hover{text-decoration:underline}
+.eyebrow{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7FBF7A}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(34px,5.5vw,52px);line-height:1.05;margin:6px 0 8px;color:#fff}
+header p{margin:0;max-width:70ch;color:#B8C6CD}
+main{padding:22px clamp(12px,4vw,48px) 64px}
+.leitor{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.palco{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.palco figure{margin:0;display:flex;justify-content:center;background:#0c0c0c;border-radius:10px;overflow:hidden;touch-action:pan-y}
+.palco img{display:block;width:100%;max-width:760px;height:auto;max-height:calc(100vh - 150px);object-fit:contain;cursor:zoom-in;transition:opacity .2s}
+.palco.zoom img{max-height:none;max-width:none;width:100%;cursor:zoom-out}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15.5px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.cont{margin:0 auto;font:600 15px "JetBrains Mono",monospace;color:var(--ink-2)}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.lado{display:grid;gap:14px;position:sticky;top:70px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:26px;line-height:1.1;margin:0 0 6px}
+.mod{display:inline-block;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card p{margin:0 0 10px;color:var(--ink-2)}
+.pensa{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin-top:8px}
+.pensa b{display:block;margin-bottom:6px}
+.pensa .resp{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.card a.ir{color:var(--accent);font-weight:700;text-decoration:none}
+.card a.ir:hover{text-decoration:underline}
+.minis{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;margin-top:16px}
+.minis button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;position:relative}
+.minis button[aria-current=true]{border-color:var(--accent)}
+.minis button.lida::after{content:"✓";position:absolute;right:4px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
+.minis img{display:block;width:100%;height:auto}
+.outras{display:flex;gap:10px;flex-wrap:wrap}
+.dica{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+:focus-visible{outline:3px solid var(--a11y-focus,#0B6BCB);outline-offset:2px}
+@media (max-width:960px){.leitor{grid-template-columns:1fr}.lado{position:static}.minis{grid-template-columns:repeat(5,minmax(0,1fr))}.palco img{max-height:none}}
+</style>
+<script src="../aparencia.js"></script>
+<script src="../barra-hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<meta name="theme-color" content="#16261C">
+<script src="../offline.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="back" href="./">← Informática Básica</a>
+  <span class="eyebrow">Outra forma de estudar · História em quadrinhos</span>
+  <h1>HQ: Aventuras na Informática Básica</h1>
+  <p>Acompanhe o <b>Alex</b> descobrindo o computador, do hardware à internet, com a ajuda do professor. Cada página traz uma pergunta para pensar e o módulo da trilha que aprofunda o assunto.</p>
+</div></header>
+<main><div class="wrap">
+  <div class="leitor">
+    <section class="palco" aria-label="Leitor da HQ">
+      <figure><img id="pag" src="hq/pagina-1.jpg" alt="" width="1200" height="1607"></figure>
+      <div class="prog" aria-hidden="true"><i id="barra" style="width:11%"></i></div>
+      <div class="barra">
+        <button class="btn" id="ant" type="button" aria-label="Página anterior">← Anterior</button>
+        <span class="cont" id="cont" aria-live="polite">Página 1 de 11</span>
+        <button class="btn" id="tela" type="button">Tela cheia</button>
+        <button class="btn pri" id="prox" type="button" aria-label="Próxima página">Próxima →</button>
+      </div>
+      <p class="dica">Use as setas do teclado ou deslize o dedo. Toque na imagem para ampliar.</p>
+      <nav class="minis" id="minis" aria-label="Páginas da HQ"></nav>
+    </section>
+    <aside class="lado">
+      <section class="card" aria-live="polite">
+        <span class="mod" id="m-mod"></span>
+        <h2 id="m-tit"></h2>
+        <p id="m-txt"></p>
+        <div class="pensa"><b>Pausa para pensar</b><span id="m-perg"></span>
+          <div><button class="btn" id="m-ver" type="button" style="margin-top:10px;min-height:38px">Ver uma resposta possível</button></div>
+          <div class="resp" id="m-resp" hidden></div></div>
+        <p style="margin:12px 0 0"><a class="ir" id="m-link" href="#"></a></p>
+      </section>
+      <section class="card">
+        <h2>Outras formas de estudar</h2>
+        <p>O mesmo conteúdo em formatos diferentes. Escolha o que funciona melhor para você.</p>
+        <div class="outras"><a class="btn pri" href="trilha.html">Trilha interativa</a><a class="btn" href="historia.html">História do Alex</a><a class="btn" href="apostila.html">Apostila</a></div>
+      </section>
+    </aside>
+  </div>
+</div></main>
+<script>
+(function () {
+  var P = [
+    {"mod": "Capa", "t": "Aventuras na Informática Básica", "x": "Alex, uma colega e o professor Eber partem numa aventura pelo computador, pela internet e pelos programas de escritório.", "q": "Que pistas da capa mostram o que você vai estudar na disciplina?", "r": "Ícones do Word, Excel e PowerPoint, globo da internet, pastas, escudo de segurança e o computador: os temas dos módulos.", "l": ["Começar a trilha", "trilha.html"]},
+    {"mod": "Capítulo 1 · Hardware", "t": "O corpo do computador", "x": "O professor compara o computador ao corpo humano: CPU é o cérebro, HD/SSD é o armário, RAM é a mesa de trabalho e a fonte é o coração.", "q": "Por que a memória RAM é comparada a uma mesa de trabalho?", "r": "Porque guarda o que está sendo usado agora; quanto maior, mais coisas abertas ao mesmo tempo. Ao desligar, ela se esvazia.", "l": ["Módulo 2: Hardware e periféricos", "modulo-2.html"]},
+    {"mod": "Capítulo 2 · Software", "t": "A alma da máquina", "x": "O software é a alma: o sistema operacional é o gerente que organiza tudo, os aplicativos fazem tarefas diferentes e o antivírus é o escudo contra ameaças.", "q": "Qual a diferença entre sistema operacional e aplicativo?", "r": "O sistema operacional gerencia a máquina e os outros programas; o aplicativo faz uma tarefa específica para o usuário (navegar, escrever, calcular).", "l": ["Módulo 3: Software e licenças", "modulo-3.html"]},
+    {"mod": "Capítulo 3 · Sistemas operacionais", "t": "Windows, Linux e a Área de Trabalho", "x": "Windows e Linux são sistemas operacionais. Teclado e mouse conversam com o computador, a Área de Trabalho tem os atalhos e o certo é desligar pelo menu.", "q": "Por que não se deve desligar o computador puxando o fio da tomada?", "r": "O sistema precisa salvar o que está aberto e fechar tudo com segurança; cortar a energia pode perder arquivos e danificar o sistema.", "l": ["Módulo 4: Windows, arquivos e pastas", "modulo-4.html"]},
+    {"mod": "Capítulo 4 · Arquivos e pastas", "t": "Cada coisa no seu lugar", "x": "Arquivos espalhados viram bagunça. Pastas funcionam como gavetas de um armário, e os atalhos Ctrl+C, Ctrl+X e Ctrl+V copiam e movem rapidinho.", "q": "Qual a diferença entre copiar (Ctrl+C) e recortar (Ctrl+X)?", "r": "Copiar cria uma cópia e mantém o original; recortar move o arquivo para outro lugar.", "l": ["Módulo 5: Teclado e atalhos", "modulo-5.html"]},
+    {"mod": "Capítulo 5 · Painel de Controle", "t": "O centro de comando", "x": "No Painel de Controle (e nas Configurações) dá para mudar papel de parede, som, mouse e aparência: o computador fica com a cara do usuário.", "q": "Cite duas coisas que você mudaria no Painel de Controle e onde ficam.", "r": "Ex.: papel de parede (Aparência e Personalização) e botões do mouse (Hardware e Sons).", "l": ["Módulo 4: Windows, arquivos e pastas", "modulo-4.html"]},
+    {"mod": "Capítulo 6 · Planilha eletrônica", "t": "Cada célula é uma caixinha mágica", "x": "Organizar as notas da turma à mão demora. Na planilha, fórmulas como SOMA e MÉDIA calculam sozinhas e um gráfico aparece com um clique.", "q": "Por que usar =SOMA(B1:B5) em vez de digitar o total?", "r": "Porque, se um valor mudar, a fórmula recalcula o total automaticamente.", "l": ["Módulo 8: Planilhas", "modulo-8.html"]},
+    {"mod": "Capítulo 7 · Apresentações", "t": "Slides de impacto", "x": "Para apresentar o trabalho, Alex usa imagens, formas e vídeos no PowerPoint, e o Slide Mestre com hiperlinks deixa tudo profissional.", "q": "Para que serve o Slide Mestre?", "r": "Para definir num lugar só o visual e os elementos que se repetem em todos os slides (fundo, fontes, logotipo, data).", "l": ["Módulo 9: Apresentações", "modulo-9.html"]},
+    {"mod": "Capítulo 8 · Anotações e transições", "t": "Apresentar com confiança", "x": "As anotações do orador só aparecem para quem apresenta, e transições e animações dão vida aos slides. A apresentação foi um sucesso.", "q": "Quem vê as anotações do orador no Modo de Apresentador?", "r": "Só quem apresenta, na tela do computador; a plateia vê apenas o slide.", "l": ["Módulo 9: Apresentações", "modulo-9.html"]},
+    {"mod": "Capítulo 9 · Internet", "t": "O mundo inteiro na tela", "x": "Pesquisa com “termo exato” e -excluir, e-mail com anexo, redes sociais e cuidado com downloads suspeitos: proteja sua privacidade.", "q": "Para que servem as aspas e o sinal de menos numa pesquisa?", "r": "Aspas buscam a frase exata; o sinal de menos tira resultados com aquela palavra.", "l": ["Módulo 6: Internet, nuvem e segurança", "modulo-6.html"]},
+    {"mod": "Capítulo 10 · O novo mundo digital", "t": "Isso foi só o começo", "x": "Alex domina a Informática Básica, ajuda os colegas e recebe o certificado: o começo da sua jornada digital.", "q": "Qual habilidade desta HQ você mais quer praticar e por quê?", "r": "Resposta pessoal, com uma justificativa ligada à rotina de estudo ou trabalho.", "l": ["Ler a história do Alex", "historia.html"]}
+  ];
+  var KEY = "ib-hq", st = { i: 0, lidas: {} };
+  try { st = JSON.parse(localStorage.getItem(KEY)) || st; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); }, N = P.length;
+  $("minis").innerHTML = P.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Página ' + (i + 1) + ': ' + p.t + '"><img src="hq/mini-' + (i + 1) + '.jpg" alt="" loading="lazy" width="240" height="321"></button>'; }).join("");
+  function vai(i) {
+    st.i = Math.max(0, Math.min(N - 1, i)); st.lidas[st.i] = 1; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    var p = P[st.i], img = $("pag");
+    img.style.opacity = .3; img.onload = function () { img.style.opacity = 1; };
+    img.src = "hq/pagina-" + (st.i + 1) + ".jpg"; img.alt = "Página " + (st.i + 1) + " da HQ: " + p.t + ". " + p.x;
+    $("cont").textContent = "Página " + (st.i + 1) + " de " + N;
+    $("barra").style.width = Math.round(100 * (st.i + 1) / N) + "%";
+    $("ant").disabled = st.i === 0; $("prox").disabled = st.i === N - 1;
+    $("m-mod").textContent = p.mod; $("m-tit").textContent = p.t; $("m-txt").textContent = p.x; $("m-perg").textContent = p.q;
+    $("m-resp").hidden = true; $("m-resp").textContent = p.r; $("m-ver").hidden = false;
+    $("m-link").textContent = p.l[0] + " →"; $("m-link").href = p.l[1];
+    Array.prototype.forEach.call($("minis").children, function (b, k) { b.setAttribute("aria-current", String(k === st.i)); b.classList.toggle("lida", !!st.lidas[k]); });
+    if (st.i < N - 1) { var pre = new Image(); pre.src = "hq/pagina-" + (st.i + 2) + ".jpg"; }
+  }
+  $("ant").onclick = function () { vai(st.i - 1); };
+  $("prox").onclick = function () { vai(st.i + 1); };
+  $("minis").onclick = function (e) { var b = e.target.closest("button[data-i]"); if (b) vai(+b.getAttribute("data-i")); };
+  $("m-ver").onclick = function () { $("m-resp").hidden = false; this.hidden = true; };
+  $("pag").onclick = function () { this.closest(".palco").classList.toggle("zoom"); };
+  $("tela").onclick = function () { var f = document.querySelector(".palco figure"); if (document.fullscreenElement) document.exitFullscreen(); else if (f.requestFullscreen) f.requestFullscreen(); };
+  document.addEventListener("keydown", function (e) { if (e.target.closest("input,textarea,select")) return; if (e.key === "ArrowRight") vai(st.i + 1); if (e.key === "ArrowLeft") vai(st.i - 1); });
+  var x0 = null; var fig = document.querySelector(".palco figure");
+  fig.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  fig.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) vai(st.i + (dx < 0 ? 1 : -1)); x0 = null; });
+  var h = /[#&]p=(\d+)/.exec(location.hash); vai(h ? +h[1] - 1 : (st.i || 0));
+})();
+</script>
+<script src="../config.js"></script>
+<script src="../progresso-turma.js"></script>
+<script src="../acessibilidade.js" defer></script>
+</body>
+</html>
