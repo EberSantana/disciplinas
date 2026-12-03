@@ -40,7 +40,7 @@
     { nome: "T\u00e9cnico em Inform\u00e1tica", disciplinas: L("rc", "pr", "si", "so") }
   ];
   /* M\u00f3dulos comuns a todos os cursos: ficam ocultos at\u00e9 o professor liberar (painel > Liberar conte\u00fado). */
-  var COMUNS = [["PyNetSec \u00b7 Python, Redes e Seguran\u00e7a", "pynetsec"], ["Programa\u00e7\u00e3o para Iniciantes \u00b7 Blockly + Python", "blocklypy"], ["Fundamentos para Sistemas de Informa\u00e7\u00e3o", "fundamentos-de-sistemas-de-informacao"], ["Mapas Mentais de TI", "mapas-mentais"], ["Cloud, DevOps e Containers", "cloud-devops-containers"], ["Governan\u00e7a, Gest\u00e3o e Projetos de TI", "governanca-gestao-projetos-ti"], ["LGPD, TI P\u00fablica e Contrata\u00e7\u00f5es", "lgpd-ti-publica-contratacoes"], ["IA e Tecnologias Emergentes", "ia-tecnologias-emergentes"], ["Algoritmos e L\u00f3gica com Python", "algoritmos-logica-python"], ["Laborat\u00f3rio 3D", "laboratorio-3d"], ["Recursos de aula", "recursos-de-aula"]];
+  var COMUNS = [["PyNetSec \u00b7 Python, Redes e Seguran\u00e7a", "pynetsec"], ["Programa\u00e7\u00e3o para Iniciantes \u00b7 Blockly + Python", "blocklypy"], ["ArduNet Lab \u00b7 Projeto de Redes com Arduino", "ardunet-lab"], ["Fundamentos para Sistemas de Informa\u00e7\u00e3o", "fundamentos-de-sistemas-de-informacao"], ["Mapas Mentais de TI", "mapas-mentais"], ["Cloud, DevOps e Containers", "cloud-devops-containers"], ["Governan\u00e7a, Gest\u00e3o e Projetos de TI", "governanca-gestao-projetos-ti"], ["LGPD, TI P\u00fablica e Contrata\u00e7\u00f5es", "lgpd-ti-publica-contratacoes"], ["IA e Tecnologias Emergentes", "ia-tecnologias-emergentes"], ["Algoritmos e L\u00f3gica com Python", "algoritmos-logica-python"], ["Laborat\u00f3rio 3D", "laboratorio-3d"], ["Recursos de aula", "recursos-de-aula"]];
   function ehComum(p) { for (var i = 0; i < COMUNS.length; i++) if (COMUNS[i][1] === p) return true; return false; }
   var NIVEIS = {}; NIVEIS[BASE_INT] = ["1\u00ba ano", "2\u00ba ano", "3\u00ba ano"]; NIVEIS[BASE_SUB] = ["1\u00ba per\u00edodo", "2\u00ba per\u00edodo", "3\u00ba per\u00edodo", "4\u00ba per\u00edodo"];
   function baseDe(t) { t = String(t || ""); return /integrado/i.test(t) ? BASE_INT : /subsequente|t[e\u00e9]cnico em inform/i.test(t) ? BASE_SUB : ""; }
@@ -342,7 +342,7 @@
     if (d) tela("Ainda n\u00e3o est\u00e1 dispon\u00edvel", "Este material abre em <b>" + d + "</b>. Volte nessa data para estudar.");
   }
   /* Endereço de cada pasta; ambientes externos ao portal têm o seu. */
-  var EXTERNOS = { pynetsec: "../PyNetSec/", blocklypy: "../BlocklyPy/" };
+  var EXTERNOS = { pynetsec: "../PyNetSec/", blocklypy: "../BlocklyPy/", "ardunet-lab": "../ArduNet-Lab/" };
   function urlPasta(p) { return BASE + (EXTERNOS[p] || p + "/"); }
   function pastaAtual() {
     if (window.PORTAL_PASTA) return String(window.PORTAL_PASTA); /* ambiente fora da pasta do portal (ex.: PyNetSec) */
