@@ -186,6 +186,7 @@
     if (LIVRE || !perfil) return "v";
     if (VIS === null) VIS = lerVis() || {};
     var v = VIS[k];
+    if (v === undefined && /^ext-/.test(k)) return "o"; /* laborat\u00f3rios externos: ocultos at\u00e9 o professor liberar */
     if (v === undefined && k.indexOf("#") < 0 && ehComum(k) && k !== "laboratorio-3d") return "o"; /* s\u00f3 a disciplina; m\u00f3dulo avulso (#n) herda dela */ /* Laborat\u00f3rios j\u00e1 nascem liberados */
     if (v === "o") return "o";
     if (/^\d{4}-\d{2}-\d{2}$/.test(v || "")) return dia() >= v ? "v" : v;

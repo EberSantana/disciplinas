@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laboratórios · Trilha Rali HUB</title>
+<title>Laboratórios</title>
 <meta name="description" content="Ambientes de laboratório para praticar no navegador: missões, terminal e placas em 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,10 +80,74 @@ footer{color:var(--muted);font-size:14px;margin-top:32px}
       <span class="go">Abrir →</span>
     </a>
   </div>
+  <section id="ext-sec" hidden>
+  <h2 class="sec" style="margin:28px 0 4px">Laboratórios externos</h2>
+  <p style="margin:0 0 12px">Sites de outros autores, em inglês, liberados pelo professor. Dica: use a tradução do navegador se precisar.</p>
+  <div class="grid">
+    <a class="card" href="https://robotics-lab-app.vercel.app/#uno" target="_blank" rel="noopener" data-vis="ext-robotics-lab" hidden>
+      <span class="meta">Placas de robótica em 3D · em inglês</span>
+      <h2>Robotics Lab</h2>
+      <p>Oito placas (Arduino Uno e outras) em 3D: girar, montar, circuitos guiados, quiz de peças e comparação entre placas.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://electronics-101-six.vercel.app/" target="_blank" rel="noopener" data-vis="ext-electronics-101" hidden>
+      <span class="meta">Eletrônica em 3D · em inglês</span>
+      <h2>Electronics 101</h2>
+      <p>Curso de eletrônica para iniciantes: resistores, LEDs, transistores, sensores, 555 e portas lógicas, vendo a corrente no circuito.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://roverkit.vercel.app/#parts" target="_blank" rel="noopener" data-vis="ext-roverkit" hidden>
+      <span class="meta">Carro-robô em 3D · em inglês</span>
+      <h2>RoverKit</h2>
+      <p>Monte um carro-robô com Arduino UNO ou ESP32 passo a passo em 3D e dirija no simulador, com LED, buzzer, servo e monitor serial.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://protocol-explorer-alpha.vercel.app/" target="_blank" rel="noopener" data-vis="ext-protocol-explorer" hidden>
+      <span class="meta">Protocolos de rede · em inglês</span>
+      <h2>Protocol Explorer</h2>
+      <p>DNS, TCP, TLS, HTTP e WebSocket pacote por pacote, com cada pacote decodificado byte a byte.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://well-kept-secrets.vercel.app/" target="_blank" rel="noopener" data-vis="ext-well-kept-secrets" hidden>
+      <span class="meta">Segurança e criptografia · em inglês</span>
+      <h2>Well-Kept Secrets</h2>
+      <p>Diagramas animados de como os sistemas são protegidos: das cifras antigas a HTTPS, Bitcoin, IA e computação quântica.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://designed-to-scale.vercel.app/" target="_blank" rel="noopener" data-vis="ext-system-design" hidden>
+      <span class="meta">Arquitetura de sistemas · em inglês</span>
+      <h2>System Design</h2>
+      <p>Balanceamento de carga, cache, sharding, filas e consenso em diagramas animados, de um servidor a milhões de usuários.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+    <a class="card" href="https://byte-sized-algorithms.vercel.app/#/big-o/1" target="_blank" rel="noopener" data-vis="ext-algo-lab" hidden>
+      <span class="meta">Algoritmos · em inglês</span>
+      <h2>Algo Lab</h2>
+      <p>86 lições curtas de estruturas de dados e algoritmos, começando por Big-O, com diagramas que se movem a cada passo.</p>
+      <span class="go">Abrir em nova aba ↗</span>
+    </a>
+  </div>
+  </section>
   <footer>Prof. Eber Santana · IFS Campus Tobias Barreto. O progresso fica salvo no navegador do aparelho que você usar.</footer>
 </div></main>
 <script src="../config.js"></script>
 <script src="../progresso-turma.js"></script>
+<script>
+/* Laboratórios externos: mostra só os que o professor liberou para a turma (painel > Liberar conteúdo). */
+(function () {
+  function aplica() {
+    var A = window.PORTAL_ALUNO, n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vis]"), function (c) {
+      var r = A && A.regra ? A.regra(c.getAttribute("data-vis")) : "o";
+      c.hidden = r !== "v"; if (!c.hidden) n++;
+    });
+    var s = document.getElementById("ext-sec"); if (s) s.hidden = !n;
+  }
+  aplica();
+  window.addEventListener("visib:mudou", aplica);
+  window.addEventListener("pageshow", aplica);
+})();
+</script>
 <script src="../acessibilidade.js" defer></script>
 </body>
 </html>
