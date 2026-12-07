@@ -30,7 +30,7 @@ ${cardsDed}
   </div>
   <section id="ext-sec" hidden>
   <h2 class="sec" style="margin:28px 0 4px">Laboratórios externos</h2>
-  <p style="margin:0 0 12px">Sites de outros autores, em inglês, liberados pelo professor. Dica: use a tradução do navegador se precisar.</p>
+  <p style="margin:0 0 12px">Sites de outros autores, liberados pelo professor. Nos que estão em inglês, use a tradução do navegador se precisar.</p>
   <div class="grid">
 ${cardsExt}
   </div>
