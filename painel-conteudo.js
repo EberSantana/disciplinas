@@ -129,7 +129,7 @@
     var comp = (PPC.complementares || []).map(function (p) { return linhaPasta(p, vistos); }).join("");
     var ext = (window.LABS_EXT || []).map(function (l) { COMPL[l[0]] = l[1] + " \u00b7 " + l[3]; return linhaPasta(l[0], vistos, true); }).join("");
     if (comp) corpo += '<section class="lc-curso"><h3>M\u00f3dulos comuns a todos os cursos</h3><p class="lc-dica">Ficam <b>ocultos</b> at\u00e9 voc\u00ea liberar. Escolha \u201cVis\u00edvel\u201d em \u201cTodas as turmas\u201d ou s\u00f3 na turma que precisar.</p>' + comp + "</section>";
-    if (ext) corpo += '<section class="lc-curso"><h3>Laborat\u00f3rios externos (sites em ingl\u00eas)</h3><p class="lc-dica">Aparecem na p\u00e1gina <b>Laborat\u00f3rios</b> do aluno. Ficam <b>ocultos</b> at\u00e9 voc\u00ea escolher \u201cVis\u00edvel\u201d. S\u00e3o sites de terceiros: ocultar tira o cart\u00e3o do portal, mas n\u00e3o bloqueia quem j\u00e1 tem o endere\u00e7o.</p>' + ext + "</section>";
+    if (ext) corpo += '<section class="lc-curso"><h3>Laborat\u00f3rios externos (sites de terceiros)</h3><p class="lc-dica">Aparecem na p\u00e1gina <b>Laborat\u00f3rios</b> do aluno. Ficam <b>ocultos</b> at\u00e9 voc\u00ea escolher \u201cVis\u00edvel\u201d. S\u00e3o sites de terceiros: ocultar tira o cart\u00e3o do portal, mas n\u00e3o bloqueia quem j\u00e1 tem o endere\u00e7o.</p>' + ext + "</section>";
     var ocultas = 0, agend = 0, d = S.rascunho[S.escopo] || {};
     Object.keys(d).forEach(function (k) { var s = situacao(d[k]); if (s === "o") ocultas++; else if (s === "d") agend++; });
     host.innerHTML =
