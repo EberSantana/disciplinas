@@ -892,8 +892,8 @@
   {
    "id": "laboratorio-3d",
    "nome": "Laboratório 3D",
-   "versao": "3268ac1c4c",
-   "bytes": 518890,
+   "versao": "e267408a91",
+   "bytes": 519072,
    "arquivos": [
     "laboratorio-3d/eletronica-basica/app.js",
     "laboratorio-3d/eletronica-basica/dados/base.js",

@@ -196,3 +196,4 @@ textarea,input:not([type]),input[inputmode],select{width:100%;background:var(--p
 #apt{margin-top:6px}
 
 [hidden]{display:none!important}
+.bc .ofi-c{background:var(--panel);border-color:var(--line);color:var(--ink)}.bc .ofi-c span{color:var(--ink-2)}.bc .ofi-c:hover,.bc .ofi-c:focus-visible{border-color:var(--accent)}
