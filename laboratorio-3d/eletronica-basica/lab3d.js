@@ -578,8 +578,61 @@ function brilha(g, parte) {
     ms.forEach(m => { if (!m.emissive) return; if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (alvo) { m.emissive.set("#3be37a"); m.userData.pulsa = true; } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; m.userData.pulsa = false; } });
   });
 }
+/* ---------- Bancada de placas ---------- */
+function compPlaca(c, id, caso) {
+  const g = new THREE.Group(), {w, d, h} = c, vis = (caso && caso.vis && caso.vis[id]) || "";
+  const box = (W, H, D, m, y = H / 2, r = 0) => { const b = new THREE.Mesh(r ? new RoundedBoxGeometry(W, H, D, 2, r) : new THREE.BoxGeometry(W, H, D), m); b.position.y = y; g.add(b); return b; };
+  const txt = (s, W, D, y, cor = "#e5e7eb") => { const t = tex(256, 128, (cx, ww, hh) => { cx.fillStyle = cor; cx.font = F(64); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(s, ww / 2, hh / 2); }); const p = decal(W, D, t); p.rotation.x = -Math.PI / 2; p.position.y = y + .002; g.add(p); };
+  const pernas = (n, W, D) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .06), mTin()); p.position.set(-W / 2 + W * (i + .5) / n, .01, s * (D / 2 + .02)); g.add(p); } };
+  switch (c.t) {
+    case "con": box(w, h, d, mMetal(new THREE.Color(c.cor || "#b8bec7"), .3), h / 2, .02); box(w * .8, h * .5, .02, mPlast("#111"), h * .5).position.z = d / 2 + .005; break;
+    case "fus": box(w, h, d, mPlast("#ece4cf", .5, .3)); for (const s of [-1, 1]) box(w * .2, h * 1.02, d * 1.02, mTin()).position.x = s * w * .4; break;
+    case "cer": box(w, h, d, mPlast("#b98a55", .55, .2)); for (const s of [-1, 1]) box(w * .22, h * 1.03, d * 1.03, mTin()).position.x = s * w * .39; break;
+    case "mos": box(w, h, d, mPlast("#111", .45, .3)); pernas(4, w * .8, d); break;
+    case "ic": box(w, h, d, mPlast("#121417", .45, .35)); pernas(Math.max(4, Math.round(w / .06)), w * .85, d); txt(id, w * .9, d * .45, h); { const p = new THREE.Mesh(new THREE.CircleGeometry(w * .06, 16), mPlast("#9ca3af")); p.rotation.x = -Math.PI / 2; p.position.set(-w * .35, h + .003, -d * .35); g.add(p); } break;
+    case "ind": box(w, h, d, mPlast("#2f3237", .6, .2), h / 2, .02); txt(vis.includes("Rachadura") ? "R47 ⚡" : "R47", w * .8, d * .5, h, "#cbd5e1"); if (vis.includes("Rachadura")) { const r = new THREE.Mesh(new THREE.BoxGeometry(w * .9, .01, .012), mPlast("#000")); r.position.set(0, h + .004, d * .1); r.rotation.y = .5; g.add(r); } break;
+    case "dio": box(w, h, d, mPlast("#16181b", .45, .3)); box(w * .14, h * 1.02, d * 1.02, mPlast("#d1d5db")).position.x = w * .32; break;
+    case "shield": box(w, h, d, mMetal(0xc3c8cf, .35), h / 2, .01); break;
+    case "jack": box(w, h, d, mPlast("#111", .5, .3), h / 2, .03); { const b = new THREE.Mesh(new THREE.CylinderGeometry(h * .32, h * .32, .03, 32), mMetal(0x777777)); b.rotation.z = Math.PI / 2; b.position.set(-w / 2 - .01, h / 2, 0); g.add(b); } break;
+    case "atx": { const t = tex(256, 512, (cx, ww, hh) => { cx.fillStyle = "#f2f0e8"; cx.fillRect(0, 0, ww, hh); cx.fillStyle = "#2a2a2a"; const cols = w > d ? 4 : 2, rows = w > d ? 2 : 12; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) cx.fillRect(10 + i * (ww - 20) / cols + 8, 10 + j * (hh - 20) / rows + 6, (ww - 20) / cols - 16, (hh - 20) / rows - 12); }); box(w, h, d, mPlast("#f2f0e8", .6, .1)); const p = decal(w * .96, d * .96, t, false); p.rotation.x = -Math.PI / 2; p.position.y = h + .002; g.add(p); } break;
+    case "capsolid": { const cy = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, h, 48), mMetal(0xb9bec6, .3)); cy.position.y = h / 2; g.add(cy); const s = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 + .003, w / 2 + .003, h * .35, 48, 1, true), mPlast("#6d28d9", .4, .5)); s.position.y = h * .55; g.add(s); if (caso && caso.estufa === id) { const dm = new THREE.Mesh(new THREE.SphereGeometry(w / 2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mMetal(0xb9bec6, .3)); dm.scale.y = .45; dm.position.y = h; g.add(dm); } } break;
+    case "cap": { const e = eletrolitico({pe: .05}); const k = h / 1.7; e.scale.setScalar(k); e.position.y = .05 * k; g.add(e); if (caso && caso.estufa === id) { const dm = new THREE.Mesh(new THREE.SphereGeometry(.5 * k, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mMetal(0xaab0b8, .3)); dm.scale.y = .5; dm.position.y = h + .05 * k; g.add(dm); } } break;
+    case "socket": { const t = tex(512, 512, (cx, ww, hh) => { cx.fillStyle = "#2b2f36"; cx.fillRect(0, 0, ww, hh); cx.fillStyle = "#c9a95a"; for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) if (!(i > 14 && i < 26 && j > 14 && j < 26)) cx.fillRect(16 + i * 12, 16 + j * 12, 5, 5); }); box(w, h, d, mPlast("#2b2f36", .5)); const p = decal(w * .9, d * .9, t, false); p.rotation.x = -Math.PI / 2; p.position.y = h + .002; g.add(p); const al = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, d * .9), mMetal(0xcccccc)); al.position.set(w / 2 + .05, h * .6, 0); g.add(al); } break;
+    case "coin": { const hd = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 + .04, w / 2 + .04, h * .8, 48), mPlast("#111", .5)); hd.position.y = h * .4; g.add(hd); const co = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, h * .6, 64), mMetal(0xd8dce1, .2)); co.position.y = h * .9; g.add(co); txt("CR2032", w * .8, w * .3, h * 1.2, "#374151"); } break;
+    case "to220": { const r = regulador({pe: .05}); r.scale.setScalar(.45); g.add(r); const hs = new THREE.Group(); for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.5, .6, .02), mMetal(0xb8bec7, .35)); f.position.set(0, .35, -.18 - i * .05); hs.add(f); } g.add(hs); } break;
+    case "res": { const r = resistor({pe: .05, cols: vis.includes("escurecido") ? ["#3a2a1a", "#2a1a10", "#3a2a1a", "#3a2a1a"] : ["#6b3a1e", "#1b1b1b", "#ef6c00", "#c9a227"]}); r.scale.setScalar(.25); r.position.y = .1; g.add(r); if (vis.includes("escurecido")) r.children[0].material.color.set("#4a3424"); } break;
+    case "trafo": box(w, h * .7, d * .5, mPlast("#f2c94c", .6), h * .5, .03); box(w * .9, h, d * .3, mPlast("#2d2f33", .5, .2), h / 2, .02).position.z = -d * .3; box(w * .9, h, d * .3, mPlast("#2d2f33", .5, .2), h / 2, .02).position.z = d * .3; break;
+    case "opto": box(w, h, d, mPlast("#f5f5f4", .5)); pernas(2, w * .7, d); txt("PC817", w * .9, d * .5, h, "#111"); break;
+    case "ponte": box(w, h, d, mPlast("#111", .5, .3), h / 2, .02); txt("~ + ~ −", w * .95, d * .5, h); break;
+    case "fusvidro": { const esc = vis.includes("escurecido"); const vd = new THREE.Mesh(new THREE.CylinderGeometry(h / 2, h / 2, w * .7, 32), new THREE.MeshPhysicalMaterial({color: esc ? "#2a1a10" : "#dfe9f1", transparent: true, opacity: esc ? .9 : .35, roughness: .05})); vd.rotation.z = Math.PI / 2; vd.position.y = h / 2 + .03; g.add(vd); for (const s of [-1, 1]) { const tp = new THREE.Mesh(new THREE.CylinderGeometry(h / 2 + .01, h / 2 + .01, w * .16, 32), mMetal(0xd5d8dd, .25)); tp.rotation.z = Math.PI / 2; tp.position.set(s * w * .42, h / 2 + .03, 0); g.add(tp); } if (!esc) { const fio = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, w * .7, 8), mMetal(0x999999)); fio.rotation.z = Math.PI / 2; fio.position.y = h / 2 + .03; g.add(fio); } } break;
+  }
+  return g;
+}
+function placaReparo(k, caso) {
+  const P = EB.PLACAS[k], g = new THREE.Group(), W = P.W, D = P.D, PX = 1400, PY = Math.round(PX * D / W), T = .08;
+  const pp = (x, z) => [(x + W / 2) / W * PX, (z + D / 2) / D * PY];
+  const t = tex(PX, PY, c => {
+    c.fillStyle = P.cor; c.fillRect(0, 0, PX, PY);
+    if (P.perigo) { c.save(); c.beginPath(); c.rect(0, 0, pp(-.05, 0)[0], PY); c.clip(); c.fillStyle = "rgba(220,38,38,.18)"; c.fillRect(0, 0, PX, PY); c.strokeStyle = "rgba(248,113,113,.35)"; c.lineWidth = 10; for (let i = -PY; i < PX; i += 40) { c.beginPath(); c.moveTo(i, PY); c.lineTo(i + PY, 0); c.stroke(); } c.restore(); c.setLineDash([18, 12]); c.strokeStyle = "#fecaca"; c.lineWidth = 6; c.beginPath(); c.moveTo(pp(-.05, 0)[0], 0); c.lineTo(pp(-.05, 0)[0], PY); c.stroke(); c.setLineDash([]); c.fillStyle = "#fee2e2"; c.font = F(46); c.textAlign = "left"; c.fillText("⚠ PRIMÁRIO · ALTA TENSÃO", 24, PY - 26); c.fillText("SECUNDÁRIO", pp(.05, 0)[0] + 10, PY - 26); }
+    c.strokeStyle = "#c99a45"; c.lineCap = c.lineJoin = "round"; c.lineWidth = 14;
+    P.linhas.forEach(l => { c.beginPath(); l.forEach((q, i) => { const [x, y] = pp(...q); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); });
+    c.fillStyle = "#f4f4f0"; c.font = F(34); c.textAlign = "center";
+    Object.entries(P.comps).forEach(([id, cc]) => { const [x, y] = pp(cc.x, cc.z + cc.d / 2 + .1); c.fillText(id, x, y); });
+  });
+  const bd = new THREE.Mesh(new RoundedBoxGeometry(W, T, D, 2, .03), mPlast(P.cor, .4, .7)); bd.position.y = T / 2; g.add(bd);
+  const tp = decal(W - .02, D - .02, t, false); tp.material.clearcoat = .8; tp.material.roughness = .35; tp.rotation.x = -Math.PI / 2; tp.position.y = T + .0015; g.add(tp);
+  Object.entries(P.comps).forEach(([id, cc]) => { const o = compPlaca(cc, id, caso); o.position.set(cc.x, T, cc.z); marca(o, "c:" + id); g.add(o); });
+  const ouro = new THREE.MeshStandardMaterial({color: 0xe0b85c, metalness: 1, roughness: .25});
+  Object.entries(P.pts).forEach(([id, p]) => { const pd = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .012, 32), ouro); pd.position.set(p.x, T + .006, p.z); marca(pd, "p:" + id); g.add(pd); const s = rotulo(id, p.prim ? "#fca5a5" : "#ffd166", .14); s.position.set(p.x, T + .22, p.z); g.add(s); });
+  const gd = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .012, 32), mMetal(0x9aa0a8, .3)); gd.position.set(P.gnd[0], T + .006, P.gnd[1]); g.add(gd);
+  const sg = rotulo("GND", "#e5e7eb", .14); sg.position.set(P.gnd[0], T + .22, P.gnd[1]); g.add(sg);
+  const ponta = (cor) => { const h = new THREE.Group(); const tip = new THREE.Mesh(new THREE.ConeGeometry(.025, .16, 16), mMetal(0xdddddd, .2)); tip.rotation.x = Math.PI; tip.position.y = .08; h.add(tip); const cb = new THREE.Mesh(new THREE.CylinderGeometry(.045, .04, .6, 24), mPlast(cor, .4, .6)); cb.position.y = .46; h.add(cb); h.rotation.z = .25; return h; };
+  const pn = ponta("#1a1a1a"); pn.position.set(P.gnd[0], T, P.gnd[1]); g.add(pn);
+  const pv = ponta("#c62828"); pv.visible = false; g.add(pv); g.userData.pv = pv; g.userData.T = T; g.userData.P = P;
+  return g;
+}
 
-let palco = null, atual = null, mesa = null, chave = null, aberto = false;
+let palco = null, atual = null, mesa = null, chave = null, aberto = false, quentes = [];
 function monta(el, auto) { if (palco) palco.fim(); palco = new Palco(el, {auto}); atual = mesa = null; return palco; }
 
 window.LAB = {
@@ -627,6 +680,24 @@ window.LAB = {
     });
   },
   tela(estado) { const tl = atual && atual.userData.tela; if (!tl) return; const d = tl.userData.tela; desenhaTela(d.t.userData.g, d.W, d.H, estado); d.t.needsUpdate = true; tl.material.emissiveIntensity = estado === "preta" || estado === "desligado" ? 0 : .55; },
+  bancada(el, onPick) { if (!el || !el.isConnected) return; monta(el, false); const ld = el.querySelector(".load"); if (ld) ld.remove(); palco.onPick = onPick; },
+  placa(k, caso) {
+    if (!palco) return; chave = "placa:" + k; quentes = [];
+    if (atual) { palco.sc.remove(atual); palco.limpa(atual); } if (mesa) { palco.sc.remove(mesa); palco.limpa(mesa); mesa = null; }
+    const o = placaReparo(k, caso); sombras(o); o.traverse(m => { if (m.userData.rotulo) m.castShadow = false; }); palco.sc.add(o); atual = o;
+    palco.pos(o, {alto: 1.25, dist: .95}); palco.bloom.strength = .4;
+    palco.ticks.length = 0;
+    palco.ticks.push(t => { if (!atual) return; atual.traverse(m => { if (m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { if (x.userData && x.userData.pulsa) x.emissiveIntensity = .35 + .3 * Math.sin(t / 220); if (x.userData && x.userData.calor) x.emissiveIntensity = 1.2 + .5 * Math.sin(t / 300); }); }); });
+  },
+  ponteira(id) { const a = atual; if (!a || !a.userData.P) return; const p = a.userData.P.pts[id], pv = a.userData.pv; if (!p) { pv.visible = false; return; } pv.visible = true; pv.position.set(p.x, a.userData.T, p.z); },
+  termica(lista) {
+    const a = atual; if (!a) return; quentes = lista || [];
+    a.traverse(o => { if (!o.isMesh) return; let p = o; while (p && !p.userData.parte) p = p.parent; const id = p && p.userData.parte; const hot = id && quentes.includes(id.slice(2));
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.emissive) return; if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (hot) { m.emissive.set("#ff5a1f"); m.userData.calor = true; } else if (m.userData.calor) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; m.userData.calor = false; } }); });
+    (a.userData.calorTags || []).forEach(x => { a.remove(x); x.material.map.dispose(); x.material.dispose(); }); a.userData.calorTags = [];
+    a.children.forEach(o => { const id = o.userData.parte; if (id && quentes.includes(id.slice(2))) { const s = rotulo("🔥 68 °C", "#ff8a4c", .16); s.position.set(o.position.x, .55, o.position.z); a.add(s); a.userData.calorTags.push(s); } });
+    palco.bloom.strength = quentes.length ? .8 : .4;
+  },
   abrir(v) { aberto = !!v; if (palco) palco.ctl.autoRotate = false; },
   destacar(parte) { if (atual) brilha(atual, parte); },
   girar(v) { if (palco) palco.ctl.autoRotate = !!v; },

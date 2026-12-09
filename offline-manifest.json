@@ -880,8 +880,8 @@
   {
    "id": "laboratorios",
    "nome": "Laboratórios",
-   "versao": "43f946de82",
-   "bytes": 10538,
+   "versao": "da7f004cf8",
+   "bytes": 10560,
    "arquivos": [
     "laboratorios/index.html"
    ],
@@ -892,8 +892,8 @@
   {
    "id": "laboratorio-3d",
    "nome": "Laboratório 3D",
-   "versao": "a0cc07a492",
-   "bytes": 440161,
+   "versao": "3268ac1c4c",
+   "bytes": 518890,
    "arquivos": [
     "laboratorio-3d/eletronica-basica/app.js",
     "laboratorio-3d/eletronica-basica/dados/base.js",
@@ -901,6 +901,10 @@
     "laboratorio-3d/eletronica-basica/dados/m10.js",
     "laboratorio-3d/eletronica-basica/dados/m11.js",
     "laboratorio-3d/eletronica-basica/dados/m12.js",
+    "laboratorio-3d/eletronica-basica/dados/m13.js",
+    "laboratorio-3d/eletronica-basica/dados/m14.js",
+    "laboratorio-3d/eletronica-basica/dados/m15.js",
+    "laboratorio-3d/eletronica-basica/dados/m16.js",
     "laboratorio-3d/eletronica-basica/dados/m2.js",
     "laboratorio-3d/eletronica-basica/dados/m3.js",
     "laboratorio-3d/eletronica-basica/dados/m4.js",
@@ -910,6 +914,7 @@
     "laboratorio-3d/eletronica-basica/dados/m8.js",
     "laboratorio-3d/eletronica-basica/dados/m9.js",
     "laboratorio-3d/eletronica-basica/dados/oficina.js",
+    "laboratorio-3d/eletronica-basica/dados/placas.js",
     "laboratorio-3d/eletronica-basica/estilo.css",
     "laboratorio-3d/eletronica-basica/index.html",
     "laboratorio-3d/eletronica-basica/lab3d.js",

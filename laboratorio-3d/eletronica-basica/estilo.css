@@ -184,3 +184,15 @@ textarea,input:not([type]),input[inputmode],select{width:100%;background:var(--p
 .fim{text-align:center}.estrelas{font-size:44px;color:var(--warn);letter-spacing:6px;margin:4px 0}
 .fim .chips{justify-content:center}
 @media(max-width:900px){.ofg{grid-template-columns:1fr}.ofi3d{min-height:420px}}
+
+/* bancada de placas */
+.bancada{display:grid;gap:10px;margin-top:10px}
+.lcd{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 12px;background:linear-gradient(#b8c6ad,#9fb093);color:#121812;border:6px solid #f2b705;border-radius:14px;padding:10px 16px;max-width:520px}
+.lcd b{font:700 clamp(26px,4vw,38px) "JetBrains Mono",monospace;text-align:right}
+.lcd-m{font:700 18px "Barlow Condensed",sans-serif;background:#121812;color:#b8c6ad;border-radius:6px;padding:2px 8px;grid-row:span 2}
+.lcd-p{font-size:13px;text-align:right;color:#2b3a2b}
+.tp{font-size:14px}
+.scroll{overflow-x:auto}
+#apt{margin-top:6px}
+
+[hidden]{display:none!important}

@@ -11,9 +11,10 @@ const KEY = "eb3d:progresso:v1" + (perfilId ? ":" + perfilId : "");
 let P = {};
 try { P = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { P = {}; }
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
-const PESO = {c: 10, f: 5, v: 10, p: 50, o: 30};
-const casos = m => m.dev ? EB.OFICINA[m.dev].casos.length : 0;
-const XPMAX = MODS.reduce((s, m) => s + m.caderno.length * 10 + m.fc.length * 5 + m.vf.length * 10 + 50 + casos(m) * 30, 0);
+const PESO = {c: 10, f: 5, v: 10, p: 50, o: 30, b: 40};
+const casos = m => (m.dev ? EB.OFICINA[m.dev].casos.length : 0) + (m.placas || []).reduce((a, k) => a + EB.PLACAS[k].casos.length, 0);
+const ptsCaso = m => (m.dev ? EB.OFICINA[m.dev].casos.length * 30 : 0) + (m.placas || []).reduce((a, k) => a + EB.PLACAS[k].casos.length * 40, 0);
+const XPMAX = MODS.reduce((s, m) => s + m.caderno.length * 10 + m.fc.length * 5 + m.vf.length * 10 + 50 + ptsCaso(m), 0);
 const xpTotal = () => Object.keys(P).filter(k => !k.startsWith("st:")).reduce((s, k) => s + (PESO[k.split("-")[1]?.[0]] || 0), 0);
 function marca(k) { if (!P[k]) { P[k] = 1; salvar(); atualizaXP(); if (window.progressoMudou) window.progressoMudou(); } }
 function atualizaXP() {
@@ -37,7 +38,7 @@ window.PROGRESSO_DADOS = () => {
 
 /* ---------- 3D: espera o módulo carregar ---------- */
 const lab = fn => window.LAB ? fn(window.LAB) : window.addEventListener("lab-ready", () => fn(window.LAB), {once: true});
-let pick = "resistor", pickDev = "celular";
+let pick = "resistor", pickDev = "celular", pickPlaca = "celular";
 
 /* ---------- views ---------- */
 function cardsModulos() {
@@ -45,7 +46,7 @@ function cardsModulos() {
     <a class="mcard" href="#modulo-${m.n}" style="--c:${m.cor}">
       <span class="mnum">Módulo ${m.n}</span>
       <h3>${m.titulo}</h3><p>${m.sub}</p>
-      <div class="mfoot"><span>${m.horas} · ${m.caderno.length + m.fc.length + m.vf.length} atividades + PBL${m.dev ? " + " + casos(m) + " chamados 3D" : ""}</span><span class="pg"><i style="width:${progMod(m)}%"></i></span></div>
+      <div class="mfoot"><span>${m.horas} · ${m.caderno.length + m.fc.length + m.vf.length} atividades + PBL${m.dev ? " + " + casos(m) + " chamados 3D" : ""}${m.placas ? " + " + casos(m) + " placas 3D" : ""}</span><span class="pg"><i style="width:${progMod(m)}%"></i></span></div>
     </a>`).join("")}</div>`;
 }
 
@@ -58,8 +59,8 @@ function vInicio() {
         <p class="kick">Curso · Eletrônica básica</p>
         <h2>Da Lei de Ohm à placa soldada, com cada componente na palma da mão</h2>
         <p class="lead">${MODS.length} módulos com teoria direta, bancada 3D em alta definição, oficina para consertar celular, tablet, notebook e computador, calculadoras e ${nAt} atividades — caderno, flashcards, verdadeiro ou falso com justificativa e projetos PBL.</p>
-        <div class="cta"><a class="btn" href="#modulo-1">Começar pelo Módulo 1</a><a class="btn sec" href="#laboratorio">Abrir a bancada 3D</a><a class="btn sec" href="#oficina">Abrir a Oficina 3D</a></div>
-        <dl class="nums"><div><dt>${MODS.length}</dt><dd>módulos</dd></div><div><dt>${nAt + MODS.length}</dt><dd>atividades</dd></div><div><dt>${Object.keys(EB.OFICINA).reduce((a, k) => a + EB.OFICINA[k].casos.length, 0)}</dt><dd>chamados na oficina</dd></div><div><dt>${Object.keys(EB.COMP).length + 4}</dt><dd>modelos 3D</dd></div></dl>
+        <div class="cta"><a class="btn" href="#modulo-1">Começar pelo Módulo 1</a><a class="btn sec" href="#laboratorio">Abrir a bancada 3D</a><a class="btn sec" href="#oficina">Abrir a Oficina 3D</a><a class="btn sec" href="#placas">Bancada de Placas 3D</a></div>
+        <dl class="nums"><div><dt>${MODS.length}</dt><dd>módulos</dd></div><div><dt>${nAt + MODS.length}</dt><dd>atividades</dd></div><div><dt>${Object.keys(EB.OFICINA).reduce((a, k) => a + EB.OFICINA[k].casos.length, 0) + Object.keys(EB.PLACAS).reduce((a, k) => a + EB.PLACAS[k].casos.length, 0)}</dt><dd>defeitos para resolver</dd></div><div><dt>${Object.keys(EB.COMP).length + 4}</dt><dd>modelos 3D</dd></div></dl>
       </div>
       <div class="fig palco hero3d" id="hero3d"><p class="dica3d">Arraste para girar · role para aproximar</p></div>
     </div>
@@ -68,6 +69,10 @@ function vInicio() {
   <section class="band ofi-promo"><div class="wrap ofi-pg">
     <div><p class="kick">Novo · Módulos 9 a 12</p><h2>Oficina 3D: conserte você mesmo</h2><p class="lead">Abra um celular, um tablet, um notebook e um computador em 3D, toque nas peças e resolva chamados reais — “não carrega”, “tela preta”, “sem internet”, “tela azul” — escolhendo o próximo passo como num jogo. Cada chamado vale até 3 estrelas.</p><a class="btn" href="#oficina">Entrar na Oficina</a></div>
     <div class="ofi-cards">${Object.entries(EB.OFICINA).map(([k, d]) => `<a class="ofi-c" href="#oficina" data-dev="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
+  </div></section>
+  <section class="band"><div class="wrap ofi-pg">
+    <div><p class="kick">Novo · Módulos 13 a 16</p><h2>Bancada de Placas 3D: o reparo eletrônico</h2><p class="lead">Abaixo da carcaça está a eletrônica. Energize a placa, escolha o modo do multímetro, toque nos pontos de teste, use a câmera térmica e aponte o componente com defeito: fusível aberto, capacitor em curto, conector oxidado, MOSFET queimado, capacitor estufado.</p><a class="btn" href="#placas">Entrar na Bancada</a></div>
+    <div class="ofi-cards bc">${Object.entries(EB.PLACAS).map(([k, d]) => `<a class="ofi-c" href="#placas" data-placa="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
   </div></section>
   <section class="band como"><div class="wrap como-g">
     <div><h2>Como estudar cada módulo</h2><ol class="passos">
@@ -79,6 +84,7 @@ function vInicio() {
     <div class="credito"><h3>De onde veio a ideia</h3><p>Este curso foi inspirado no post do perfil <a href="https://www.instagram.com/p/Dgqy9N9sk2G/">@direto.ao.ponto.tec</a> sobre o <b>Atlas Visual do Técnico em Eletrônica</b> — fichas visuais de componentes, símbolos, multímetro, circuitos, fontes, placas e diagnóstico. Os temas foram organizados aqui em oito módulos com conteúdo, modelos e atividades próprios.</p></div>
   </div></section>`;
   app.querySelectorAll("[data-dev]").forEach(a => a.onclick = () => { pickDev = a.dataset.dev; });
+  app.querySelectorAll("[data-placa]").forEach(a => a.onclick = () => { pickPlaca = a.dataset.placa; });
   lab(L => L.hero($("#hero3d")));
 }
 
@@ -92,7 +98,7 @@ function vModulo(n) {
   app.innerHTML = `
   <section class="band mhead" style="--c:${m.cor}"><div class="wrap">
     <p class="kick">Módulo ${m.n} · ${m.horas}</p><h2>${m.titulo}</h2><p class="lead">${m.sub}</p>
-    <div class="chips">${m.comp.map(c => `<button class="chip ver3d" data-c="${c}">Ver em 3D: ${EB.COMP[c].nome}</button>`).join("")}${m.dev ? `<button class="chip ver3d" data-d="${m.dev}">Abrir na Oficina 3D: ${EB.OFICINA[m.dev].nome} (${casos(m)} chamados)</button>` : ""}</div>
+    <div class="chips">${m.comp.map(c => `<button class="chip ver3d" data-c="${c}">Ver em 3D: ${EB.COMP[c].nome}</button>`).join("")}${m.dev ? `<button class="chip ver3d" data-d="${m.dev}">Abrir na Oficina 3D: ${EB.OFICINA[m.dev].nome} (${casos(m)} chamados)</button>` : ""}${(m.placas || []).map(k => `<button class="chip ver3d" data-pl="${k}">Bancada 3D: ${EB.PLACAS[k].nome}</button>`).join("")}</div>
   </div></section>
   <section class="band"><div class="wrap mgrid">
     <article class="teoria">
@@ -117,7 +123,7 @@ function vModulo(n) {
   $("#irAt").onclick = () => $("#atividades").scrollIntoView({behavior: "smooth"});
   const g = $("#simbolos-grid");
   if (g) g.innerHTML = Object.keys(EB.SYM).map(k => `<figure>${EB.svgSym(k, 110)}<figcaption>${EB.SYM[k].n}</figcaption></figure>`).join("");
-  app.querySelectorAll(".ver3d").forEach(b => b.onclick = () => { if (b.dataset.d) { pickDev = b.dataset.d; location.hash = "oficina"; } else { pick = b.dataset.c; location.hash = "laboratorio"; } });
+  app.querySelectorAll(".ver3d").forEach(b => b.onclick = () => { if (b.dataset.d) { pickDev = b.dataset.d; location.hash = "oficina"; } else if (b.dataset.pl) { pickPlaca = b.dataset.pl; location.hash = "placas"; } else { pick = b.dataset.c; location.hash = "laboratorio"; } });
   const painel = $("#painel");
   const abas = app.querySelectorAll(".aba");
   const abre = a => { abas.forEach(b => { b.classList.toggle("on", b.dataset.a === a); b.setAttribute("aria-pressed", b.dataset.a === a); }); ({c: pCaderno, f: pFlash, v: pVF, p: pPBL})[a](m, painel); };
@@ -322,6 +328,106 @@ function joga(i) {
   mostra("", true);
 }
 
+/* ---------- Bancada de Placas 3D ---------- */
+const MODOS = {v: "V⎓ Tensão", r: "Ω Resistência", c: "🔊 Continuidade", d: "⊳| Diodo"};
+let B = {};
+function vPlacas() {
+  app.innerHTML = `<section class="band"><div class="wrap">
+    <h2 class="tit">Bancada de Placas 3D</h2><p class="mut">Escolha a placa e um defeito. Energize para medir tensão; desligue para medir resistência, continuidade e modo diodo. A ponta preta já está no GND — toque nos pontos de teste (TP) e nos componentes.</p>
+    <div class="chips devs" role="group" aria-label="Placa">${Object.entries(EB.PLACAS).map(([k, d]) => `<button class="chip pl ${k === pickPlaca ? "on" : ""}" data-k="${k}" aria-pressed="${k === pickPlaca}">${d.nome}</button>`).join("")}</div>
+    <div class="ofg">
+      <div><div class="fig palco ofi3d" id="pl3d"><div class="load">Carregando a placa…</div></div>
+        <div class="bancada">
+          <div class="lcd" aria-live="polite"><span class="lcd-m" id="lcdm">V⎓</span><b id="lcdv">——</b><span class="lcd-p" id="lcdp">escolha um ponto</span></div>
+          <div class="chips"><button class="btn" id="energ" aria-pressed="false">⚡ Ligar alimentação</button><button class="btn sec" id="term" aria-pressed="false">🌡 Câmera térmica</button></div>
+          <div class="chips" role="group" aria-label="Modo do multímetro">${Object.entries(MODOS).map(([k, v]) => `<button class="chip modo ${k === "v" ? "on" : ""}" data-m="${k}" aria-pressed="${k === "v"}">${v}</button>`).join("")}</div>
+          <div class="chips" role="group" aria-label="Pontos de teste" id="tps"></div>
+          <p class="mut peq" id="pinfo">Toque num componente para inspecionar.</p>
+        </div></div>
+      <div class="ofp" id="plp"></div>
+    </div></div></section>`;
+  app.querySelectorAll(".pl").forEach(b => b.onclick = () => { pickPlaca = b.dataset.k; app.querySelectorAll(".pl").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); abrePlaca(null); });
+  app.querySelectorAll(".modo").forEach(b => b.onclick = () => { B.modo = b.dataset.m; app.querySelectorAll(".modo").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); $("#lcdm").textContent = MODOS[B.modo].split(" ")[0]; if (B.tp) medir(B.tp); });
+  $("#energ").onclick = () => { B.energ = !B.energ; atuEnerg(); if (B.tp) medir(B.tp); };
+  $("#term").onclick = () => termica();
+  lab(L => { L.bancada($("#pl3d"), id => id.startsWith("p:") ? medir(id.slice(2)) : clicaComp(id.slice(2))); abrePlaca(null); });
+}
+function abrePlaca(ci) {
+  const P = EB.PLACAS[pickPlaca], caso = ci === null ? null : P.casos[ci];
+  B = {modo: B.modo || "v", energ: false, tp: null, caso, ci, est: 3, apontar: false, log: []};
+  lab(L => { L.placa(pickPlaca, caso); L.ponteira(null); });
+  $("#tps").innerHTML = Object.entries(P.pts).map(([k, p]) => `<button class="chip tp" data-t="${k}">${k} · ${p.n}</button>`).join("");
+  app.querySelectorAll(".tp").forEach(b => b.onclick = () => medir(b.dataset.t));
+  $("#lcdv").textContent = "——"; $("#lcdp").textContent = "escolha um ponto"; $("#pinfo").textContent = "Toque num componente para inspecionar.";
+  atuEnerg(); painelPlaca();
+}
+function atuEnerg() { const e = $("#energ"); e.textContent = B.energ ? "⏻ Desligar alimentação" : "⚡ Ligar alimentação"; e.setAttribute("aria-pressed", B.energ); e.classList.toggle("sec", B.energ); $("#term").setAttribute("aria-pressed", false); lab(L => L.termica([])); }
+function penal(msg) { if (B.caso) B.est = Math.max(1, B.est - 1); aviso(msg); }
+function aviso(msg) { const a = $("#aviso"); if (a) { a.hidden = false; a.innerHTML = msg; } else $("#pinfo").innerHTML = msg; }
+function medir(tp) {
+  const P = EB.PLACAS[pickPlaca], pt = P.pts[tp]; B.tp = tp; lab(L => L.ponteira(tp));
+  const L0 = Object.assign({}, P.normal[tp], B.caso && B.caso.muda && B.caso.muda[tp]);
+  let out = "——";
+  if (B.modo === "v") {
+    if (!B.energ) out = "0,00 V";
+    else if (pt.prim) { penal("<b>Perigo!</b> No primário, só meça com a fonte <b>desligada</b> e o capacitor descarregado. Você perdeu uma estrela."); out = "—"; }
+    else out = L0.v;
+  } else {
+    if (B.energ) { penal("<b>Atenção:</b> resistência, continuidade e diodo só com a placa <b>desligada</b>. Desligue a alimentação. Você perdeu uma estrela."); out = "Err"; }
+    else if (B.modo === "r") out = L0.r;
+    else if (B.modo === "d") out = L0.d;
+    else { const n = parseFloat(String(L0.r).replace(",", ".")); out = /\d\s*Ω/.test(L0.r) && !/[kM]Ω/.test(L0.r) && n < 2 ? "BIP · " + L0.r : "sem bip"; }
+  }
+  $("#lcdv").textContent = out; $("#lcdp").textContent = tp + " · " + pt.n;
+  if (out !== "Err" && out !== "—") { B.log.push([tp, MODOS[B.modo].split(" ")[0], out, B.energ ? "ligada" : "desligada"]); atuLog(); }
+}
+function termica() {
+  const on = $("#term").getAttribute("aria-pressed") !== "true";
+  if (on && !B.energ) { aviso("A câmera térmica precisa da placa <b>energizada</b> (em curto, use fonte de bancada com corrente limitada)."); return; }
+  $("#term").setAttribute("aria-pressed", on);
+  const q = on && B.caso && B.caso.quente ? B.caso.quente : [];
+  lab(L => L.termica(on ? q : []));
+  if (on) aviso(q.length ? `🌡 Ponto quente: <b>${q.join(", ")}</b> a ≈ 68 °C (o resto da placa está a ≈ 31 °C).` : "🌡 Nenhum ponto anormalmente quente.");
+}
+function clicaComp(id) {
+  const P = EB.PLACAS[pickPlaca], c = P.comps[id]; if (!c) return;
+  lab(L => L.destacar("c:" + id));
+  if (B.apontar && B.caso) return julga(id);
+  const v = B.caso && B.caso.vis && B.caso.vis[id];
+  $("#pinfo").innerHTML = `<b>${c.nome}</b> — ${c.f}${v ? `<br>🔍 <i>${v}</i>` : ""}`;
+}
+function julga(id) {
+  const P = EB.PLACAS[pickPlaca], c = B.caso;
+  if (id !== c.culpado) { B.est = Math.max(1, B.est - 1); aviso(`✖ <b>${P.comps[id].nome}</b> não é o culpado. Volte às medições: onde a tensão “some” ou onde há curto? Você perdeu uma estrela.`); return; }
+  const m = MODS.find(x => x.n === P.mod), k = `m${m.n}-b${pickPlaca}${B.ci}`;
+  if ((P2("st:" + k) || 0) < B.est) Pset("st:" + k, B.est);
+  marca(k); refreshPg(m); B.apontar = false;
+  $("#plp").innerHTML = `<div class="fim"><p class="kick">Defeito encontrado</p><h3>${P.comps[id].nome}</h3><p class="estrelas" aria-label="${B.est} de 3 estrelas">${"★".repeat(B.est)}${"☆".repeat(3 - B.est)}</p><p style="text-align:left">${c.exp}</p><p>Você ganhou <b>40 pontos</b>.</p><div class="chips"><button class="btn" id="vol">Outros defeitos</button><button class="btn sec" id="rep">Fazer de novo</button></div></div>`;
+  $("#vol").onclick = () => abrePlaca(null); $("#rep").onclick = () => abrePlaca(B.ci);
+}
+const P2 = k => P[k]; const Pset = (k, v) => { P[k] = v; salvar(); };
+function atuLog() { const t = $("#log"); if (!t) return; t.innerHTML = B.log.slice(-8).reverse().map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("") || `<tr><td colspan="4" class="mut">Nenhuma medição ainda.</td></tr>`; }
+function painelPlaca() {
+  const P = EB.PLACAS[pickPlaca], m = MODS.find(x => x.n === P.mod), c = B.caso;
+  if (!c) {
+    $("#plp").innerHTML = `<h3>${P.nome}</h3><p class="mut peq">Modo livre: a placa está <b>boa</b>. Meça os pontos para conhecer os valores normais — você vai comparar com eles nos defeitos.</p>${P.perigo ? `<p class="resp errado"><b>Área perigosa:</b> o lado hachurado em vermelho é o primário, ligado à rede. Na vida real, meça desligado, com o capacitor descarregado e com supervisão.</p>` : ""}
+      <h4>Defeitos para resolver</h4><div class="casos">${P.casos.map((cc, i) => { const k = `m${m.n}-b${pickPlaca}${i}`, st = P2("st:" + k) || 0; return `<button class="caso ${P2(k) ? "feito" : ""}" data-i="${i}"><b>${cc.t}</b><span>${cc.sint}</span><em aria-label="${st} estrelas">${"★".repeat(st)}${"☆".repeat(3 - st)}</em></button>`; }).join("")}</div>
+      <p><a href="#modulo-${m.n}">Estudar a teoria no Módulo ${m.n}</a></p>`;
+    app.querySelectorAll(".caso").forEach(b => b.onclick = () => abrePlaca(+b.dataset.i));
+    return;
+  }
+  $("#plp").innerHTML = `<p class="kick">Defeito · ${"★".repeat(B.est)}${"☆".repeat(3 - B.est)}</p><h3>${c.t}</h3><div class="cliente"><b>Cliente:</b> ${c.sint}</div>
+    <div class="resp" id="aviso" hidden></div>
+    <h4>Caderno de bancada</h4><div class="scroll"><table class="tab"><thead><tr><th>Ponto</th><th>Modo</th><th>Leitura</th><th>Placa</th></tr></thead><tbody id="log"></tbody></table></div>
+    <p class="mut peq">Dica: compare com os valores da placa boa (modo livre). Onde a tensão some? Alguma linha em curto (BIP, perto de 0 Ω)?</p>
+    <div class="chips"><button class="btn" id="apt">🎯 Apontar o componente com defeito</button><button class="chip" id="sair">Sair</button></div>
+    <div class="chips" id="lcomp" hidden>${Object.entries(P.comps).map(([k, v]) => `<button class="chip cp" data-c="${k}">${k}</button>`).join("")}</div>`;
+  atuLog();
+  $("#apt").onclick = () => { B.apontar = true; $("#lcomp").hidden = false; aviso("Toque no componente culpado na placa 3D ou escolha na lista abaixo."); };
+  app.querySelectorAll(".cp").forEach(b => b.onclick = () => julga(b.dataset.c));
+  $("#sair").onclick = () => abrePlaca(null);
+}
+
 /* ---------- Calculadoras ---------- */
 function vCalc() {
   app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Calculadoras de bancada</h2><p class="mut">Faça a conta no caderno primeiro; use a calculadora para conferir.</p>
@@ -390,7 +496,7 @@ function rota() {
   const h = location.hash.slice(1) || "inicio";
   document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h || (h.startsWith("modulo-") && a.getAttribute("href") === "#modulos")));
   const mm = h.match(/^modulo-(\d)$/);
-  if (mm) vModulo(+mm[1]); else ({modulos: vModulos, laboratorio: vLab, oficina: vOficina, calculadoras: vCalc, "linha-do-tempo": vTempo, mapa: vMapa}[h] || vInicio)();
+  if (mm) vModulo(+mm[1]); else ({modulos: vModulos, laboratorio: vLab, oficina: vOficina, placas: vPlacas, calculadoras: vCalc, "linha-do-tempo": vTempo, mapa: vMapa}[h] || vInicio)();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", rota);

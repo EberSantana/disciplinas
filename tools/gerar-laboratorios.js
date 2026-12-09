@@ -5,7 +5,7 @@ const raiz = path.join(__dirname, "..");
 const ESC = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const DED = [
   ["../../PyNetSec/", "PyNetSec", "50 missões · Python, Redes, Linux e Segurança", "Missões práticas no navegador: Python, terminal Linux, redes e segurança, com o seu progresso individual."],
-  ["../laboratorio-3d/eletronica-basica/", "Eletrônica Básica 3D", "Curso em 3D · 12 módulos + Oficina", "Componentes em 3D e Oficina para consertar celular, tablet, notebook e computador, com caderno, flashcards, V ou F e PBL."],
+  ["../laboratorio-3d/eletronica-basica/", "Eletrônica Básica 3D", "Curso em 3D · 16 módulos + Oficina + Placas", "Componentes em 3D, Oficina de aparelhos e Bancada de Placas com multímetro e câmera térmica, com caderno, flashcards, V ou F e PBL."],
   ["../laboratorio-3d/esp32-lab-3d.html", "ESP32 Lab 3D", "Placa em 3D", "Gire a placa, monte o circuito e programe o ESP32 direto no navegador."],
   ["../laboratorio-3d/microbit-lab-3d.html", "micro:bit Lab 3D", "Placa em 3D", "Explore o micro:bit em 3D e rode o seu código no simulador."],
   ["https://learn-arduino-red.vercel.app/pt/", "Aprenda Arduino em 3D", "Placa em 3D · site externo", "Aprenda Arduino montando o circuito em 3D."],

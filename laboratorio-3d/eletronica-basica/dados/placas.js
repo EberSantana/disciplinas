@@ -1,0 +1,105 @@
+/* Bancada de Placas 3D: placas, pontos de teste e casos de defeito.
+   Leituras: v = tensão com a placa ligada; r = resistência ao GND (desligada); d = modo diodo (desligada, vermelha no GND). */
+EB.PLACAS = {
+celular: {nome: "Celular · circuito de carga", mod: 13, cor: "#0f3d2e", W: 3.2, D: 2.0,
+ comps: {
+  J1: {t: "con", x: -1.3, z: .55, w: .5, d: .32, h: .16, nome: "J1 · Conector USB‑C", f: "Recebe os 5 V (VBUS) do carregador."},
+  F1: {t: "fus", x: -.78, z: .55, w: .16, d: .09, h: .06, nome: "F1 · Fusível SMD", f: "Abre se houver curto ou excesso de corrente."},
+  Q1: {t: "mos", x: -.35, z: .55, w: .24, d: .24, h: .07, nome: "Q1 · MOSFET de proteção (OVP)", f: "Corta a entrada em sobretensão."},
+  U1: {t: "ic", x: .25, z: .35, w: .48, d: .48, h: .07, nome: "U1 · CI de carga (PMIC)", f: "Controla a carga da bateria."},
+  L1: {t: "ind", x: .25, z: -.3, w: .3, d: .3, h: .12, nome: "L1 · Bobina do carregador", f: "Trabalha com o PMIC no conversor."},
+  C1: {t: "cer", x: -.55, z: .2, w: .1, d: .06, h: .05, nome: "C1 · Capacitor de VBUS", f: "Filtra a entrada."},
+  C2: {t: "cer", x: .85, z: -.35, w: .1, d: .06, h: .05, nome: "C2 · Capacitor de VBAT", f: "Filtra a linha da bateria."},
+  J2: {t: "con", x: 1.25, z: .45, w: .42, d: .26, h: .1, cor: "#c9a95a", nome: "J2 · Conector da bateria", f: "Liga a bateria (VBAT) à placa."},
+  U2: {t: "shield", x: -.65, z: -.45, w: .8, d: .65, h: .08, nome: "U2 · Processador (blindagem)", f: "SoC com memória, coberto por blindagem metálica."}},
+ pts: {TP1: {n: "VBUS no conector", x: -1.0, z: .82}, TP2: {n: "Depois do F1", x: -.58, z: .82}, TP3: {n: "Saída do OVP (Q1)", x: -.12, z: .82}, TP4: {n: "VBAT (conector da bateria)", x: 1.25, z: .05}},
+ gnd: [1.35, -.75],
+ linhas: [[[-1.05, .55], [-.35, .55], [.25, .55], [.25, .35]], [[.25, .35], [.25, -.3]], [[.49, .35], [1.25, .45]], [[1.25, .45], [1.25, .05], [.85, -.35]], [[-1.0, .55], [-1.0, .82]], [[-.58, .55], [-.58, .82]], [[-.12, .55], [-.12, .82]], [[-.55, .55], [-.55, .2]]],
+ normal: {TP1: {v: "5,04 V", r: "480 kΩ", d: "0,612"}, TP2: {v: "5,03 V", r: "480 kΩ", d: "0,612"}, TP3: {v: "5,01 V", r: "52 kΩ", d: "0,455"}, TP4: {v: "3,86 V", r: "11 kΩ", d: "0,382"}},
+ casos: [
+  {t: "Não carrega e não mostra o raio", sint: "“Troquei cabo e carregador e nada. O celular liga, mas não carrega.”", muda: {TP2: {v: "0,00 V"}, TP3: {v: "0,00 V"}}, culpado: "F1", vis: {F1: "Aparência normal: a falha não se vê, só se mede."}, exp: "Havia 5 V antes do F1 e 0 V depois: o fusível está aberto. Antes de trocar, o técnico confere se não há curto depois dele (TP3 com resistência normal, então o fusível abriu por surto)."},
+  {t: "Só carrega com o cabo torto", sint: "“Tenho que segurar o cabo de um jeito para carregar.”", muda: {TP1: {v: "0,0 ↔ 5,0 V (oscila)"}, TP2: {v: "0,0 ↔ 5,0 V (oscila)"}, TP3: {v: "0,0 ↔ 5,0 V (oscila)"}}, culpado: "J1", vis: {J1: "Pinos esverdeados (oxidação) e solda de fixação trincada."}, exp: "A tensão já chega oscilando no conector: o defeito é o próprio J1 (oxidação ou solda trincada). Limpeza com álcool isopropílico ou troca do conector."},
+  {t: "Esquenta e não liga", sint: "“Ficou quente perto da câmera, a bateria descarrega e ele não liga.”", muda: {TP4: {v: "0,8 V (a fonte limita)", r: "0,2 Ω", d: "0,004"}}, culpado: "C2", quente: ["C2"], vis: {C2: "Minúsculo, sem marca visível; só a térmica entrega."}, exp: "A linha VBAT está em curto (0,2 Ω e 0,004 no diodo). Injetando tensão com corrente limitada, o C2 esquenta: é o capacitor em curto. Removido, a linha volta ao normal."}
+ ]},
+tablet: {nome: "Tablet · backlight da tela", mod: 13, cor: "#123a5c", W: 3.2, D: 2.0,
+ comps: {
+  F2: {t: "fus", x: -1.0, z: .3, w: .16, d: .09, h: .06, nome: "F2 · Fusível do backlight", f: "Protege o circuito do backlight."},
+  L2: {t: "ind", x: -.45, z: .3, w: .34, d: .34, h: .14, nome: "L2 · Bobina do boost", f: "Armazena energia para elevar a tensão."},
+  D2: {t: "dio", x: .05, z: .3, w: .22, d: .12, h: .06, nome: "D2 · Diodo Schottky do boost", f: "Leva a energia da bobina para a saída alta."},
+  C3: {t: "cer", x: .5, z: .05, w: .14, d: .08, h: .07, nome: "C3 · Capacitor de saída (alta tensão)", f: "Filtra a saída de ≈ 18 V."},
+  U3: {t: "ic", x: -.3, z: -.35, w: .36, d: .36, h: .06, nome: "U3 · CI do backlight", f: "Comanda o chaveamento do boost."},
+  J3: {t: "con", x: 1.25, z: .2, w: .3, d: .7, h: .1, cor: "#c9a95a", nome: "J3 · Conector da tela", f: "Leva vídeo e a alta tensão dos LEDs para a tela."},
+  U2: {t: "shield", x: .6, z: -.6, w: .8, d: .55, h: .08, nome: "U2 · Processador (blindagem)", f: "SoC."}},
+ pts: {TP1: {n: "Entrada (VSYS)", x: -1.35, z: .55}, TP2: {n: "Depois do F2", x: -.75, z: .58}, TP3: {n: "Nó L2/D2 (chaveamento)", x: -.2, z: .58}, TP4: {n: "Saída do boost", x: .5, z: .45}},
+ gnd: [-1.35, -.75],
+ linhas: [[[-1.35, .3], [-1.0, .3], [-.45, .3], [.05, .3], [.5, .3], [.5, .05]], [[.5, .3], [1.25, .3]], [[-1.35, .3], [-1.35, .55]], [[-.75, .3], [-.75, .58]], [[-.2, .3], [-.2, .58]], [[.5, .3], [.5, .45]], [[-.2, .3], [-.3, -.35]]],
+ normal: {TP1: {v: "3,92 V", r: "9 kΩ", d: "0,401"}, TP2: {v: "3,92 V", r: "9 kΩ", d: "0,401"}, TP3: {v: "≈ 3,9 V (chaveando)", r: "9 kΩ", d: "0,401"}, TP4: {v: "18,6 V", r: "1,1 MΩ", d: "OL"}},
+ casos: [
+  {t: "Imagem só aparece com lanterna", sint: "“A tela ficou escura de repente, mas com a lanterna vejo a imagem.”", muda: {TP2: {v: "0,00 V"}, TP3: {v: "0,00 V"}, TP4: {v: "0,00 V"}}, culpado: "F2", vis: {F2: "Sem marca visível."}, exp: "Há tensão na entrada e 0 V depois do F2: fusível do backlight aberto. Confirme que a saída não está em curto antes de trocar."},
+  {t: "Backlight não acende após queda", sint: "“Caiu e a tela ficou sem luz.”", muda: {TP3: {v: "0,00 V", r: "OL", d: "OL"}, TP4: {v: "0,00 V"}}, culpado: "L2", vis: {L2: "Rachadura no corpo da bobina."}, exp: "Depois do F2 há tensão, mas o nó depois da bobina está em 0 V e aberto (OL): a bobina L2 rachou com a queda e abriu."},
+  {t: "Luz pisca e apaga", sint: "“A luz da tela acende fraquinha, pisca e apaga.”", muda: {TP4: {v: "18,6 V"}}, culpado: "J3", vis: {J3: "Um pino do conector escurecido (queimado)."}, exp: "Toda a cadeia está boa e a saída do boost tem 18,6 V: o defeito está depois — o pino da alta tensão no conector J3 queimou (ou o flat/tela)."}
+ ]},
+notebook: {nome: "Notebook · entrada de 19 V", mod: 14, cor: "#14301f", W: 3.6, D: 2.2,
+ comps: {
+  PJ1: {t: "jack", x: -1.55, z: .6, w: .4, d: .5, h: .3, nome: "PJ1 · Conector DC", f: "Entrada de 19 V do carregador."},
+  PQ1: {t: "mos", x: -.95, z: .6, w: .26, d: .26, h: .07, nome: "PQ1 · MOSFET de entrada", f: "Seleciona carregador/bateria e protege."},
+  PF1: {t: "fus", x: -.5, z: .6, w: .18, d: .1, h: .07, nome: "PF1 · Fusível de entrada", f: "Protege a linha de 19 V."},
+  PC1: {t: "cer", x: -.5, z: .2, w: .14, d: .08, h: .07, nome: "PC1 · Capacitor de 19 V", f: "Filtro da entrada; campeão de curto."},
+  PU1: {t: "ic", x: .1, z: .55, w: .4, d: .4, h: .07, nome: "PU1 · CI carregador", f: "Controla a carga da bateria."},
+  PL1: {t: "ind", x: .1, z: -.05, w: .34, d: .34, h: .14, nome: "PL1 · Bobina do carregador", f: "Conversor do carregador."},
+  PU2: {t: "ic", x: .85, z: .5, w: .38, d: .38, h: .07, nome: "PU2 · CI das linhas always", f: "Gera 3VALW e 5VALW."},
+  PL2: {t: "ind", x: .85, z: -.05, w: .3, d: .3, h: .13, nome: "PL2 · Bobina 3V/5V", f: "Conversor das linhas always."},
+  EC: {t: "ic", x: 1.35, z: -.6, w: .5, d: .5, h: .06, nome: "EC · Controlador embarcado", f: "Espera o botão e comanda a partida."},
+  BT: {t: "con", x: -1.3, z: -.65, w: .6, d: .22, h: .12, nome: "BT · Conector da bateria", f: "Liga a bateria à placa."}},
+ pts: {TP1: {n: "Depois do conector DC", x: -1.25, z: .9}, TP2: {n: "Depois do PQ1", x: -.72, z: .9}, TP3: {n: "Depois do PF1 (linha 19 V)", x: -.28, z: .9}, TP4: {n: "3VALW", x: 1.15, z: .8}, TP5: {n: "5VALW", x: 1.15, z: .25}},
+ gnd: [1.55, .95],
+ linhas: [[[-1.35, .6], [-.95, .6], [-.5, .6], [.1, .6]], [[-.5, .6], [-.5, .2]], [[.1, .55], [.1, -.05]], [[.3, .55], [.85, .55]], [[.85, .5], [.85, -.05]], [[1.04, .5], [1.15, .8]], [[1.04, .4], [1.15, .25]], [[1.15, .25], [1.35, -.6]], [[-1.25, .6], [-1.25, .9]], [[-.72, .6], [-.72, .9]], [[-.28, .6], [-.28, .9]], [[.1, -.05], [-1.3, -.65]]],
+ normal: {TP1: {v: "19,5 V", r: "120 kΩ", d: "0,520"}, TP2: {v: "19,4 V", r: "35 kΩ", d: "0,448"}, TP3: {v: "19,4 V", r: "35 kΩ", d: "0,448"}, TP4: {v: "3,30 V", r: "1,2 kΩ", d: "0,310"}, TP5: {v: "5,02 V", r: "2,4 kΩ", d: "0,356"}},
+ casos: [
+  {t: "Carregador pisca e não liga", sint: "“Quando conecto o carregador, a luz dele pisca e o notebook nem acende o LED.”", muda: {TP1: {v: "0,3 V (fonte em proteção)", r: "0,4 Ω", d: "0,003"}, TP2: {v: "0,3 V", r: "0,4 Ω", d: "0,003"}, TP3: {v: "0,3 V", r: "0,4 Ω", d: "0,003"}, TP4: {v: "0,00 V"}, TP5: {v: "0,00 V"}}, culpado: "PC1", quente: ["PC1"], vis: {PC1: "Pequena trinca quase invisível."}, exp: "A linha de 19 V está em curto (0,4 Ω): o carregador entra em proteção. Injetando tensão baixa com corrente limitada, o PC1 aquece — capacitor de entrada em curto."},
+  {t: "Liga só mexendo no plug", sint: "“Funciona se eu segurar o cabo num ângulo.”", muda: {TP1: {v: "0 ↔ 19,5 V (oscila)"}, TP2: {v: "0 ↔ 19,4 V (oscila)"}, TP3: {v: "0 ↔ 19,4 V (oscila)"}, TP4: {v: "0 ↔ 3,3 V"}, TP5: {v: "0 ↔ 5,0 V"}}, culpado: "PJ1", vis: {PJ1: "Solda dos terminais trincada em anel."}, exp: "A tensão oscila já na saída do conector: solda trincada no PJ1. Ressoldar ou trocar o conector."},
+  {t: "Não liga, sem LEDs, 19 V chegando", sint: "“O carregador está bom, mas o notebook não reage ao botão.”", muda: {TP4: {v: "0,00 V"}, TP5: {v: "0,00 V"}}, culpado: "PU2", vis: {PU2: "Sem marcas visíveis."}, exp: "A entrada de 19 V está boa até depois do fusível, sem curto nas linhas always (resistências normais), mas 3VALW e 5VALW não existem: o CI PU2 que as gera não está funcionando (ou seu sinal de habilitação)."}
+ ]},
+computador: {nome: "Computador · placa-mãe", mod: 15, cor: "#1b1f27", W: 3.8, D: 2.6,
+ comps: {
+  ATX: {t: "atx", x: -1.6, z: .1, w: .35, d: 1.2, h: .3, nome: "ATX · Conector 24 pinos", f: "Recebe 12, 5, 3,3 V, 5VSB e os sinais PS_ON e PWR_OK."},
+  EPS: {t: "atx", x: -1.0, z: 1.05, w: .5, d: .22, h: .3, nome: "EPS · Conector 12 V da CPU", f: "Alimenta o VRM do processador."},
+  QV1: {t: "mos", x: -.35, z: .75, w: .26, d: .26, h: .07, nome: "QV1 · MOSFET do VRM", f: "Chaveia os 12 V para o VCORE."},
+  QV2: {t: "mos", x: .05, z: .75, w: .26, d: .26, h: .07, nome: "QV2 · MOSFET do VRM", f: "Chaveia os 12 V para o VCORE."},
+  LV1: {t: "ind", x: -.35, z: .35, w: .3, d: .3, h: .22, nome: "LV1 · Bobina do VRM", f: "Filtra a corrente do VCORE."},
+  LV2: {t: "ind", x: .05, z: .35, w: .3, d: .3, h: .22, nome: "LV2 · Bobina do VRM", f: "Filtra a corrente do VCORE."},
+  CV1: {t: "capsolid", x: .55, z: .75, w: .24, d: .24, h: .38, nome: "CV1 · Capacitor do VRM", f: "Filtra o VCORE (baixo ESR)."},
+  CV2: {t: "capsolid", x: .55, z: .35, w: .24, d: .24, h: .38, nome: "CV2 · Capacitor do VRM", f: "Filtra o VCORE (baixo ESR)."},
+  CPU: {t: "socket", x: .1, z: -.55, w: 1.0, d: 1.0, h: .12, nome: "CPU · Soquete do processador", f: "Recebe o VCORE do VRM."},
+  BT1: {t: "coin", x: 1.45, z: -.7, w: .4, d: .4, h: .06, nome: "BT1 · Bateria CR2032", f: "Mantém relógio e BIOS."},
+  PCH: {t: "ic", x: 1.35, z: .45, w: .55, d: .55, h: .08, nome: "PCH · Chipset", f: "Controla periféricos e a partida."}},
+ pts: {TP1: {n: "5VSB (fio roxo)", x: -1.25, z: .55}, TP2: {n: "PS_ON (fio verde)", x: -1.25, z: .2}, TP3: {n: "12 V do EPS", x: -1.0, z: .78}, TP4: {n: "VCORE", x: -.15, z: .05}, TP5: {n: "Bateria CMOS", x: 1.45, z: -.35}},
+ gnd: [-1.25, -.55],
+ linhas: [[[-1.0, 1.05], [-1.0, .75], [.05, .75]], [[-.35, .75], [-.35, .35]], [[.05, .75], [.05, .35]], [[-.35, .35], [.55, .35], [.55, .75]], [[-.15, .35], [-.15, .05], [.1, -.55]], [[-1.42, .55], [-1.25, .55]], [[-1.42, .2], [-1.25, .2]], [[-1.0, .78], [-1.0, .75]], [[1.45, -.7], [1.45, -.35]], [[-1.42, .2], [1.35, .2], [1.35, .45]]],
+ normal: {TP1: {v: "5,05 V", r: "1,8 kΩ", d: "0,420"}, TP2: {v: "3,3 V (em espera) → 0 V ao ligar", r: "OL", d: "0,610"}, TP3: {v: "12,1 V", r: "220 Ω", d: "0,390"}, TP4: {v: "1,21 V", r: "2,5 Ω", d: "0,080"}, TP5: {v: "3,05 V", r: "OL", d: "OL"}},
+ casos: [
+  {t: "Hora e BIOS resetam", sint: "“Todo dia a hora está errada e a BIOS volta ao padrão.”", muda: {TP5: {v: "2,10 V"}}, culpado: "BT1", vis: {BT1: "Data de fabricação antiga."}, exp: "A CR2032 mede 2,1 V (abaixo de ~2,5 V): bateria fraca. Troque e reconfigure data, hora e BIOS."},
+  {t: "Trava depois de alguns minutos", sint: "“Liga normal, mas trava ou reinicia quando esquenta.”", muda: {TP4: {v: "1,21 V oscilando ±0,15 V"}}, culpado: "CV1", estufa: "CV1", vis: {CV1: "Topo abaulado: capacitor estufado."}, exp: "O VCORE oscila e o CV1 está estufado: perdeu capacidade e o ESR subiu. Trocar por capacitor sólido de mesma capacitância, tensão igual ou maior e baixo ESR."},
+  {t: "A fonte desarma ao ligar", sint: "“Aperto o botão, as ventoinhas dão um tranco e tudo desliga.”", muda: {TP3: {v: "0,2 V (fonte em proteção)", r: "0,3 Ω", d: "0,002"}, TP4: {v: "0,00 V"}}, culpado: "QV1", quente: ["QV1"], vis: {QV1: "Pequeno ponto escurecido no encapsulamento."}, exp: "A linha 12 V do EPS está em curto (0,3 Ω). Injetando com corrente limitada, o QV1 aquece: MOSFET do VRM em curto. Trocar e verificar o controlador antes de ligar com o processador."}
+ ]},
+fonte: {nome: "Fonte chaveada (12 V)", mod: 16, cor: "#2a2318", W: 3.8, D: 2.4, perigo: true,
+ comps: {
+  F1: {t: "fusvidro", x: -1.55, z: .7, w: .5, d: .14, h: .14, nome: "F1 · Fusível de vidro", f: "Protege a entrada da rede."},
+  BR1: {t: "ponte", x: -1.0, z: .7, w: .4, d: .3, h: .22, nome: "BR1 · Ponte retificadora", f: "Transforma a CA da rede em CC pulsante."},
+  C1: {t: "cap", x: -.45, z: .55, w: .5, d: .5, h: .7, nome: "C1 · Capacitor do primário (400 V)", f: "Guarda ≈ 180/311 V CC. PERIGO mesmo desligado."},
+  Q1: {t: "to220", x: -.6, z: -.35, w: .4, d: .3, h: .6, nome: "Q1 · MOSFET chaveador", f: "Liga e desliga o primário em alta frequência."},
+  R1: {t: "res", x: -1.25, z: -.3, w: .5, d: .1, h: .1, nome: "R1 · Resistor de partida", f: "Alimenta o CI PWM no primeiro instante."},
+  T1: {t: "trafo", x: .3, z: .15, w: .7, d: .6, h: .6, nome: "T1 · Transformador de ferrite", f: "Transfere energia isolando primário e secundário."},
+  U1: {t: "opto", x: .3, z: -.65, w: .3, d: .2, h: .1, nome: "U1 · Optoacoplador", f: "Realimentação isolada da saída para o primário."},
+  D5: {t: "dio", x: 1.0, z: .55, w: .3, d: .16, h: .12, nome: "D5 · Diodo de saída", f: "Retifica a saída do transformador."},
+  C5: {t: "cap", x: 1.45, z: .45, w: .32, d: .32, h: .5, nome: "C5 · Capacitor de saída (1000 µF 16 V)", f: "Filtra a saída de 12 V."}},
+ pts: {TP1: {n: "Entrada depois do F1 (primário)", x: -1.25, z: 1.0, prim: 1}, TP2: {n: "+HV no C1 (primário)", x: -.45, z: 1.0, prim: 1}, TP3: {n: "Dreno do Q1 (primário)", x: -.25, z: -.35, prim: 1}, TP4: {n: "Saída 12 V", x: 1.45, z: .95}},
+ gnd: [1.6, -.8],
+ linhas: [[[-1.8, .7], [-1.55, .7], [-1.0, .7], [-.45, .7], [-.45, .55]], [[-.45, .55], [.05, .55], [.05, .15]], [[.05, .05], [-.6, -.35]], [[.55, .15], [1.0, .55], [1.45, .55]], [[1.45, .55], [1.45, .95]], [[-1.25, .7], [-1.25, 1.0]], [[-.45, .7], [-.45, 1.0]], [[-.6, -.35], [-.25, -.35]], [[-1.0, .7], [-1.25, -.3]], [[1.45, .45], [.3, -.65]]],
+ normal: {TP1: {v: "—", r: "1,5 MΩ", d: "OL"}, TP2: {v: "—", r: "2,2 MΩ (subindo: o capacitor carrega)", d: "OL"}, TP3: {v: "—", r: "2,2 MΩ", d: "0,48"}, TP4: {v: "12,05 V", r: "560 Ω", d: "0,41"}},
+ casos: [
+  {t: "Morta, fusível escurecido", sint: "“Deu um estalo e a fonte morreu. O fusível ficou preto por dentro.”", muda: {TP2: {r: "0,6 Ω (bip)"}, TP3: {r: "0,6 Ω (bip)", d: "0,000"}, TP4: {v: "0,00 V"}}, culpado: "Q1", vis: {F1: "Vidro escurecido por dentro: indica curto forte.", Q1: "Sem marca visível."}, exp: "Fusível escuro = curto forte. Desligado, o dreno do Q1 está em curto (0,6 Ω e 0,000 no diodo): MOSFET chaveador em curto. Trocar Q1 e F1, conferir a ponte e o resistor de gate, e testar com lâmpada em série."},
+  {t: "Tensão oscila e faz chiado", sint: "“O roteador reinicia sozinho e a fonte chia.”", muda: {TP4: {v: "10,8 ↔ 12,3 V (oscila)"}}, culpado: "C5", estufa: "C5", vis: {C5: "Topo abaulado: capacitor estufado."}, exp: "A saída oscila e o C5 está estufado (ESR alto). Trocar por 1000 µF, 16 V ou mais, 105 °C e baixo ESR."},
+  {t: "Morta, fusível bom, sem curto", sint: "“Não liga nada, mas o fusível está inteiro.”", muda: {TP4: {v: "0,00 V"}}, culpado: "R1", vis: {R1: "Corpo escurecido e trincado: resistor de partida aberto."}, exp: "Sem curto no primário e fusível bom: o CI PWM não está partindo. O resistor de partida R1 está trincado/aberto. Trocar por igual valor e potência."}
+ ]}
+};
