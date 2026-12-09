@@ -1,0 +1,63 @@
+EB.mod({
+n:1, slug:"fundamentos", cor:"#38bdf8", icone:"⚡", horas:"6 h",
+titulo:"Grandezas elétricas e Lei de Ohm",
+sub:"Tensão, corrente, resistência e potência — a base de tudo",
+comp:["bateria","resistor"],
+analogia:{t:"A caixa-d'água",h:"<p>Imagine uma caixa-d'água ligada a um cano. A <b>altura</b> da água cria pressão: é a <b>tensão</b> (V). A quantidade de água que passa por segundo é a <b>corrente</b> (A). Um cano fino ou um registro meio fechado dificulta a passagem: é a <b>resistência</b> (Ω). Quanto mais pressão, mais água passa; quanto mais estreito o cano, menos água passa. Isso é a Lei de Ohm.</p>"},
+objetivos:["Diferenciar <b>tensão, corrente, resistência e potência</b>.","Aplicar a <b>Lei de Ohm</b> (V = R × I).","Calcular <b>potência</b> e escolher a dissipação de um resistor.","Converter <b>múltiplos e submúltiplos</b> (mA, kΩ, MΩ, µF)."],
+licoes:[
+{t:"Carga, corrente e sentido",h:"<p>Tudo começa nos <b>elétrons</b>. Em um condutor (cobre, alumínio) existem elétrons livres. Quando aplicamos uma diferença de potencial, eles se movimentam de forma ordenada: isso é a <b>corrente elétrica</b>, medida em <b>ampères (A)</b>. 1 A = 1 coulomb de carga passando por segundo.</p><p>O <b>sentido real</b> é o dos elétrons (do − para o +). Nos esquemas usamos o <b>sentido convencional</b> (do + para o −), herdado de antes da descoberta do elétron. Os dois funcionam nos cálculos; o importante é ser coerente.</p><p><b>Corrente contínua (CC/DC)</b> tem sentido fixo (pilhas, baterias, fontes). <b>Corrente alternada (CA/AC)</b> inverte o sentido periodicamente — na tomada brasileira, 60 vezes por segundo (60 Hz).</p>"},
+{t:"Tensão e resistência",h:"<p><b>Tensão (V)</b> é a diferença de potencial entre dois pontos — o “empurrão” que faz a corrente circular. Medida em <b>volts</b>. Uma pilha AA fornece 1,5 V; uma bateria de carro, 12 V; o USB, 5 V.</p><p><b>Resistência (R)</b> é a oposição à passagem da corrente, medida em <b>ohms (Ω)</b>. Depende do material, do comprimento e da espessura do condutor e da temperatura. Um fio de cobre grosso tem resistência quase nula; um resistor de 1 kΩ limita a corrente de propósito.</p>"},
+{t:"Lei de Ohm",h:"<p>Georg Simon Ohm (1827) mostrou que, em condutores ôhmicos, a corrente é proporcional à tensão:</p><div class='formula'>V = R × I &nbsp;·&nbsp; I = V ÷ R &nbsp;·&nbsp; R = V ÷ I</div><p>Use o <b>triângulo VRI</b>: tape a grandeza que procura e o que sobra mostra a conta. Exemplo: um resistor de 220 Ω ligado em 5 V → I = 5 ÷ 220 ≈ 0,0227 A = <b>22,7 mA</b>.</p><p>Atenção às unidades: trabalhe sempre em V, A e Ω, ou combine V, mA e kΩ (5 V ÷ 1 kΩ = 5 mA).</p>"},
+{t:"Potência e energia",h:"<p><b>Potência (P)</b> é a rapidez com que a energia é convertida (em calor, luz, movimento). Medida em <b>watts (W)</b>.</p><div class='formula'>P = V × I &nbsp;·&nbsp; P = R × I² &nbsp;·&nbsp; P = V² ÷ R</div><p>Todo resistor tem uma <b>potência máxima</b> (1/8 W, 1/4 W, 1/2 W, 1 W, 5 W…). Regra prática de segurança: escolha um resistor com potência pelo menos <b>o dobro</b> da calculada. Ex.: 220 Ω com 22,7 mA → P = 220 × 0,0227² ≈ 0,113 W → um de 1/4 W (0,25 W) serve.</p><p><b>Energia</b> = potência × tempo. A conta de luz cobra em <b>kWh</b>: um chuveiro de 5 500 W ligado 1 h consome 5,5 kWh.</p>"},
+{t:"Prefixos que você vai usar todo dia",h:"<table class='tab'><tr><th>Prefixo</th><th>Símbolo</th><th>Fator</th><th>Exemplo</th></tr><tr><td>mega</td><td>M</td><td>10⁶</td><td>1 MΩ = 1 000 000 Ω</td></tr><tr><td>quilo</td><td>k</td><td>10³</td><td>4,7 kΩ = 4 700 Ω</td></tr><tr><td>mili</td><td>m</td><td>10⁻³</td><td>20 mA = 0,020 A</td></tr><tr><td>micro</td><td>µ</td><td>10⁻⁶</td><td>100 µF = 0,0001 F</td></tr><tr><td>nano</td><td>n</td><td>10⁻⁹</td><td>100 nF = 0,1 µF</td></tr><tr><td>pico</td><td>p</td><td>10⁻¹²</td><td>22 pF</td></tr></table>"}
+],
+chave:["<b>Tensão (V)</b>: diferença de potencial, em volts.","<b>Corrente (A)</b>: fluxo ordenado de cargas, em ampères.","<b>Resistência (Ω)</b>: oposição à corrente, em ohms.","<b>Lei de Ohm</b>: V = R × I.","<b>Potência</b>: P = V × I, em watts; escolha resistores com folga de 2×."],
+caderno:[
+{q:"Defina, com suas palavras, tensão, corrente e resistência, citando a unidade de cada uma.",r:"Tensão é a diferença de potencial que impulsiona as cargas (volt, V). Corrente é o fluxo ordenado de cargas por segundo (ampère, A). Resistência é a oposição à passagem da corrente (ohm, Ω)."},
+{q:"Um resistor de 1 kΩ está ligado a uma fonte de 12 V. Qual a corrente?",r:"I = V ÷ R = 12 ÷ 1000 = 0,012 A = 12 mA."},
+{q:"Qual resistência faz circular 20 mA quando ligada em 9 V?",r:"R = V ÷ I = 9 ÷ 0,020 = 450 Ω (valor comercial próximo: 470 Ω, que dá ≈ 19 mA)."},
+{q:"Uma corrente de 50 mA passa por um resistor de 100 Ω. Qual a tensão sobre ele?",r:"V = R × I = 100 × 0,050 = 5 V."},
+{q:"Calcule a potência dissipada no resistor da questão anterior e indique a potência comercial adequada.",r:"P = V × I = 5 × 0,05 = 0,25 W. Com folga de 2×, use resistor de 1/2 W (0,5 W)."},
+{q:"Converta: 4,7 kΩ em Ω; 330 mA em A; 0,000047 F em µF; 2 200 000 Ω em MΩ.",r:"4 700 Ω; 0,33 A; 47 µF; 2,2 MΩ."},
+{q:"Explique a diferença entre sentido real e sentido convencional da corrente.",r:"Real: movimento dos elétrons, do polo negativo para o positivo. Convencional: do positivo para o negativo, usado nos esquemas por tradição. Os cálculos dão o mesmo resultado."},
+{q:"Diferencie corrente contínua de corrente alternada e dê um exemplo de cada.",r:"CC mantém o sentido (pilha, bateria, fonte de celular na saída). CA inverte o sentido periodicamente (tomada residencial, 127/220 V, 60 Hz)."},
+{q:"Uma lâmpada LED de 9 W fica ligada 5 h por dia durante 30 dias. Quantos kWh ela consome?",r:"E = 9 W × 5 h × 30 = 1 350 Wh = 1,35 kWh."},
+{q:"Desenhe o triângulo VRI e mostre como obter cada fórmula a partir dele.",r:"V em cima, R e I embaixo. Tapando V: V = R × I. Tapando R: R = V ÷ I. Tapando I: I = V ÷ R."}
+],
+fc:[
+{f:"Unidade de tensão",v:"Volt (V)"},
+{f:"Unidade de corrente",v:"Ampère (A)"},
+{f:"Unidade de resistência",v:"Ohm (Ω)"},
+{f:"Unidade de potência",v:"Watt (W)"},
+{f:"Lei de Ohm",v:"V = R × I"},
+{f:"Potência em função de V e I",v:"P = V × I"},
+{f:"Potência em função de R e I",v:"P = R × I²"},
+{f:"Potência em função de V e R",v:"P = V² ÷ R"},
+{f:"1 kΩ equivale a…",v:"1 000 Ω"},
+{f:"1 mA equivale a…",v:"0,001 A"},
+{f:"Frequência da rede elétrica no Brasil",v:"60 Hz"},
+{f:"Sentido convencional da corrente",v:"Do polo + para o polo −"},
+{f:"Material com muitos elétrons livres",v:"Condutor (ex.: cobre)"},
+{f:"Material que quase não conduz",v:"Isolante (ex.: borracha, vidro, plástico)"},
+{f:"kWh mede…",v:"Energia (potência × tempo)"}
+],
+vf:[
+{a:"Se a tensão dobra e a resistência fica igual, a corrente também dobra.",v:true,j:"Pela Lei de Ohm (I = V/R), a corrente é diretamente proporcional à tensão."},
+{a:"Aumentar a resistência aumenta a corrente no circuito.",v:false,j:"A corrente é inversamente proporcional à resistência: mais resistência, menos corrente."},
+{a:"1 mA é maior que 1 µA.",v:true,j:"1 mA = 1 000 µA."},
+{a:"Watt é a unidade de energia elétrica.",v:false,j:"Watt mede potência. Energia é medida em joule ou kWh."},
+{a:"Um resistor de 1/4 W suporta 0,5 W sem problema.",v:false,j:"0,5 W é o dobro do limite; o resistor esquenta e pode queimar."},
+{a:"A corrente contínua mantém sempre o mesmo sentido.",v:true,j:"É a definição de CC, típica de pilhas e baterias."},
+{a:"A tensão é medida entre dois pontos do circuito.",v:true,j:"Tensão é diferença de potencial; sempre se refere a dois pontos."},
+{a:"O sentido convencional é o sentido real do movimento dos elétrons.",v:false,j:"Os elétrons vão do − ao +; o convencional é do + ao −."},
+{a:"P = R × I² permite calcular a potência sem conhecer a tensão.",v:true,j:"Basta saber resistência e corrente."},
+{a:"4,7 kΩ é o mesmo que 470 Ω.",v:false,j:"4,7 kΩ = 4 700 Ω, dez vezes mais que 470 Ω."},
+{a:"Um fio mais longo tem mais resistência que um fio igual mais curto.",v:true,j:"A resistência é proporcional ao comprimento do condutor."},
+{a:"Um fio mais grosso tem mais resistência que um fio fino do mesmo material e comprimento.",v:false,j:"Maior área de seção significa menor resistência."},
+{a:"Com 5 V e 250 Ω, a corrente é 20 mA.",v:true,j:"5 ÷ 250 = 0,02 A = 20 mA."},
+{a:"A energia consumida não depende do tempo de uso.",v:false,j:"Energia = potência × tempo; mais tempo ligado, mais energia."},
+{a:"Na rede brasileira a corrente alternada inverte o sentido 60 vezes por segundo.",v:false,j:"Em 60 Hz há 60 ciclos por segundo; em cada ciclo o sentido inverte duas vezes, ou seja, 120 inversões por segundo."}
+],
+pbl:{t:"A lanterna que esquenta",cen:"Um colega montou uma lanterna com 4 pilhas AA (6 V) e uma lâmpada LED de bancada que trabalha com 20 mA e queda de 2 V. Ele ligou um resistor de 47 Ω de 1/8 W e reclamou que o resistor esquenta muito e o LED brilha demais.",per:"Qual o problema e qual resistor (valor e potência) a equipe recomenda?",etapas:["Calcule a tensão que sobra para o resistor (6 V − 2 V).","Calcule a corrente que circula com 47 Ω e compare com 20 mA.","Calcule a potência dissipada no resistor de 47 Ω.","Calcule o resistor correto para 20 mA e escolha um valor comercial.","Calcule a potência do novo resistor e escolha a dissipação com folga de 2×."],entregas:["Memória de cálculo no caderno","Esquema do circuito corrigido","Justificativa da escolha (valor e potência)"],resp:"Com 47 Ω: I = 4 ÷ 47 ≈ 85 mA (4× acima do ideal) e P ≈ 0,34 W — quase 3× o limite de 1/8 W. Correto: R = 4 ÷ 0,02 = 200 Ω → comercial 220 Ω (≈ 18 mA). P ≈ 4 × 0,018 ≈ 0,073 W → 1/4 W com folga."}
+});

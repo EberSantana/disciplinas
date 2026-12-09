@@ -880,8 +880,8 @@
   {
    "id": "laboratorios",
    "nome": "Laboratórios",
-   "versao": "795083837f",
-   "bytes": 10182,
+   "versao": "4310b78f46",
+   "bytes": 10519,
    "arquivos": [
     "laboratorios/index.html"
    ],
@@ -892,9 +892,22 @@
   {
    "id": "laboratorio-3d",
    "nome": "Laboratório 3D",
-   "versao": "f1a0df02a8",
-   "bytes": 178462,
+   "versao": "e31053d79c",
+   "bytes": 350838,
    "arquivos": [
+    "laboratorio-3d/eletronica-basica/app.js",
+    "laboratorio-3d/eletronica-basica/dados/base.js",
+    "laboratorio-3d/eletronica-basica/dados/m1.js",
+    "laboratorio-3d/eletronica-basica/dados/m2.js",
+    "laboratorio-3d/eletronica-basica/dados/m3.js",
+    "laboratorio-3d/eletronica-basica/dados/m4.js",
+    "laboratorio-3d/eletronica-basica/dados/m5.js",
+    "laboratorio-3d/eletronica-basica/dados/m6.js",
+    "laboratorio-3d/eletronica-basica/dados/m7.js",
+    "laboratorio-3d/eletronica-basica/dados/m8.js",
+    "laboratorio-3d/eletronica-basica/estilo.css",
+    "laboratorio-3d/eletronica-basica/index.html",
+    "laboratorio-3d/eletronica-basica/lab3d.js",
     "laboratorio-3d/esp32-lab-3d.html",
     "laboratorio-3d/index.html",
     "laboratorio-3d/microbit-lab-3d.html"
@@ -903,6 +916,7 @@
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
     "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
     "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap",
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap",
     "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
     "https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap"
    ]

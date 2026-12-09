@@ -1,0 +1,334 @@
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const app = $("#app");
+const MODS = EB.mods;
+
+/* ---------- progresso (localStorage com try/catch) ---------- */
+let perfilId = "";
+try { perfilId = (JSON.parse(localStorage.getItem("perfil:aluno") || "null") || {}).id || ""; } catch (e) {}
+const KEY = "eb3d:progresso:v1" + (perfilId ? ":" + perfilId : "");
+let P = {};
+try { P = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { P = {}; }
+const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const PESO = {c: 10, f: 5, v: 10, p: 50};
+const XPMAX = MODS.reduce((s, m) => s + m.caderno.length * 10 + m.fc.length * 5 + m.vf.length * 10 + 50, 0);
+const xpTotal = () => Object.keys(P).reduce((s, k) => s + (PESO[k.split("-")[1]?.[0]] || 0), 0);
+function marca(k) { if (!P[k]) { P[k] = 1; salvar(); atualizaXP(); if (window.progressoMudou) window.progressoMudou(); } }
+function atualizaXP() {
+  const x = xpTotal();
+  $("#xpTxt").textContent = x + " pontos";
+  $("#xpBar").style.width = Math.min(100, x / XPMAX * 100) + "%";
+}
+const progMod = m => {
+  const tot = m.caderno.length + m.fc.length + m.vf.length + 1;
+  const ok = Object.keys(P).filter(k => k.startsWith("m" + m.n + "-")).length;
+  return Math.round(ok / tot * 100);
+};
+
+/* ---------- progresso para o painel da turma (progresso-turma.js) ---------- */
+window.PROGRESSO_ID = "eletronica-basica-v1";
+window.PROGRESSO_DADOS = () => {
+  const det = {}; let feitas = 0, total = 0;
+  MODS.forEach(m => { const t = m.caderno.length + m.fc.length + m.vf.length + 1, ok = Object.keys(P).filter(k => k.startsWith("m" + m.n + "-")).length; det["m" + m.n] = ok; feitas += ok; total += t; });
+  return {feitas, total, pontos: xpTotal(), detalhe: det};
+};
+
+/* ---------- 3D: espera o módulo carregar ---------- */
+const lab = fn => window.LAB ? fn(window.LAB) : window.addEventListener("lab-ready", () => fn(window.LAB), {once: true});
+let pick = "resistor";
+
+/* ---------- views ---------- */
+function cardsModulos() {
+  return `<div class="grade">${MODS.map(m => `
+    <a class="mcard" href="#modulo-${m.n}" style="--c:${m.cor}">
+      <span class="mnum">Módulo ${m.n}</span>
+      <h3>${m.titulo}</h3><p>${m.sub}</p>
+      <div class="mfoot"><span>${m.horas} · ${m.caderno.length + m.fc.length + m.vf.length} atividades + PBL</span><span class="pg"><i style="width:${progMod(m)}%"></i></span></div>
+    </a>`).join("")}</div>`;
+}
+
+function vInicio() {
+  const nAt = MODS.reduce((s, m) => s + m.caderno.length + m.fc.length + m.vf.length, 0);
+  app.innerHTML = `
+  <section class="hero band">
+    <div class="wrap hero-g">
+      <div class="hero-txt">
+        <p class="kick">Curso · Eletrônica básica</p>
+        <h2>Da Lei de Ohm à placa soldada, com cada componente na palma da mão</h2>
+        <p class="lead">Oito módulos com teoria direta, laboratório 3D em alta definição, calculadoras e ${nAt} atividades — caderno, flashcards, verdadeiro ou falso com justificativa e projetos PBL.</p>
+        <div class="cta"><a class="btn" href="#modulo-1">Começar pelo Módulo 1</a><a class="btn sec" href="#laboratorio">Abrir a bancada 3D</a></div>
+        <dl class="nums"><div><dt>8</dt><dd>módulos</dd></div><div><dt>${nAt + MODS.length}</dt><dd>atividades</dd></div><div><dt>${Object.keys(EB.COMP).length}</dt><dd>modelos 3D</dd></div><div><dt>62 h</dt><dd>de estudo</dd></div></dl>
+      </div>
+      <div class="fig palco hero3d" id="hero3d"><p class="dica3d">Arraste para girar · role para aproximar</p></div>
+    </div>
+  </section>
+  <section class="band"><div class="wrap"><h2>Trilha de módulos</h2><p class="mut">Siga na ordem: cada módulo usa o anterior. Seu progresso fica salvo neste navegador.</p>${cardsModulos()}</div></section>
+  <section class="band como"><div class="wrap como-g">
+    <div><h2>Como estudar cada módulo</h2><ol class="passos">
+      <li><b>Analogia e lições</b> — leia com o caderno aberto.</li>
+      <li><b>Laboratório 3D</b> — gire o componente, ache a polaridade, teste o circuito.</li>
+      <li><b>Caderno</b> — responda à mão; a resposta só aparece depois que você tenta.</li>
+      <li><b>Flashcards</b> e <b>V ou F com justificativa</b> — fixe e explique.</li>
+      <li><b>PBL</b> — resolva o problema real em equipe e entregue.</li></ol></div>
+    <div class="credito"><h3>De onde veio a ideia</h3><p>Este curso foi inspirado no post do perfil <a href="https://www.instagram.com/p/Dgqy9N9sk2G/">@direto.ao.ponto.tec</a> sobre o <b>Atlas Visual do Técnico em Eletrônica</b> — fichas visuais de componentes, símbolos, multímetro, circuitos, fontes, placas e diagnóstico. Os temas foram organizados aqui em oito módulos com conteúdo, modelos e atividades próprios.</p></div>
+  </div></section>`;
+  lab(L => L.hero($("#hero3d")));
+}
+
+function vModulos() {
+  app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Módulos</h2><p class="mut">Clique em um módulo para estudar. A barra mostra o quanto você já fez.</p>${cardsModulos()}</div></section>`;
+}
+
+function vModulo(n) {
+  const m = MODS.find(x => x.n === n); if (!m) return vInicio();
+  const ant = MODS.find(x => x.n === n - 1), prox = MODS.find(x => x.n === n + 1);
+  app.innerHTML = `
+  <section class="band mhead" style="--c:${m.cor}"><div class="wrap">
+    <p class="kick">Módulo ${m.n} · ${m.horas}</p><h2>${m.titulo}</h2><p class="lead">${m.sub}</p>
+    <div class="chips">${m.comp.map(c => `<button class="chip ver3d" data-c="${c}">Ver em 3D: ${EB.COMP[c].nome}</button>`).join("")}</div>
+  </div></section>
+  <section class="band"><div class="wrap mgrid">
+    <article class="teoria">
+      <div class="analog"><h3>Analogia · ${m.analogia.t}</h3>${m.analogia.h}</div>
+      <h3>Ao final você vai saber</h3><ul class="obj">${m.objetivos.map(o => `<li>${o}</li>`).join("")}</ul>
+      ${m.licoes.map((l, i) => `<section class="licao"><h3><span>${m.n}.${i + 1}</span> ${l.t}</h3>${l.h}</section>`).join("")}
+    </article>
+    <aside class="lado"><div class="sticky">
+      <h3>Pontos-chave</h3><ul class="chave">${m.chave.map(c => `<li>${c}</li>`).join("")}</ul>
+      <div class="pgbig"><span>Progresso do módulo</span><b id="pgm">${progMod(m)}%</b></div>
+      <button class="btn sec" id="irAt">Ir para as atividades ↓</button>
+    </div></aside>
+  </div></section>
+  <section class="band ativ" id="atividades"><div class="wrap">
+    <h2>Atividades do Módulo ${m.n}</h2>
+    <div class="abas" role="group" aria-label="Tipo de atividade">
+      <button class="aba on" data-a="c">Caderno (${m.caderno.length})</button><button class="aba" data-a="f">Flashcards (${m.fc.length})</button><button class="aba" data-a="v">V ou F (${m.vf.length})</button><button class="aba" data-a="p">PBL</button>
+    </div>
+    <div id="painel"></div>
+    <nav class="pn">${ant ? `<a class="btn sec" href="#modulo-${ant.n}">← Módulo ${ant.n}</a>` : "<span></span>"}${prox ? `<a class="btn" href="#modulo-${prox.n}">Módulo ${prox.n} →</a>` : `<a class="btn" href="#laboratorio">Bancada 3D →</a>`}</nav>
+  </div></section>`;
+  $("#irAt").onclick = () => $("#atividades").scrollIntoView({behavior: "smooth"});
+  const g = $("#simbolos-grid");
+  if (g) g.innerHTML = Object.keys(EB.SYM).map(k => `<figure>${EB.svgSym(k, 110)}<figcaption>${EB.SYM[k].n}</figcaption></figure>`).join("");
+  app.querySelectorAll(".ver3d").forEach(b => b.onclick = () => { pick = b.dataset.c; location.hash = "laboratorio"; });
+  const painel = $("#painel");
+  const abas = app.querySelectorAll(".aba");
+  const abre = a => { abas.forEach(b => { b.classList.toggle("on", b.dataset.a === a); b.setAttribute("aria-pressed", b.dataset.a === a); }); ({c: pCaderno, f: pFlash, v: pVF, p: pPBL})[a](m, painel); };
+  abas.forEach(b => b.onclick = () => abre(b.dataset.a));
+  abre("c");
+}
+const refreshPg = m => { const e = $("#pgm"); if (e) e.textContent = progMod(m) + "%"; };
+
+function pCaderno(m, el) {
+  el.innerHTML = `<p class="mut">Escreva a resposta no caderno (ou aqui). O botão de conferir libera depois que você tenta.</p>` + m.caderno.map((q, i) => {
+    const k = `m${m.n}-c${i}`;
+    return `<div class="q ${P[k] ? "feito" : ""}" data-k="${k}"><p class="qt"><span>${i + 1}</span>${q.q}</p>
+      <textarea rows="2" placeholder="Sua resposta…" aria-label="Sua resposta à questão ${i + 1}"></textarea>
+      <div class="acoes"><button class="btn sec conf" ${P[k] ? "" : "disabled"}>${P[k] ? "Ver resposta" : "Conferir resposta"}</button></div>
+      <div class="resp" hidden><b>Resposta esperada:</b> ${q.r}</div></div>`;
+  }).join("");
+  el.querySelectorAll(".q").forEach(d => {
+    const t = $("textarea", d), b = $(".conf", d);
+    t.oninput = () => { if (!P[d.dataset.k]) b.disabled = t.value.trim().length < 8; };
+    b.onclick = () => { $(".resp", d).hidden = false; d.classList.add("feito"); marca(d.dataset.k); refreshPg(m); };
+  });
+}
+
+function pFlash(m, el) {
+  el.innerHTML = `<p class="mut">Toque no cartão para virar. Marque se já sabe ou se precisa rever.</p><div class="fcs">` + m.fc.map((f, i) => {
+    const k = `m${m.n}-f${i}`;
+    return `<div class="fcw ${P[k] ? "feito" : ""}" data-k="${k}"><button class="fc" aria-label="Virar cartão ${i + 1}"><span class="fr">${f.f}</span><span class="vs">${f.v}</span></button>
+      <div class="fcb"><button class="chip sei">Já sei</button><button class="chip rev">Rever</button></div></div>`;
+  }).join("") + "</div>";
+  el.querySelectorAll(".fcw").forEach(w => {
+    $(".fc", w).onclick = () => w.classList.toggle("vira");
+    $(".sei", w).onclick = () => { w.classList.add("feito"); marca(w.dataset.k); refreshPg(m); };
+    $(".rev", w).onclick = () => { w.classList.remove("vira"); w.classList.add("rever"); };
+  });
+}
+
+function pVF(m, el) {
+  el.innerHTML = `<p class="mut">Marque V ou F e escreva por quê. Só então confira — a justificativa vale tanto quanto a resposta.</p>` + m.vf.map((q, i) => {
+    const k = `m${m.n}-v${i}`;
+    return `<div class="q vf ${P[k] ? "feito" : ""}" data-k="${k}" data-v="${q.v}"><p class="qt"><span>${i + 1}</span>${q.a}</p>
+      <div class="vfb"><button class="chip" data-r="true">Verdadeiro</button><button class="chip" data-r="false">Falso</button></div>
+      <textarea rows="2" placeholder="Justifique…" aria-label="Justificativa da afirmação ${i + 1}"></textarea>
+      <div class="acoes"><button class="btn sec conf" disabled>Conferir</button></div>
+      <div class="resp" hidden></div></div>`;
+  }).join("");
+  el.querySelectorAll(".vf").forEach(d => {
+    let esc_ = null; const t = $("textarea", d), b = $(".conf", d);
+    const ok = () => b.disabled = !(esc_ !== null && t.value.trim().length >= 8);
+    d.querySelectorAll(".vfb .chip").forEach(c => c.onclick = () => { esc_ = c.dataset.r; d.querySelectorAll(".vfb .chip").forEach(x => x.classList.toggle("on", x === c)); ok(); });
+    t.oninput = ok;
+    b.onclick = () => {
+      const q = m.vf[+d.dataset.k.split("-v")[1]]; const certo = String(q.v) === esc_;
+      const r = $(".resp", d); r.hidden = false; r.className = "resp " + (certo ? "certo" : "errado");
+      r.innerHTML = `<b>${certo ? "Acertou!" : "Não foi dessa vez."}</b> A afirmação é <b>${q.v ? "verdadeira" : "falsa"}</b>. ${q.j}`;
+      d.classList.add("feito"); marca(d.dataset.k); refreshPg(m);
+    };
+  });
+}
+
+function pPBL(m, el) {
+  const p = m.pbl, k = `m${m.n}-p`;
+  el.innerHTML = `<div class="pbl"><p class="kick">Aprendizagem baseada em problemas</p><h3>${p.t}</h3>
+    <div class="cen"><b>Cenário.</b> ${p.cen}</div><p class="perg">${p.per}</p>
+    <h4>Etapas da equipe</h4><ol class="etapas">${p.etapas.map((e, i) => `<li><label><input type="checkbox" data-i="${i}"> ${e}</label></li>`).join("")}</ol>
+    <h4>Entregas</h4><ul>${p.entregas.map(e => `<li>${e}</li>`).join("")}</ul>
+    <button class="btn conf" ${P[k] ? "" : "disabled"}>Ver solução de referência</button><p class="mut peq">Libera depois que a equipe marcar pelo menos 3 etapas concluídas.</p>
+    <div class="resp" hidden><b>Solução de referência:</b> ${p.resp}</div></div>`;
+  const b = $(".conf", el), cks = el.querySelectorAll("input[type=checkbox]");
+  cks.forEach(c => c.onchange = () => { if (!P[k]) b.disabled = [...cks].filter(x => x.checked).length < 3; });
+  b.onclick = () => { $(".resp", el).hidden = false; marca(k); refreshPg(m); };
+}
+
+/* ---------- Laboratório ---------- */
+const CORES = [["preto", "#1b1b1b", 0], ["marrom", "#6b3a1e", 1], ["vermelho", "#c62828", 2], ["laranja", "#ef6c00", 3], ["amarelo", "#f9d71c", 4], ["verde", "#2e7d32", 5], ["azul", "#1565c0", 6], ["violeta", "#7b1fa2", 7], ["cinza", "#8d8d8d", 8], ["branco", "#f1f1f1", 9]];
+const MULT = [...CORES.slice(0, 8).map(c => [c[0], c[1], 10 ** c[2]]), ["dourado", "#c9a227", 0.1], ["prateado", "#b8bcc2", 0.01]];
+const TOL = [["dourado", "#c9a227", "±5%"], ["prateado", "#b8bcc2", "±10%"], ["marrom", "#6b3a1e", "±1%"], ["vermelho", "#c62828", "±2%"]];
+let RB = [2, 2, 1, 0]; // 220 Ω
+const fmtR = v => v >= 1e6 ? +(v / 1e6).toFixed(2) + " MΩ" : v >= 1e3 ? +(v / 1e3).toFixed(2) + " kΩ" : +v.toFixed(2) + " Ω";
+const valorR = () => (CORES[RB[0]][2] * 10 + CORES[RB[1]][2]) * MULT[RB[2]][2];
+const LEDS = {vermelho: [2.0, "#ff2a2a"], amarelo: [2.1, "#ffc21a"], verde: [2.2, "#2bff5a"], azul: [3.2, "#2a7bff"], branco: [3.2, "#f4f7ff"]};
+const E12 = [100, 150, 220, 330, 470, 680, 1000, 2200, 4700, 10000];
+let LS = {cor: "vermelho", v: 5, r: 220};
+const MM = {
+  off: ["OFF", "", "Multímetro desligado."],
+  dcv: ["V⎓ 20", "9.42", "Correto: tensão contínua, pontas em paralelo com a bateria. Bateria nova (~9,4 V)."],
+  acv: ["V~ 200", "0.0", "A bateria é corrente contínua: a escala de alternada mostra quase zero. Use V⎓."],
+  ohm: ["Ω 2k", "Err", "Errado! Nunca meça resistência em algo energizado: a leitura não vale e pode danificar o ohmímetro."],
+  cont: ["🔊", "Err", "Continuidade só com o circuito desligado. Aqui a bateria está fornecendo tensão."],
+  a10: ["A 10", "CURTO", "PERIGO: no modo corrente o multímetro tem resistência ≈ 0 Ω. Encostar na bateria assim é um curto-circuito — queima o fusível e esquenta a bateria. Corrente se mede em série!"]
+};
+let MMsel = "dcv";
+
+function ctlResistor() {
+  const sel = (lista, i, lbl) => `<label>${lbl}<select data-i="${i}">${lista.map((c, j) => `<option value="${j}" ${RB[i] === j ? "selected" : ""}>${c[0]}</option>`).join("")}</select></label>`;
+  return `<h4>Monte o resistor</h4><div class="selg">${sel(CORES, 0, "1ª faixa")}${sel(CORES, 1, "2ª faixa")}${sel(MULT, 2, "Multiplicador")}${sel(TOL, 3, "Tolerância")}</div><p class="leitura" id="rval"></p>`;
+}
+function ctlLed() {
+  return `<h4>Circuito: fonte + resistor + LED</h4>
+  <div class="selg"><label>Cor do LED<select id="lcor">${Object.keys(LEDS).map(c => `<option ${LS.cor === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+  <label>Resistor<select id="lr">${E12.map(r => `<option value="${r}" ${LS.r === r ? "selected" : ""}>${fmtR(r)}</option>`).join("")}<option value="0" ${LS.r === 0 ? "selected" : ""}>sem resistor (0 Ω)</option></select></label></div>
+  <label class="rng">Fonte: <b id="lvv">${LS.v} V</b><input type="range" id="lv" min="1" max="12" step="0.5" value="${LS.v}"></label>
+  <div class="formula" id="lcalc"></div><p class="leitura" id="lmsg"></p>`;
+}
+function ctlMM() {
+  return `<h4>Chave seletora</h4><p class="mut peq">As pontas estão encostadas numa bateria de 9 V. Escolha o modo:</p><div class="chips">${Object.entries(MM).map(([k, v]) => `<button class="chip mm ${k === MMsel ? "on" : ""}" data-k="${k}">${v[0]}</button>`).join("")}</div><p class="leitura" id="mmsg"></p>`;
+}
+
+function vLab() {
+  app.innerHTML = `<section class="band labb"><div class="wrap">
+    <h2 class="tit">Bancada 3D</h2><p class="mut">Escolha um componente, gire com o dedo ou o mouse e aproxime para ver os detalhes. Resistor, LED e multímetro respondem aos controles.</p>
+    <div class="labg">
+      <div class="lista" role="group" aria-label="Componentes">${Object.entries(EB.COMP).map(([k, c]) => `<button class="item ${k === pick ? "on" : ""}" data-k="${k}" aria-pressed="${k === pick}">${c.nome}</button>`).join("")}</div>
+      <div class="fig palco lab3d" id="lab3d"><div class="load" id="load3d">Carregando modelo 3D…</div></div>
+      <div class="info" id="info"></div>
+    </div></div></section>`;
+  app.querySelectorAll(".item").forEach(b => b.onclick = () => { pick = b.dataset.k; app.querySelectorAll(".item").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); escolhe(); });
+  lab(L => { L.lab($("#lab3d")); escolhe(); });
+}
+function escolhe() {
+  const c = EB.COMP[pick], m = MODS.find(x => x.n === c.mod);
+  $("#info").innerHTML = `<h3>${c.nome}</h3>${c.sym ? `<div class="symbox">${EB.svgSym(c.sym, 130)}<span>Símbolo</span></div>` : ""}
+    <dl><dt>Para que serve</dt><dd>${c.fx}</dd><dt>Como identificar</dt><dd>${c.id}</dd><dt>Como medir/usar</dt><dd>${c.med}</dd></dl>
+    <div id="ctl">${c.ctl === "resistor" ? ctlResistor() : c.ctl === "led" ? ctlLed() : c.ctl === "multimetro" ? ctlMM() : ""}</div>
+    <a class="btn sec" href="#modulo-${m.n}">Estudar no Módulo ${m.n}</a>`;
+  lab(L => L.show(pick));
+  if (c.ctl === "resistor") { $("#ctl").querySelectorAll("select").forEach(s => s.onchange = () => { RB[+s.dataset.i] = +s.value; atuR(); }); atuR(); }
+  if (c.ctl === "led") { ["lcor", "lr", "lv"].forEach(id => $("#" + id).oninput = () => { LS = {cor: $("#lcor").value, r: +$("#lr").value, v: +$("#lv").value}; atuLed(); }); atuLed(); }
+  if (c.ctl === "multimetro") { app.querySelectorAll(".mm").forEach(b => b.onclick = () => { MMsel = b.dataset.k; app.querySelectorAll(".mm").forEach(x => x.classList.toggle("on", x === b)); atuMM(); }); atuMM(); }
+}
+function atuR() {
+  const v = valorR();
+  $("#rval").innerHTML = `Valor: <b>${fmtR(v)}</b> ${TOL[RB[3]][2]} <span class="mut">· (${CORES[RB[0]][2]}${CORES[RB[1]][2]} × ${MULT[RB[2]][2]})</span>`;
+  lab(L => L.setResistor([CORES[RB[0]][1], CORES[RB[1]][1], MULT[RB[2]][1], TOL[RB[3]][1]]));
+}
+function atuLed() {
+  const [vf, cor] = LEDS[LS.cor]; $("#lvv").textContent = LS.v + " V";
+  const sobra = Math.max(0, LS.v - vf);
+  const I = LS.v <= vf ? 0 : LS.r === 0 ? Infinity : sobra / LS.r;
+  const mA = I * 1000, queimou = I > 0.03;
+  $("#lcalc").innerHTML = LS.r === 0 ? `I = (${LS.v} − ${vf}) ÷ 0 Ω → sem limite!` : `I = (${LS.v} − ${vf}) ÷ ${LS.r} = ${(isFinite(mA) ? mA : 0).toFixed(1)} mA`;
+  const msg = LS.v <= vf ? `A fonte (${LS.v} V) não supera a queda do LED (${vf} V): ele não acende.` : queimou ? `<span class="ruim">LED QUEIMADO!</span> Corrente acima de ~30 mA. Calcule: R = (${LS.v} − ${vf}) ÷ 0,02 = ${Math.round(sobra / 0.02)} Ω → use o comercial acima.` : mA < 3 ? "Acende bem fraquinho: corrente muito baixa." : mA <= 20 ? `<span class="bom">Ótimo!</span> Corrente na faixa segura (até 20 mA). Potência no resistor: ${(sobra * I * 1000).toFixed(0)} mW.` : "Funciona, mas acima de 20 mA: o LED aquece e dura menos.";
+  $("#lmsg").innerHTML = msg;
+  lab(L => L.setLed({cor, brilho: queimou ? 0 : Math.min(I / 0.02, 1.6), queimou}));
+}
+function atuMM() { const v = MM[MMsel]; $("#mmsg").innerHTML = (MMsel === "dcv" ? '<span class="bom">✔</span> ' : MMsel === "a10" || MMsel === "ohm" || MMsel === "cont" ? '<span class="ruim">✖</span> ' : "") + v[2]; lab(L => L.setMeter(MMsel, v[1])); }
+
+/* ---------- Calculadoras ---------- */
+function vCalc() {
+  app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Calculadoras de bancada</h2><p class="mut">Faça a conta no caderno primeiro; use a calculadora para conferir.</p>
+  <div class="calcs">
+    <div class="calc"><h3>Lei de Ohm</h3><p class="mut peq">Preencha dois campos e deixe um vazio.</p>
+      <label>Tensão (V)<input id="ov" inputmode="decimal"></label><label>Resistência (Ω)<input id="or" inputmode="decimal"></label><label>Corrente (mA)<input id="oi" inputmode="decimal"></label>
+      <button class="btn" id="obt">Calcular</button><div class="res" id="ores">—</div></div>
+    <div class="calc"><h3>Resistor do LED</h3>
+      <label>Fonte (V)<input id="lf" value="5" inputmode="decimal"></label><label>Queda do LED (V)<input id="ld" value="2" inputmode="decimal"></label><label>Corrente (mA)<input id="li" value="15" inputmode="decimal"></label>
+      <div class="res" id="lres"></div></div>
+    <div class="calc"><h3>Divisor de tensão</h3>
+      <label>Vin (V)<input id="dv" value="5" inputmode="decimal"></label><label>R1 (Ω)<input id="d1" value="10000" inputmode="decimal"></label><label>R2 (Ω)<input id="d2" value="20000" inputmode="decimal"></label>
+      <div class="res" id="dres"></div></div>
+    <div class="calc"><h3>Série e paralelo</h3><label>Resistores (Ω), separados por vírgula<input id="sp" value="1000, 2200, 4700"></label><div class="res" id="spres"></div></div>
+  </div></div></section>`;
+  const n = id => parseFloat(($("#" + id).value || "").replace(",", "."));
+  $("#obt").onclick = () => {
+    const V = n("ov"), R = n("or"), I = n("oi") / 1000; let t;
+    if (isNaN(V) && R > 0 && I > 0) t = `V = R × I = <b>${+(R * I).toFixed(3)} V</b>`;
+    else if (isNaN(R) && V >= 0 && I > 0) t = `R = V ÷ I = <b>${fmtR(V / I)}</b>`;
+    else if (isNaN(I) && V >= 0 && R > 0) t = `I = V ÷ R = <b>${+(V / R * 1000).toFixed(2)} mA</b>`;
+    else t = "Preencha exatamente dois campos com números válidos.";
+    if (!t.startsWith("Preencha")) { const vv = isNaN(V) ? R * I : V, ii = isNaN(I) ? V / R : I; t += `<br>Potência: <b>${+(vv * ii * 1000).toFixed(1)} mW</b>`; }
+    $("#ores").innerHTML = t;
+  };
+  const e12 = x => { const s = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82]; for (let d = 1; d <= 1e6; d *= 10) for (const v of s) if (v * d >= x) return v * d; return x; };
+  const led = () => { const f = n("lf"), d = n("ld"), i = n("li") / 1000; if (!(f > d && i > 0)) return $("#lres").innerHTML = "A fonte precisa ser maior que a queda do LED."; const r = (f - d) / i, c = e12(r), p = (f - d) * (f - d) / c; $("#lres").innerHTML = `Calculado: <b>${fmtR(r)}</b><br>Comercial (E12, acima): <b>${fmtR(c)}</b> → ${((f - d) / c * 1000).toFixed(1)} mA<br>Potência: ${(p * 1000).toFixed(0)} mW → use ${p * 2 <= 0.25 ? "1/4 W" : p * 2 <= 0.5 ? "1/2 W" : "1 W ou mais"}`; };
+  const div = () => { const v = n("dv"), a = n("d1"), b = n("d2"); $("#dres").innerHTML = a + b > 0 ? `Vout = ${v} × ${b} ÷ (${a} + ${b}) = <b>${+(v * b / (a + b)).toFixed(3)} V</b><br>Corrente no divisor: ${+(v / (a + b) * 1000).toFixed(3)} mA` : "—"; };
+  const sp = () => { const rs = $("#sp").value.split(/[,;\s]+/).map(x => parseFloat(x.replace(",", "."))).filter(x => x > 0); if (!rs.length) return $("#spres").textContent = "—"; $("#spres").innerHTML = `Série: <b>${fmtR(rs.reduce((a, b) => a + b, 0))}</b><br>Paralelo: <b>${fmtR(1 / rs.reduce((a, b) => a + 1 / b, 0))}</b>`; };
+  ["lf", "ld", "li"].forEach(i => $("#" + i).oninput = led); ["dv", "d1", "d2"].forEach(i => $("#" + i).oninput = div); $("#sp").oninput = sp;
+  led(); div(); sp();
+}
+
+/* ---------- Linha do tempo ---------- */
+function vTempo() {
+  app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Linha do tempo da eletrônica</h2><p class="mut">De uma pilha de discos metálicos ao Arduino na sala de aula. Toque num marco para ler.</p>
+  <div class="tl-nav"><button class="btn sec" id="tlp" aria-label="Anterior">←</button><div class="tl" id="tl">${EB.TEMPO.map((e, i) => `<button class="tlm" data-i="${i}"><b>${e.a}</b><span>${e.t}</span></button>`).join("")}</div><button class="btn sec" id="tln" aria-label="Próximo">→</button></div>
+  <div class="tld" id="tld"></div></div></section>`;
+  let at = 0; const ms = app.querySelectorAll(".tlm");
+  const vai = i => { at = Math.max(0, Math.min(EB.TEMPO.length - 1, i)); ms.forEach((m, j) => m.classList.toggle("on", j === at)); ms[at].scrollIntoView({behavior: "smooth", inline: "center", block: "nearest"}); const e = EB.TEMPO[at]; $("#tld").innerHTML = `<p class="ano">${e.a}</p><h3>${e.t}</h3><p>${e.d}</p>`; };
+  ms.forEach(m => m.onclick = () => vai(+m.dataset.i)); $("#tlp").onclick = () => vai(at - 1); $("#tln").onclick = () => vai(at + 1);
+  $("#tl").onkeydown = e => { if (e.key === "ArrowRight") vai(at + 1); if (e.key === "ArrowLeft") vai(at - 1); };
+  vai(0);
+}
+
+/* ---------- Mapa conceitual ---------- */
+function vMapa() {
+  app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Mapa conceitual</h2><p class="mut">Como os temas se ligam. Toque em um ramo para ver o resumo e ir ao módulo.</p>
+  <div class="mapa-g"><div class="fig mapa"><svg id="mapa" role="group" aria-label="Mapa conceitual da eletrônica básica"></svg></div><div class="mapa-d" id="mapad"><p class="mut">Escolha um ramo do mapa.</p></div></div></div></section>`;
+  const s = $("#mapa"); let sel = null;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) * .36, peq = W < 520;
+    const nos = EB.MAPA.map((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / EB.MAPA.length; return {...n, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, a}; });
+    s.innerHTML = nos.map(n => `<path d="M${cx} ${cy} L${n.x} ${n.y}" class="tr ${sel === n.id ? "on" : ""}"/>`).join("") +
+      `<circle cx="${cx}" cy="${cy}" r="${peq ? 38 : 52}" class="centro"/><text x="${cx}" y="${cy - 3}" text-anchor="middle" class="ct" style="font-size:${peq ? 14 : 20}px">Eletrônica</text><text x="${cx}" y="${cy + (peq ? 12 : 16)}" text-anchor="middle" class="ct" style="font-size:${peq ? 14 : 20}px">básica</text>` +
+      nos.map(n => `<g class="no ${sel === n.id ? "on" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><circle cx="${n.x}" cy="${n.y}" r="${peq ? 30 : 46}" style="--c:${MODS[n.m - 1].cor}"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" style="font-size:${peq ? (n.t.length > 8 ? 9.5 : 12) : n.t.length > 10 ? 12.5 : 15}px">${esc(n.t)}</text></g>`).join("");
+    s.querySelectorAll(".no").forEach(g => { const f = () => { sel = g.dataset.id; draw(); det(); }; g.onclick = f; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") f(); }; });
+  };
+  const det = () => { const n = EB.MAPA.find(x => x.id === sel), m = MODS[n.m - 1]; $("#mapad").innerHTML = `<p class="kick">Módulo ${m.n}</p><h3>${n.t}</h3><p>${n.d}</p><div class="chips">${n.f.map(f => `<span class="chip">${esc(f)}</span>`).join("")}</div><p><a class="btn" href="#modulo-${m.n}">Estudar: ${m.titulo}</a></p>`; };
+  const ro = new ResizeObserver(draw); ro.observe(s);
+}
+
+/* ---------- roteador ---------- */
+function rota() {
+  lab(L => L.parar());
+  const h = location.hash.slice(1) || "inicio";
+  document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h || (h.startsWith("modulo-") && a.getAttribute("href") === "#modulos")));
+  const mm = h.match(/^modulo-(\d)$/);
+  if (mm) vModulo(+mm[1]); else ({modulos: vModulos, laboratorio: vLab, calculadoras: vCalc, "linha-do-tempo": vTempo, mapa: vMapa}[h] || vInicio)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", rota);
+atualizaXP(); rota();
+}

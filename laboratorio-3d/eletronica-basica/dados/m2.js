@@ -1,0 +1,60 @@
+EB.mod({
+n:2, slug:"passivos", cor:"#f59e0b", icone:"🟫", horas:"8 h",
+titulo:"Resistores, capacitores e indutores",
+sub:"Os componentes passivos: código de cores, leitura e aplicações",
+comp:["resistor","potenciometro","capacitor","ceramico","indutor"],
+analogia:{t:"Registro, balde e volante",h:"<p>O <b>resistor</b> é um registro que limita a água. O <b>capacitor</b> é um balde: enche, guarda e devolve água de uma vez. O <b>indutor</b> é um volante pesado numa roda-d'água: demora a começar a girar e, depois, resiste a parar. Juntos, os três controlam como a energia anda pelo circuito.</p>"},
+objetivos:["Ler o <b>código de cores</b> de resistores de 4 e 5 faixas.","Conhecer resistores <b>variáveis</b>: potenciômetro, trimpot, LDR e NTC.","Identificar <b>capacitores</b>, sua polaridade e o código numérico (104, 223…).","Entender o papel do <b>indutor</b> e onde ele aparece."],
+licoes:[
+{t:"Resistor e código de cores",h:"<p>O resistor limita corrente e divide tensão. O valor é pintado em faixas:</p><table class='tab'><tr><th>Cor</th><th>Dígito</th><th>Multiplicador</th><th>Tolerância</th></tr><tr><td>Preto</td><td>0</td><td>×1</td><td>—</td></tr><tr><td>Marrom</td><td>1</td><td>×10</td><td>±1%</td></tr><tr><td>Vermelho</td><td>2</td><td>×100</td><td>±2%</td></tr><tr><td>Laranja</td><td>3</td><td>×1 k</td><td>—</td></tr><tr><td>Amarelo</td><td>4</td><td>×10 k</td><td>—</td></tr><tr><td>Verde</td><td>5</td><td>×100 k</td><td>±0,5%</td></tr><tr><td>Azul</td><td>6</td><td>×1 M</td><td>±0,25%</td></tr><tr><td>Violeta</td><td>7</td><td>×10 M</td><td>±0,1%</td></tr><tr><td>Cinza</td><td>8</td><td>—</td><td>±0,05%</td></tr><tr><td>Branco</td><td>9</td><td>—</td><td>—</td></tr><tr><td>Dourado</td><td>—</td><td>×0,1</td><td>±5%</td></tr><tr><td>Prateado</td><td>—</td><td>×0,01</td><td>±10%</td></tr></table><p><b>4 faixas</b>: 1º dígito, 2º dígito, multiplicador, tolerância. Ex.: vermelho-vermelho-marrom-dourado = 22 × 10 = <b>220 Ω ±5%</b>. <b>5 faixas</b> (precisão): três dígitos, multiplicador e tolerância. Dica para começar a leitura: a faixa de tolerância (dourada/prateada) fica do lado direito e costuma estar mais afastada.</p><p>Monte qualquer resistor no <b>Laboratório 3D</b> e veja as faixas mudarem.</p>"},
+{t:"Valores comerciais e resistores variáveis",h:"<p>Não existe resistor de qualquer valor: os fabricantes seguem a <b>série E12</b> (10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 e seus múltiplos). Por isso, ao calcular 450 Ω, escolhemos 470 Ω.</p><ul><li><b>Potenciômetro</b>: resistência ajustável por eixo (volume de som).</li><li><b>Trimpot</b>: ajuste fino com chave de fenda, na placa.</li><li><b>LDR</b>: resistência cai quando há luz.</li><li><b>NTC</b>: resistência cai quando a temperatura sobe. <b>PTC</b>: sobe com a temperatura.</li></ul>"},
+{t:"Capacitor",h:"<p>Duas placas condutoras separadas por um isolante (dielétrico) armazenam <b>carga elétrica</b>. A capacidade é medida em <b>farads (F)</b> — na prática µF, nF e pF.</p><ul><li><b>Eletrolítico</b>: valores altos (1 µF a milhares de µF), <b>polarizado</b>; a faixa clara com sinais “−” marca o negativo e a perna mais curta também. Ligado invertido pode estufar ou estourar.</li><li><b>Cerâmico</b>: valores baixos, sem polaridade. Código <b>104</b> = 10 × 10⁴ pF = 100 000 pF = <b>100 nF</b>.</li><li><b>Poliéster</b>: estável, sem polaridade, usado em filtros e temporizadores.</li></ul><p>Respeite a <b>tensão máxima</b> impressa (16 V, 25 V, 50 V…): use sempre uma acima da tensão do circuito. Usos: filtrar ripple na fonte, desacoplar ruído junto aos CIs, temporizar (constante <b>τ = R × C</b>) e bloquear CC deixando passar CA.</p><p><b>Segurança:</b> capacitores grandes de fontes podem guardar carga mesmo desligados. Descarregue com um resistor antes de mexer.</p>"},
+{t:"Indutor",h:"<p>Uma bobina de fio que armazena energia no <b>campo magnético</b>. Medido em <b>henrys (H)</b>, na prática mH e µH. O indutor se opõe a <b>variações</b> de corrente: deixa a CC passar com facilidade e dificulta a CA de alta frequência.</p><p>Aparece em fontes chaveadas, filtros de ruído, relés, motores e transformadores. Ao desligar uma bobina (como a de um relé), ela gera um pico de tensão reverso — por isso usamos um <b>diodo de roda-livre</b> em paralelo.</p>"},
+{t:"Associação de resistores",h:"<p><b>Série</b>: soma direta. R<sub>eq</sub> = R1 + R2 + … (100 Ω + 220 Ω = 320 Ω).</p><p><b>Paralelo</b>: 1/R<sub>eq</sub> = 1/R1 + 1/R2 + … Para dois resistores: R<sub>eq</sub> = (R1 × R2) ÷ (R1 + R2). Dois resistores iguais em paralelo dão metade do valor (2 × 1 kΩ → 500 Ω). O resultado em paralelo é sempre <b>menor</b> que o menor resistor.</p><p>Capacitores fazem o contrário: em <b>paralelo somam</b>; em série, usam a fórmula do “produto pela soma”.</p>"}
+],
+chave:["Código de cores: 4 faixas = 2 dígitos + multiplicador + tolerância.","Valores comerciais seguem a série E12.","Eletrolítico é polarizado; cerâmico não. 104 = 100 nF.","Indutor se opõe a variações de corrente.","Série soma resistências; paralelo dá valor menor que o menor resistor."],
+caderno:[
+{q:"Leia o resistor: amarelo, violeta, vermelho, dourado.",r:"47 × 100 = 4 700 Ω = 4,7 kΩ, tolerância ±5%."},
+{q:"Quais cores tem um resistor de 10 kΩ ±5% (4 faixas)?",r:"Marrom (1), preto (0), laranja (×1 k), dourado (±5%)."},
+{q:"Leia o resistor de 5 faixas: marrom, preto, preto, vermelho, marrom.",r:"100 × 100 = 10 000 Ω = 10 kΩ, ±1%."},
+{q:"Um resistor de 1 kΩ ±5% pode medir entre quais valores?",r:"Entre 950 Ω e 1 050 Ω (±50 Ω)."},
+{q:"Converta o código de capacitor cerâmico 223 e 471 para nF/pF.",r:"223 = 22 × 10³ pF = 22 000 pF = 22 nF. 471 = 47 × 10 pF = 470 pF."},
+{q:"Como identificar o terminal negativo de um capacitor eletrolítico novo?",r:"Pela faixa clara com sinais “−” no corpo e pela perna mais curta."},
+{q:"Calcule a resistência equivalente de 330 Ω e 470 Ω em série e em paralelo.",r:"Série: 800 Ω. Paralelo: (330 × 470) ÷ 800 ≈ 193,9 Ω."},
+{q:"Calcule a constante de tempo τ de um circuito com 10 kΩ e 100 µF.",r:"τ = R × C = 10 000 × 0,0001 = 1 s. O capacitor chega a cerca de 63% da carga em 1 s e praticamente carrega em 5τ = 5 s."},
+{q:"Explique a diferença entre LDR e NTC e dê um uso para cada.",r:"LDR varia com a luz (resistência cai no claro): poste que acende à noite. NTC varia com a temperatura (resistência cai no calor): sensor de temperatura, proteção de fontes."},
+{q:"Por que se coloca um diodo em paralelo com a bobina de um relé?",r:"Ao desligar, a bobina gera um pico de tensão reversa que pode queimar o transistor; o diodo de roda-livre dá caminho a essa energia."}
+],
+fc:[
+{f:"Cor do dígito 0",v:"Preto"},{f:"Cor do dígito 4",v:"Amarelo"},{f:"Cor do dígito 7",v:"Violeta"},
+{f:"Faixa dourada como tolerância",v:"±5%"},{f:"Faixa prateada como tolerância",v:"±10%"},
+{f:"Marrom, preto, vermelho",v:"10 × 100 = 1 kΩ"},
+{f:"Código cerâmico 104",v:"100 nF (0,1 µF)"},
+{f:"Unidade de capacitância",v:"Farad (F)"},
+{f:"Unidade de indutância",v:"Henry (H)"},
+{f:"Capacitor polarizado mais comum",v:"Eletrolítico"},
+{f:"Constante de tempo RC",v:"τ = R × C"},
+{f:"Resistor que varia com a luz",v:"LDR"},
+{f:"Resistor que cai com o calor",v:"NTC"},
+{f:"Série E12 começa com…",v:"10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82"},
+{f:"Dois resistores iguais em paralelo",v:"Metade do valor de um deles"}
+],
+vf:[
+{a:"Vermelho-vermelho-marrom-dourado vale 220 Ω.",v:true,j:"2, 2, ×10 = 220 Ω ±5%."},
+{a:"O capacitor cerâmico tem polaridade.",v:false,j:"Cerâmicos e poliéster não são polarizados; eletrolíticos são."},
+{a:"Um eletrolítico de 16 V pode trabalhar com segurança num circuito de 24 V.",v:false,j:"A tensão de trabalho deve ser maior que a do circuito; 16 V é pouco para 24 V."},
+{a:"Em paralelo, a resistência equivalente é menor que o menor resistor.",v:true,j:"Cada ramo novo abre mais um caminho para a corrente."},
+{a:"Capacitores em paralelo somam suas capacitâncias.",v:true,j:"É como aumentar a área das placas."},
+{a:"O indutor dificulta a passagem de corrente contínua constante.",v:false,j:"Em CC estável o indutor quase não se opõe; ele se opõe às variações."},
+{a:"A perna mais longa do eletrolítico novo é a positiva.",v:true,j:"A mais curta é o negativo, marcado também pela faixa."},
+{a:"Um resistor de 470 Ω pertence à série E12.",v:true,j:"47 está na série E12, logo 470 Ω também."},
+{a:"Um capacitor desligado da tomada está sempre descarregado.",v:false,j:"Capacitores grandes podem manter carga perigosa; é preciso descarregar."},
+{a:"O código 103 em um cerâmico vale 10 nF.",v:true,j:"10 × 10³ pF = 10 000 pF = 10 nF."},
+{a:"O trimpot é ajustado pelo usuário no painel do aparelho.",v:false,j:"O trimpot é de ajuste interno, na placa; o potenciômetro é o de painel."},
+{a:"A resistência do LDR diminui quando ele recebe luz.",v:true,j:"Mais luz libera mais portadores no material, reduzindo a resistência."},
+{a:"Em 5 faixas, as três primeiras são dígitos.",v:true,j:"Resistores de precisão usam três dígitos, multiplicador e tolerância."},
+{a:"Resistores em série dividem a corrente.",v:false,j:"Em série a corrente é a mesma; o que se divide é a tensão."},
+{a:"A faixa de tolerância costuma ficar na extremidade direita, mais afastada.",v:true,j:"Por isso começamos a leitura pelo lado oposto."}
+],
+pbl:{t:"A gaveta misturada",cen:"O laboratório recebeu uma gaveta com 60 resistores soltos e 20 capacitores sem identificação de lote. A equipe precisa organizar o estoque para as próximas aulas, que vão usar 220 Ω, 1 kΩ, 10 kΩ, capacitores de 100 nF e eletrolíticos de 100 µF.",per:"Como organizar, identificar e conferir os componentes com segurança e sem erros?",etapas:["Separe resistores por cor usando a tabela e anote o valor lido.","Confira 5 amostras com o multímetro e veja se estão dentro da tolerância.","Separe capacitores por tipo (cerâmico × eletrolítico) e leia código/tensão.","Monte uma planilha de estoque (valor, quantidade, gaveta).","Proponha etiquetas e um padrão de armazenamento para a turma."],entregas:["Tabela de estoque","Registro das medições com erro percentual","Foto/esboço das gavetas etiquetadas"],resp:"Uma boa solução usa a leitura de cores + conferência por amostragem com o ohmímetro (fora do circuito), separa eletrolíticos pela tensão e capacitância e etiqueta por série E12. O erro percentual = (medido − nominal) ÷ nominal × 100 deve ficar dentro da tolerância."}
+});
