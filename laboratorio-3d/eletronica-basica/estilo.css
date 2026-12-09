@@ -158,3 +158,29 @@ textarea,input:not([type]),input[inputmode],select{width:100%;background:var(--p
 .mapa .no text{fill:var(--ink);font:700 15px "Barlow Condensed",sans-serif;pointer-events:none}.mapa .no.on text{fill:var(--accent-ink)}
 .mapa-d{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 @media(max-width:860px){.mapa-g{grid-template-columns:1fr}.mapa{min-height:380px}}
+
+/* oficina 3D */
+.ofi-promo{background:var(--side);color:var(--side-ink)}
+.ofi-promo h2{color:#fff;font-size:clamp(30px,4vw,44px)}.ofi-promo .lead{color:#B8C6CD}.ofi-promo .kick{color:#7FBF7A}
+.ofi-pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.ofi-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ofi-c{display:grid;gap:4px;padding:14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none}
+.ofi-c b{font:700 22px "Barlow Condensed",sans-serif}.ofi-c span{font-size:14px;color:#B8C6CD}
+.ofi-c:hover,.ofi-c:focus-visible{border-color:#7FBF7A}
+@media(max-width:760px){.ofi-pg{grid-template-columns:1fr}}
+.devs{margin:12px 0}
+.ofg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.ofi3d{min-height:560px}
+.ofb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ofb .mut{flex:1 1 220px}
+.ofp{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.casos{display:grid;gap:8px;margin:10px 0}
+.caso{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.caso b{font:700 20px "Barlow Condensed",sans-serif}.caso span{font-size:14px;color:var(--ink-2)}.caso em{font-style:normal;color:var(--warn);font-size:18px;letter-spacing:2px}
+.caso:hover,.caso:focus-visible{border-color:var(--accent)}.caso.feito{border-left:5px solid var(--ok)}
+.cliente{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ops{display:grid;gap:8px;margin:10px 0 14px}
+.op{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;min-height:44px}
+.op:hover,.op:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.fim{text-align:center}.estrelas{font-size:44px;color:var(--warn);letter-spacing:6px;margin:4px 0}
+.fim .chips{justify-content:center}
+@media(max-width:900px){.ofg{grid-template-columns:1fr}.ofi3d{min-height:420px}}

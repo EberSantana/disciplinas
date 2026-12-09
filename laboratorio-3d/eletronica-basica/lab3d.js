@@ -385,7 +385,16 @@ class Palco {
     this.comp = new EffectComposer(r); this.comp.addPass(new RenderPass(sc, this.cam));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .45, 1.6); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
     this.ro = new ResizeObserver(() => this.tam()); this.ro.observe(el); this.tam();
-    const loop = () => { this.raf = requestAnimationFrame(loop); c.update(); this.comp.render(); };
+    this.ticks = []; this.onPick = null;
+    const rc = new THREE.Raycaster(), pt = new THREE.Vector2(); let px0 = 0, py0 = 0;
+    r.domElement.addEventListener("pointerdown", e => { px0 = e.clientX; py0 = e.clientY; });
+    r.domElement.addEventListener("pointerup", e => {
+      if (!this.onPick || Math.hypot(e.clientX - px0, e.clientY - py0) > 6) return;
+      const b = r.domElement.getBoundingClientRect(); pt.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
+      rc.setFromCamera(pt, this.cam);
+      for (const h of rc.intersectObjects(sc.children, true)) { let o = h.object; while (o && !o.userData.parte) o = o.parent; if (o) { this.onPick(o.userData.parte); break; } }
+    });
+    const loop = (t) => { this.raf = requestAnimationFrame(loop); c.update(); for (const f of this.ticks) f(t || 0); this.comp.render(); };
     loop();
   }
   tam() { const w = this.el.clientWidth || 300, h = this.el.clientHeight || 300; this.r.setSize(w, h); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
@@ -406,7 +415,171 @@ class Palco {
   fim() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.ctl.dispose(); this.limpa(this.sc); this.comp.dispose?.(); this.r.dispose(); this.r.domElement.remove(); }
 }
 
-let palco = null, atual = null, mesa = null, chave = null;
+/* ---------- Oficina: aparelhos ---------- */
+function desenhaTela(c, w, h, estado, tipo) {
+  const R = (x, y, ww, hh, r, cor) => { c.fillStyle = cor; c.beginPath(); c.roundRect(x, y, ww, hh, r); c.fill(); };
+  const T = (txt, x, y, px, cor = "#fff", al = "center", wt = 700) => { c.fillStyle = cor; c.font = F(px, wt); c.textAlign = al; c.textBaseline = "middle"; c.fillText(txt, x, y); };
+  const fundo = () => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1e3a8a"); g.addColorStop(.55, "#0f766e"); g.addColorStop(1, "#14532d"); c.fillStyle = g; c.fillRect(0, 0, w, h); };
+  const icones = () => {
+    const pc = w > h; const cols = pc ? 8 : 4, s = Math.min(w, h) * (pc ? .09 : .15), gx = (w - cols * s) / (cols + 1);
+    const cores = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6", "#eab308"];
+    for (let i = 0; i < (pc ? 16 : 16); i++) { const cx = gx + (i % cols) * (s + gx), cy = (pc ? h * .2 : h * .2) + Math.floor(i / cols) * (s * 1.45); R(cx, cy, s, s, s * .24, cores[i % 8]); }
+    if (!pc) T("12:30", w / 2, h * .1, h * .06);
+  };
+  c.clearRect(0, 0, w, h);
+  if (estado === "preta" || estado === "desligado") { c.fillStyle = "#050607"; c.fillRect(0, 0, w, h); return; }
+  if (estado === "semsinal") { c.fillStyle = "#020304"; c.fillRect(0, 0, w, h); R(w * .3, h * .38, w * .4, h * .24, 10, "#1f2937"); T("Sem sinal", w / 2, h * .46, h * .08); T("Entrada: HDMI 1", w / 2, h * .54, h * .05, "#9ca3af", "center", 600); return; }
+  if (estado === "telaazul") { c.fillStyle = "#1767c4"; c.fillRect(0, 0, w, h); T(":(", w * .1, h * .25, h * .2, "#fff", "left"); T("O computador encontrou um problema e precisa reiniciar.", w * .1, h * .48, h * .055, "#fff", "left", 600); T("Código de parada: MEMORY_MANAGEMENT", w * .1, h * .66, h * .045, "#dbeafe", "left", 600); T("Reiniciando… 35%", w * .1, h * .78, h * .045, "#dbeafe", "left", 600); return; }
+  fundo(); icones();
+  if (estado === "bateria") { c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, w, h); const bw = Math.min(w, h) * .5, bh = bw * .45, x = (w - bw) / 2, y = h * .42; c.strokeStyle = "#fff"; c.lineWidth = bw * .05; c.strokeRect(x, y, bw, bh); R(x + bw, y + bh * .3, bw * .07, bh * .4, 3, "#fff"); R(x + bw * .06, y + bh * .12, bw * .12, bh * .76, 3, "#ef4444"); T("1% · conecte o carregador", w / 2, y + bh * 1.6, Math.min(w, h) * .06); }
+  if (estado === "lento") { c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, 0, w, h); R(w * .1, h * .4, w * .8, h * .2, 18, "#111827"); T("Armazenamento quase cheio", w / 2, h * .45, Math.min(w, h) * .055); R(w * .16, h * .52, w * .68, h * .025, 8, "#374151"); R(w * .16, h * .52, w * .66, h * .025, 8, "#ef4444"); T("98% usado", w / 2, h * .57, Math.min(w, h) * .045, "#fca5a5"); }
+  if (estado === "agua") { for (let i = 0; i < 40; i++) { c.fillStyle = "rgba(186,230,253,.5)"; c.beginPath(); c.arc((i * 97) % w, (i * 173) % h, 6 + (i % 5) * 5, 0, 7); c.fill(); } for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? "rgba(236,72,153,.6)" : "rgba(34,211,238,.6)"; c.fillRect(0, h * (.15 + i * .11), w, h * .012); } }
+  if (estado === "travado") { c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(0, 0, w, h); R(w * .12, h * .4, w * .76, h * .2, 18, "#f9fafb"); T("O app não está respondendo", w / 2, h * .46, Math.min(w, h) * .055, "#111"); T("Aguardar      Fechar", w / 2, h * .54, Math.min(w, h) * .05, "#2563eb"); }
+  if (estado === "semwifi") { const cx = w / 2, cy = h * .45, r = Math.min(w, h) * .18; c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(0, 0, w, h); c.strokeStyle = "#fff"; c.lineWidth = r * .14; c.lineCap = "round"; for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(cx, cy + r * .6, r * i / 3, -Math.PI * .78, -Math.PI * .22); c.stroke(); } c.strokeStyle = "#ef4444"; c.beginPath(); c.moveTo(cx - r * .7, cy - r * .5); c.lineTo(cx + r * .7, cy + r * .6); c.stroke(); T("Sem internet", cx, cy + r * 1.3, Math.min(w, h) * .065); }
+  if (estado === "quente") { c.fillStyle = "rgba(124,45,18,.82)"; c.fillRect(0, 0, w, h); T("🌡", w / 2, h * .38, Math.min(w, h) * .22); T("Temperatura alta", w / 2, h * .58, Math.min(w, h) * .07); T("Deixe esfriar antes de usar", w / 2, h * .66, Math.min(w, h) * .045, "#fde68a", "center", 600); }
+  if (estado === "resolvido") { c.fillStyle = "rgba(20,83,45,.7)"; c.fillRect(0, 0, w, h); T("✔", w / 2, h * .42, Math.min(w, h) * .25, "#bbf7d0"); T("Resolvido!", w / 2, h * .62, Math.min(w, h) * .08); }
+}
+function telaMesh(w, h, px, estado = "ok") {
+  const W = px, H = Math.round(px * h / w);
+  const t = tex(W, H, (c) => desenhaTela(c, W, H, estado));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .55, roughness: .15, metalness: 0}));
+  m.userData.tela = {t, W, H};
+  return m;
+}
+function marca(o, id) { o.userData.parte = id; return o; }
+function explode(g, o, v) { (g.userData.ex || (g.userData.ex = [])).push({o, base: o.position.clone(), to: o.position.clone().add(v)}); }
+function chips(g, x, y, z, n, cor = "#111") { for (let i = 0; i < n; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.18 + (i % 2) * .1, .02, .18), mPlast(cor, .5, .2)); b.position.set(x + (i % 3) * .28, y, z + Math.floor(i / 3) * .26); g.add(b); } }
+
+function portatil(tipo) {
+  const tab = tipo === "tablet", W = tab ? 2.5 : 1.55, H = tab ? 3.5 : 3.2, D = tab ? .14 : .17, r = tab ? .14 : .2;
+  const g = new THREE.Group(), y0 = H / 2;
+  const cor = tab ? "#9aa3ad" : "#2b3440";
+  const tras = new THREE.Group(); marca(tras, "traseira");
+  const tb = new THREE.Mesh(new RoundedBoxGeometry(W, H, D * .5, 6, Math.min(r, D * .24)), new THREE.MeshPhysicalMaterial({color: cor, metalness: .6, roughness: .35, clearcoat: .6})); tb.position.z = -D * .25; tras.add(tb);
+  const cam = new THREE.Group(); marca(cam, "camera");
+  const cb = new THREE.Mesh(new RoundedBoxGeometry(tab ? .5 : .62, tab ? .5 : .62, .06, 4, .1), new THREE.MeshPhysicalMaterial({color: cor, metalness: .5, roughness: .25, clearcoat: 1})); cam.add(cb);
+  [[-.13, .13], [.13, -.13], tab ? null : [-.13, -.13]].filter(Boolean).forEach(([x, y]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .05, 32), mPlast("#05070a", .1, 1)); l.rotation.x = Math.PI / 2; l.position.set(x * (tab ? .8 : 1), y * (tab ? .8 : 1), -.03); cam.add(l); const a = new THREE.Mesh(new THREE.TorusGeometry(.1, .015, 8, 32), mMetal(0x9aa0a8)); a.position.copy(l.position); a.position.z -= .02; cam.add(a); });
+  cam.position.set(-W / 2 + (tab ? .4 : .45), H / 2 - (tab ? .4 : .45), -D * .5 - .02); tras.add(cam);
+  tras.position.y = y0; g.add(tras); explode(g, tras, V(0, 0, -1.1));
+  const meio = new THREE.Group(); meio.position.y = y0; g.add(meio);
+  const bat = new THREE.Mesh(new RoundedBoxGeometry(W * .72, H * .5, D * .26, 2, .02), mPlast("#1f2937", .5, .3));
+  const bl = tex(512, 512, (c, w, h) => { c.fillStyle = "#1f2937"; c.fillRect(0, 0, w, h); c.fillStyle = "#e5e7eb"; c.textAlign = "center"; c.font = F(60); c.fillText("Li-ion", w / 2, 180); c.font = F(46, 600); c.fillText("3,85 V  " + (tab ? "8000" : "4500") + " mAh", w / 2, 260); c.fillStyle = "#f59e0b"; c.font = F(36, 600); c.fillText("⚠ não perfure · não aqueça", w / 2, 360); });
+  const bd = decal(W * .68, H * .46, bl, false); bd.position.z = D * .131; bat.add(bd);
+  bat.position.set(0, -H * .1, 0); marca(bat, "bateria"); meio.add(bat); explode(g, bat, V(0, -.2, .55));
+  const pl = new THREE.Group(); marca(pl, "placa");
+  const pb = new THREE.Mesh(new THREE.BoxGeometry(W * .8, H * .24, .02), mPlast("#14532d", .45, .5)); pl.add(pb);
+  for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.2 + (i % 2) * .12, .16 + (i % 3) * .05, .04), i === 0 ? mMetal(0xb8bec7, .3) : mPlast("#0b0f14", .5, .3)); c.position.set(-W * .3 + i * W * .15, (i % 2 - .5) * .12, .03); pl.add(c); }
+  pl.position.set(0, H * .3, 0); meio.add(pl); explode(g, pl, V(0, .25, .35));
+  const porta = new THREE.Mesh(new RoundedBoxGeometry(.3, .08, .09, 2, .035), mPlast("#0a0a0a", .4)); porta.position.set(0, -H / 2 + .01, 0); marca(porta, "porta"); meio.add(porta);
+  const pin = new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .02), mMetal(0xd4b26a, .3)); pin.position.set(0, -H / 2 + .02, 0); marca(pin, "porta"); meio.add(pin);
+  const af = new THREE.Group(); marca(af, "altofalante");
+  for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .05, 12), mPlast("#050505", .6)); f.position.set((tab ? -W / 2 + .02 : .3 + i * .07), tab ? -H * .3 + i * .1 : -H / 2 + .015, 0); if (tab) f.rotation.z = Math.PI / 2; af.add(f); }
+  meio.add(af);
+  const bt = new THREE.Group(); marca(bt, "botoes");
+  [[.2, .38], [-.35, .26], [-.68, .26]].forEach(([y, l]) => { const b = new THREE.Mesh(new RoundedBoxGeometry(.05, l, .07, 2, .02), mMetal(0x7b8591, .35)); b.position.set(W / 2 + .02, H * .1 + y, 0); bt.add(b); });
+  meio.add(bt); explode(g, bt, V(.45, 0, 0));
+  if (!tab) { const chip = new THREE.Mesh(new RoundedBoxGeometry(.04, .42, .06, 2, .02), mMetal(0x9aa3ad, .3)); chip.position.set(-W / 2 - .01, H * .15, 0); marca(chip, "chip"); meio.add(chip); explode(g, chip, V(-.5, 0, 0)); }
+  const fr = new THREE.Group(); marca(fr, "tela");
+  const vid = new THREE.Mesh(new RoundedBoxGeometry(W, H, D * .3, 6, Math.min(r, D * .14)), new THREE.MeshPhysicalMaterial({color: "#05070a", roughness: .05, clearcoat: 1, metalness: .2})); fr.add(vid);
+  const bz = tab ? .12 : .07; const tl = telaMesh(W - bz * 2, H - bz * 2 - (tab ? 0 : .05), tab ? 768 : 512); tl.position.z = D * .151; fr.add(tl);
+  if (!tab) { const n = new THREE.Mesh(new RoundedBoxGeometry(.4, .09, .01, 2, .04), mPlast("#000")); n.position.set(0, H / 2 - .16, D * .156); fr.add(n); }
+  fr.position.set(0, y0, D * .3); g.add(fr); explode(g, fr, V(0, 0, 1.0));
+  g.userData.tela = tl; g.userData.rot = -.35;
+  return g;
+}
+function notebook() {
+  const g = new THREE.Group(), al = new THREE.MeshPhysicalMaterial({color: "#c9ced6", metalness: .75, roughness: .32, clearcoat: .3});
+  const bandeja = new THREE.Mesh(new RoundedBoxGeometry(3.4, .07, 2.3, 4, .03), al); bandeja.position.y = .035; g.add(bandeja);
+  const bat = new THREE.Mesh(new RoundedBoxGeometry(2.2, .05, .62, 2, .02), mPlast("#1f2937", .5, .3)); bat.position.set(0, .095, .62); marca(bat, "bateria"); g.add(bat);
+  const pl = new THREE.Mesh(new THREE.BoxGeometry(2.0, .02, .95), mPlast("#14532d", .45, .5)); pl.position.set(-.35, .08, -.45); marca(pl, "placa"); g.add(pl);
+  chips(g, -1.1, .1, -.75, 5); g.children.slice(-5).forEach(o => marca(o, "placa"));
+  const mem = new THREE.Group(); marca(mem, "memoria");
+  [0, 1].forEach(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(.75, .02, .3), mPlast("#166534", .4, .5)); m.position.set(0, i * .03, 0); mem.add(m); for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.13, .015, .14), mPlast("#0b0f14")); c.position.set(-.27 + k * .18, i * .03 + .017, 0); mem.add(c); } const ct = new THREE.Mesh(new THREE.BoxGeometry(.75, .021, .04), mMetal(0xd4b26a, .3)); ct.position.set(0, i * .03, .15); mem.add(ct); });
+  mem.position.set(.1, .1, -.3); g.add(mem);
+  const ssd = new THREE.Group(); marca(ssd, "ssd"); const sb = new THREE.Mesh(new THREE.BoxGeometry(.6, .015, .2), mPlast("#0f172a", .4, .5)); ssd.add(sb); const sl = new THREE.Mesh(new THREE.BoxGeometry(.4, .01, .15), mPlast("#e5e7eb", .5)); sl.position.y = .012; ssd.add(sl); ssd.position.set(.15, .1, .1); g.add(ssd);
+  const co = new THREE.Group(); marca(co, "cooler");
+  const ca = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .06, 48), mPlast("#111827", .5)); co.add(ca);
+  for (let i = 0; i < 11; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(.26, .02, .06), mPlast("#374151", .4)); p.rotation.y = i * Math.PI * 2 / 11; p.position.set(Math.cos(i * Math.PI * 2 / 11) * .14, .035, -Math.sin(i * Math.PI * 2 / 11) * .14); co.add(p); }
+  const hp = lead([V(-.9, .03, .05), V(-.4, .03, 0), V(0, .03, 0)], .035, mMetal(0xc87533, .3)); co.add(hp);
+  for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.03, .05, .3), mMetal(0x9aa0a8, .3)); f.position.set(.36 + i * .045, .03, 0); co.add(f); }
+  co.position.set(1.05, .1, -.6); g.add(co); co.userData.ventoinha = co.children.slice(1, 12);
+  const dk = new THREE.Group(); g.add(dk); dk.position.y = .07; explode(g, dk, V(0, 1.6, 0));
+  const deck = new THREE.Mesh(new RoundedBoxGeometry(3.4, .07, 2.3, 4, .03), al); deck.position.y = .035; dk.add(deck);
+  const kb = new THREE.Group(); marca(kb, "teclado"); dk.add(kb);
+  const kbase = new THREE.Mesh(new THREE.BoxGeometry(2.95, .01, 1.0), mPlast("#1f2937", .6)); kbase.position.set(0, .071, -.35); kb.add(kbase);
+  const keys = [], kw = .17;
+  for (let rI = 0; rI < 5; rI++) for (let k = 0; k < 15; k++) keys.push([-1.4 + k * .2, -.77 + rI * .2, kw]);
+  keys.push([0, .23, 1.0]);
+  const km = new THREE.InstancedMesh(new RoundedBoxGeometry(1, .03, .17, 2, .01), mPlast("#111827", .55, .2), keys.length);
+  const m4 = new THREE.Matrix4(); keys.forEach(([x, z, w], i) => { m4.compose(V(x, .09, z), new THREE.Quaternion(), V(w, 1, 1)); km.setMatrixAt(i, m4); }); kb.add(km);
+  const tp = new THREE.Mesh(new RoundedBoxGeometry(1.0, .01, .6, 2, .03), new THREE.MeshPhysicalMaterial({color: "#b8bec7", metalness: .6, roughness: .25, clearcoat: .8})); tp.position.set(0, .072, .7); marca(tp, "touchpad"); dk.add(tp);
+  const pr = new THREE.Group(); marca(pr, "portas"); [-.5, -.25, 0, .3].forEach((z, i) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.02, .05, i === 3 ? .12 : .16), mPlast("#0a0a0a")); p.position.set(-1.705, .035, z); pr.add(p); }); dk.add(pr);
+  const lid = new THREE.Group(); lid.position.set(0, .07, -1.13); lid.rotation.x = -.28; dk.add(lid); marca(lid, "tela");
+  const lc = new THREE.Mesh(new RoundedBoxGeometry(3.4, 2.15, .07, 4, .03), al); lc.position.set(0, 1.08, -.035); lid.add(lc);
+  const bz = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.05), mPlast("#05070a", .1, 1)); bz.position.set(0, 1.08, .001); lid.add(bz);
+  const tl = telaMesh(3.1, 1.9, 1024); tl.position.set(0, 1.08, .004); lid.add(tl);
+  const car = new THREE.Group(); marca(car, "carregador");
+  const cbx = new THREE.Mesh(new RoundedBoxGeometry(.8, .22, .4, 3, .05), mPlast("#111", .5, .3)); cbx.position.set(-2.9, .11, .4); car.add(cbx);
+  const led_ = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 8), new THREE.MeshStandardMaterial({color: "#22c55e", emissive: "#22c55e", emissiveIntensity: 3})); led_.position.set(-2.5, .15, .4); car.add(led_);
+  car.add(lead([V(-2.5, .1, .4), V(-2.2, .03, .5), V(-1.9, .03, .2), V(-1.75, .11, -.25)], .03, mPlast("#111", .5)));
+  g.add(car);
+  g.userData.tela = tl; g.userData.rot = .45; g.userData.cooler = co;
+  return g;
+}
+function computador() {
+  const g = new THREE.Group(), preto = mPlast("#161a20", .55, .3);
+  const caixa = (w, h, d, x, y, z, m = preto) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
+  caixa(2.0, .05, .9, 0, .025, 0); caixa(2.0, .05, .9, 0, 2.0, 0); caixa(.05, 2.0, .9, -1.0, 1.0, 0); caixa(.05, 2.0, .9, 1.0, 1.0, 0); caixa(2.0, 2.0, .04, 0, 1.0, -.45);
+  const bt = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .04, 32), new THREE.MeshStandardMaterial({color: "#ddd", emissive: "#38bdf8", emissiveIntensity: 1.5, metalness: .5})); bt.rotation.z = Math.PI / 2; bt.position.set(1.03, 1.8, .2); marca(bt, "botao"); g.add(bt);
+  const vid = new THREE.Mesh(new THREE.BoxGeometry(1.96, 1.96, .02), new THREE.MeshPhysicalMaterial({color: "#9fb4c7", transparent: true, opacity: .18, roughness: .05, metalness: 0})); vid.position.set(0, 1.0, .45); g.add(vid); explode(g, vid, V(0, 0, 1.3));
+  const mbt = tex(512, 512, (c, w, h) => { c.fillStyle = "#101820"; c.fillRect(0, 0, w, h); c.strokeStyle = "#2f3e4c"; c.lineWidth = 3; for (let i = 0; i < 30; i++) { c.beginPath(); c.moveTo(Math.random() * w, Math.random() * h); c.lineTo(Math.random() * w, Math.random() * h); c.stroke(); } c.fillStyle = "#1f2937"; c.fillRect(30, 300, 450, 40); c.fillRect(30, 380, 450, 30); });
+  const mb = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.55, .03), new THREE.MeshStandardMaterial({map: mbt, roughness: .6})); mb.position.set(.05, 1.15, -.41); marca(mb, "placamae"); g.add(mb);
+  const cpu = new THREE.Group(); marca(cpu, "cpu");
+  const ab = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, .5), mMetal(0xa3aab3, .35)); cpu.add(ab);
+  for (let i = 0; i < 12; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.6, .015, .5), mMetal(0xd1d5db, .3)); f.position.y = -.28 + i * .05; cpu.add(f); }
+  const fan = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .06, 48), mPlast("#0b0f14", .5)); fan.rotation.x = Math.PI / 2; fan.position.z = .28; cpu.add(fan);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .07, 24), new THREE.MeshStandardMaterial({color: "#38bdf8", emissive: "#38bdf8", emissiveIntensity: 1.2})); hub.rotation.x = Math.PI / 2; hub.position.z = .29; cpu.add(hub);
+  cpu.position.set(-.15, 1.45, -.13); g.add(cpu); explode(g, cpu, V(0, 0, 1.0));
+  const ram = new THREE.Group(); marca(ram, "memoria");
+  [0, 1].forEach(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(.04, .7, .2), mPlast("#7f1d1d", .4, .5)); m.position.set(i * .09, 0, 0); ram.add(m); const l = new THREE.Mesh(new THREE.BoxGeometry(.045, .7, .02), new THREE.MeshStandardMaterial({color: "#f43f5e", emissive: "#f43f5e", emissiveIntensity: 1.3})); l.position.set(i * .09, 0, .1); ram.add(l); });
+  ram.position.set(.35, 1.45, -.29); g.add(ram); explode(g, ram, V(0, 0, .8));
+  const gpu = new THREE.Group(); marca(gpu, "gpu");
+  const gb = new THREE.Mesh(new RoundedBoxGeometry(1.35, .14, .42, 2, .03), mPlast("#1f2937", .4, .5)); gpu.add(gb);
+  [-.32, .32].forEach(x => { const f = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .03, 48), mPlast("#0b0f14", .5)); f.position.set(x, -.08, 0); gpu.add(f); });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(1.35, .02, .42), mPlast("#14532d", .5)); pcb.position.y = .08; gpu.add(pcb);
+  gpu.position.set(-.2, .95, -.15); g.add(gpu); explode(g, gpu, V(0, 0, 1.3));
+  const psu = new THREE.Group(); marca(psu, "fonte");
+  const pb = new THREE.Mesh(new THREE.BoxGeometry(.8, .45, .8), mPlast("#0b0f14", .5, .3)); psu.add(pb);
+  const pl = tex(256, 128, (c, w, h) => { c.fillStyle = "#facc15"; c.fillRect(0, 0, w, h); c.fillStyle = "#111"; c.font = F(36); c.textAlign = "center"; c.fillText("⚠ ALTA TENSÃO", w / 2, 55); c.font = F(26, 600); c.fillText("não abra", w / 2, 95); });
+  const pd = decal(.5, .25, pl, false); pd.position.set(0, 0, .401); psu.add(pd);
+  psu.position.set(-.55, .28, 0); g.add(psu);
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(.03, .1, .06), mPlast("#e11d48")); sw.position.set(-1.03, .3, .25); marca(sw, "fonte"); g.add(sw);
+  const ssd = new THREE.Mesh(new RoundedBoxGeometry(.45, .05, .32, 2, .02), mPlast("#334155", .4, .5)); ssd.position.set(.55, .1, .1); marca(ssd, "ssd"); g.add(ssd); explode(g, ssd, V(0, 0, .8));
+  const cab = new THREE.Group(); marca(cab, "cabos");
+  cab.add(lead([V(-1.03, .3, -.1), V(-1.4, .3, -.1), V(-1.6, .05, .2), V(-1.9, .05, .5)], .045, mPlast("#111", .6)));
+  cab.add(lead([V(-1.03, .95, -.15), V(-1.3, .9, -.3), V(-1.5, .05, -.2), V(-1.2, .05, .9), V(1.0, .05, 1.2), V(2.6, .4, .2)], .03, mPlast("#1d4ed8", .5)));
+  cab.add(lead([V(-1.03, 1.5, .1), V(-1.35, 1.3, .2), V(-1.6, .05, .6), V(-2.0, .05, 1.0)], .025, mPlast("#eab308", .5)));
+  g.add(cab);
+  const mon = new THREE.Group(); marca(mon, "monitor"); mon.position.set(2.65, 0, .1); g.add(mon);
+  const pe = new THREE.Mesh(new RoundedBoxGeometry(.9, .05, .5, 2, .02), mPlast("#1f2937", .4, .4)); pe.position.y = .025; mon.add(pe);
+  const ha = new THREE.Mesh(new RoundedBoxGeometry(.14, .9, .08, 2, .03), mPlast("#1f2937", .4, .4)); ha.position.set(0, .5, -.1); mon.add(ha);
+  const sc = new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.45, .08, 3, .03), mPlast("#0b0f14", .3, .6)); sc.position.set(0, 1.3, 0); mon.add(sc);
+  const tl = telaMesh(2.3, 1.32, 1024); tl.position.set(0, 1.32, .041); mon.add(tl);
+  g.userData.tela = tl; g.userData.rot = .25;
+  return g;
+}
+const DEVS = {celular: () => portatil("celular"), tablet: () => portatil("tablet"), notebook, computador};
+function brilha(g, parte) {
+  g.traverse(o => {
+    if (!o.isMesh || o.userData.tela) return;
+    let p = o; while (p && !p.userData.parte) p = p.parent;
+    const alvo = p && p.userData.parte === parte;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    ms.forEach(m => { if (!m.emissive) return; if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (alvo) { m.emissive.set("#3be37a"); m.userData.pulsa = true; } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; m.userData.pulsa = false; } });
+  });
+}
+
+let palco = null, atual = null, mesa = null, chave = null, aberto = false;
 function monta(el, auto) { if (palco) palco.fim(); palco = new Palco(el, {auto}); atual = mesa = null; return palco; }
 
 window.LAB = {
@@ -434,6 +607,29 @@ window.LAB = {
   setResistor(cols) { if (atual && chave === "resistor") pintaBandas(atual, cols); },
   setLed(o) { if (atual && chave === "led") acendeLed(atual, o); },
   setMeter(modo, txt) { if (atual && chave === "multimetro") setMM(atual, modo, txt); },
+  oficina(el, onPick) { if (!el || !el.isConnected) return; monta(el, false); const ld = el.querySelector(".load"); if (ld) ld.remove(); palco.onPick = onPick; },
+  aparelho(k, estado = "ok") {
+    if (!palco) return; chave = "dev:" + k; aberto = false;
+    if (atual) { palco.sc.remove(atual); palco.limpa(atual); } if (mesa) { palco.sc.remove(mesa); palco.limpa(mesa); }
+    const o = DEVS[k](); o.rotation.y = o.userData.rot || 0; sombras(o); palco.sc.add(o); atual = o;
+    const R = palco.pos(o, {alto: k === "notebook" ? .8 : .35, dist: 1.0});
+    (o.userData.ex || []).forEach(e => e.base = e.o.position.clone());
+    mesa = new THREE.Group();
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.35, R * 1.4, R * .04, 128), new THREE.MeshStandardMaterial({color: palco.cores.mesa, roughness: .85, metalness: .1})); d.position.y = -R * .022; d.receiveShadow = true; mesa.add(d);
+    palco.sc.add(mesa); palco.bloom.strength = .35;
+    this.tela(estado);
+    palco.ticks.length = 0;
+    palco.ticks.push(t => {
+      const a = atual; if (!a) return;
+      (a.userData.ex || []).forEach(e => e.o.position.lerp(aberto ? e.to : e.base, .08));
+      a.traverse(m => { if (m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { if (x.userData && x.userData.pulsa) x.emissiveIntensity = .35 + .3 * Math.sin(t / 220); }); });
+      if (a.userData.cooler) a.userData.cooler.rotation.y += .0; 
+    });
+  },
+  tela(estado) { const tl = atual && atual.userData.tela; if (!tl) return; const d = tl.userData.tela; desenhaTela(d.t.userData.g, d.W, d.H, estado); d.t.needsUpdate = true; tl.material.emissiveIntensity = estado === "preta" || estado === "desligado" ? 0 : .55; },
+  abrir(v) { aberto = !!v; if (palco) palco.ctl.autoRotate = false; },
+  destacar(parte) { if (atual) brilha(atual, parte); },
+  girar(v) { if (palco) palco.ctl.autoRotate = !!v; },
   parar() { if (palco) { palco.fim(); palco = null; atual = mesa = null; chave = null; } }
 };
 window.dispatchEvent(new Event("lab-ready"));
