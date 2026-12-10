@@ -15,6 +15,7 @@
   var NOMES = {}; /* nomes das pastas: cursos-ppc.js + complementares */
   var COMPL = { "ardunet-lab": "ArduNet Lab \u00b7 Projeto de Redes com Arduino", "blocklypy": "Programa\u00e7\u00e3o para Iniciantes \u00b7 Blockly + Python", "pynetsec": "PyNetSec · Python, Redes e Segurança (laboratório)", "fundamentos-de-sistemas-de-informacao": "Fundamentos para Sistemas de Informação", "mapas-mentais": "Mapas Mentais de TI", "cloud-devops-containers": "Cloud, DevOps e Containers", "governanca-gestao-projetos-ti": "Governança, Gestão e Projetos de TI", "lgpd-ti-publica-contratacoes": "LGPD, TI Pública e Contratações", "ia-tecnologias-emergentes": "IA e Tecnologias Emergentes", "algoritmos-logica-python": "Algoritmos e Lógica com Python", "laboratorio-3d": "Laboratório 3D", "recursos-de-aula": "Recursos de aula" };
   var MODS = {}; /* pasta -> [nomes dos módulos] (carregados sob demanda) */
+  var CAMINHO = { "eletronica-basica": "laboratorio-3d/eletronica-basica" }; /* pastas que ficam dentro de outra */
   /* Disciplinas de cada curso e ano: a mesma lista que o portal usa (progresso-turma.js). */
   var PD = window.PORTAL_DADOS || { cursos: [], niveis: {}, base: function () { return ""; }, nivel: function () { return 0; } };
   var NOMEPD = {}; PD.cursos.forEach(function (c) { c.disciplinas.forEach(function (d) { NOMEPD[d[1]] = d[0]; }); });
@@ -43,7 +44,7 @@
     return cur ? { nome: nome, pastas: cur.disciplinas.map(function (d) { return d[1]; }) } : null;
   }
 
-  function ehComum(k) { var b = String(k).split("#")[0]; return b !== "laboratorio-3d" && (PPC.complementares || []).indexOf(b) >= 0; } /* Laborat\u00f3rios j\u00e1 nascem liberados */
+  function ehComum(k) { var b = String(k).split("#")[0]; return b !== "laboratorio-3d" && b !== "eletronica-basica" && (PPC.complementares || []).indexOf(b) >= 0; } /* Laborat\u00f3rios j\u00e1 nascem liberados */
   function nivelTurma(t) { var m = /([1-4])\s*[\u00ba\u00b0o]?\s*(ano|per[i\u00ed]odo)/i.exec(cursoDaTurma(t) + " " + t); return m ? +m[1] : 0; }
   function rotulo(v) { return !v ? "" : v === "o" ? "Oculta" : v === "v" ? "Visível" : "Abre em " + br(v); }
   function efetivo(k) { var d = S.rascunho[S.escopo] || {}; if (d[k]) return d[k]; return S.escopo !== "*" ? herdado(k) : ""; }
@@ -88,11 +89,12 @@
   }
   function carregaMods(p) {
     if (MODS[p]) return Promise.resolve();
-    return fetch(p + "/disciplina.json").then(function (r) { return r.json(); }).then(function (cfg) {
+    var dir = CAMINHO[p] || p;
+    return fetch(dir + "/disciplina.json").then(function (r) { return r.json(); }).then(function (cfg) {
       var n = cfg.modulos || 0, nomes = [];
-      var ps = []; for (var i = 1; i <= n; i++) ps.push(fetch(p + "/dados/m" + i + ".js").then(function (r) { return r.text(); }));
+      var ps = []; for (var i = 1; i <= n; i++) ps.push(fetch(dir + "/dados/m" + i + ".js").then(function (r) { return r.text(); }));
       return Promise.all(ps).then(function (txts) {
-        txts.forEach(function (t) { try { new Function("FSI", t)({ modulo: function (d) { nomes[d.n - 1] = d.nome; } }); } catch (e) {} });
+        txts.forEach(function (t) { try { new Function("FSI", "EB", t)({ modulo: function (d) { nomes[d.n - 1] = d.nome; } }, { mod: function (d) { nomes[d.n - 1] = d.titulo; } }); } catch (e) {} });
         for (var j = 0; j < n; j++) if (!nomes[j]) nomes[j] = "Módulo " + (j + 1);
         MODS[p] = nomes;
       });

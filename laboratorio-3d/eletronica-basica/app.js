@@ -28,6 +28,24 @@ const progMod = m => {
   return Math.round(ok / tot * 100);
 };
 
+/* ---------- módulos liberados pelo professor (painel > Liberar conteúdo, pasta "eletronica-basica") ---------- */
+const PASTA = "eletronica-basica";
+const hojeStr = () => { const d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
+function vis(n) {
+  if (/[?&]professor\b/.test(location.search)) return "v";
+  try {
+    const pa = JSON.parse(localStorage.getItem("perfil:aluno") || "null"), o = JSON.parse(localStorage.getItem("pt-visib") || "null");
+    if (!pa || !o || o.turma !== pa.turma || !o.r) return "v";
+    const v = o.r[PASTA + "#" + n];
+    if (v === "o") return "o";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v || "")) return hojeStr() >= v ? "v" : v;
+  } catch (e) {}
+  return "v";
+}
+const livre = n => vis(n) === "v";
+const MODV = () => MODS.filter(m => livre(m.n));
+window.addEventListener("visib:mudou", () => location.reload());
+
 /* ---------- progresso para o painel da turma (progresso-turma.js) ---------- */
 window.PROGRESSO_ID = "eletronica-basica-v1";
 window.PROGRESSO_DADOS = () => {
@@ -42,7 +60,7 @@ let pick = "resistor", pickDev = "celular", pickPlaca = "celular";
 
 /* ---------- views ---------- */
 function cardsModulos() {
-  return `<div class="grade">${MODS.map(m => `
+  return `<div class="grade">${MODV().map(m => `
     <a class="mcard" href="#modulo-${m.n}" style="--c:${m.cor}">
       <span class="mnum">Módulo ${m.n}</span>
       <h3>${m.titulo}</h3><p>${m.sub}</p>
@@ -68,11 +86,11 @@ function vInicio() {
   <section class="band"><div class="wrap"><h2>Trilha de módulos</h2><p class="mut">Siga na ordem: cada módulo usa o anterior. Seu progresso fica salvo neste navegador.</p>${cardsModulos()}</div></section>
   <section class="band ofi-promo"><div class="wrap ofi-pg">
     <div><p class="kick">Novo · Módulos 9 a 12</p><h2>Oficina 3D: conserte você mesmo</h2><p class="lead">Abra um celular, um tablet, um notebook e um computador em 3D, toque nas peças e resolva chamados reais — “não carrega”, “tela preta”, “sem internet”, “tela azul” — escolhendo o próximo passo como num jogo. Cada chamado vale até 3 estrelas.</p><a class="btn" href="#oficina">Entrar na Oficina</a></div>
-    <div class="ofi-cards">${Object.entries(EB.OFICINA).map(([k, d]) => `<a class="ofi-c" href="#oficina" data-dev="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
+    <div class="ofi-cards">${Object.entries(EB.OFICINA).filter(([k, d]) => livre(d.mod)).map(([k, d]) => `<a class="ofi-c" href="#oficina" data-dev="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
   </div></section>
   <section class="band"><div class="wrap ofi-pg">
     <div><p class="kick">Novo · Módulos 13 a 16</p><h2>Bancada de Placas 3D: o reparo eletrônico</h2><p class="lead">Abaixo da carcaça está a eletrônica. Energize a placa, escolha o modo do multímetro, toque nos pontos de teste, use a câmera térmica e aponte o componente com defeito: fusível aberto, capacitor em curto, conector oxidado, MOSFET queimado, capacitor estufado.</p><a class="btn" href="#placas">Entrar na Bancada</a></div>
-    <div class="ofi-cards bc">${Object.entries(EB.PLACAS).map(([k, d]) => `<a class="ofi-c" href="#placas" data-placa="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
+    <div class="ofi-cards bc">${Object.entries(EB.PLACAS).filter(([k, d]) => livre(d.mod)).map(([k, d]) => `<a class="ofi-c" href="#placas" data-placa="${k}"><b>${d.nome}</b><span>${d.casos.map(c => c.t).join(" · ")}</span></a>`).join("")}</div>
   </div></section>
   <section class="band como"><div class="wrap como-g">
     <div><h2>Como estudar cada módulo</h2><ol class="passos">
@@ -94,7 +112,8 @@ function vModulos() {
 
 function vModulo(n) {
   const m = MODS.find(x => x.n === n); if (!m) return vInicio();
-  const ant = MODS.find(x => x.n === n - 1), prox = MODS.find(x => x.n === n + 1);
+  if (!livre(n)) { const v = vis(n); app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Módulo ${n} ainda não liberado</h2><p class="lead">${v === "o" ? "O professor ainda não liberou este módulo para a sua turma." : "Este módulo abre em <b>" + v.slice(8, 10) + "/" + v.slice(5, 7) + "/" + v.slice(0, 4) + "</b>."} Continue pelos módulos liberados.</p><a class="btn" href="#modulos">Ver módulos liberados</a></div></section>`; return; }
+  const ant = MODV().filter(x => x.n < n).pop(), prox = MODV().find(x => x.n > n);
   app.innerHTML = `
   <section class="band mhead" style="--c:${m.cor}"><div class="wrap">
     <p class="kick">Módulo ${m.n} · ${m.horas}</p><h2>${m.titulo}</h2><p class="lead">${m.sub}</p>
@@ -273,9 +292,12 @@ function atuMM() { const v = MM[MMsel]; $("#mmsg").innerHTML = (MMsel === "dcv" 
 /* ---------- Oficina 3D ---------- */
 let ofiAberto = false, ofiCaso = null;
 function vOficina() {
+  const okD = Object.keys(EB.OFICINA).filter(k => livre(EB.OFICINA[k].mod));
+  if (!okD.length) { app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Oficina 3D</h2><p class="lead">Os módulos da Oficina (9 a 12) ainda não foram liberados para a sua turma.</p></div></section>`; return; }
+  if (!okD.includes(pickDev)) pickDev = okD[0];
   app.innerHTML = `<section class="band"><div class="wrap">
     <h2 class="tit">Oficina 3D</h2><p class="mut">Escolha o aparelho. Gire, toque nas peças para saber o que são e abra a vista explodida. Depois resolva os chamados escolhendo o próximo passo certo.</p>
-    <div class="chips devs" role="group" aria-label="Aparelho">${Object.entries(EB.OFICINA).map(([k, d]) => `<button class="chip dev ${k === pickDev ? "on" : ""}" data-k="${k}" aria-pressed="${k === pickDev}">${d.nome}</button>`).join("")}</div>
+    <div class="chips devs" role="group" aria-label="Aparelho">${Object.entries(EB.OFICINA).filter(([k, d]) => livre(d.mod)).map(([k, d]) => `<button class="chip dev ${k === pickDev ? "on" : ""}" data-k="${k}" aria-pressed="${k === pickDev}">${d.nome}</button>`).join("")}</div>
     <div class="ofg">
       <div><div class="fig palco ofi3d" id="ofi3d"><div class="load">Carregando o aparelho…</div></div>
         <div class="ofb"><button class="btn sec" id="abre">Abrir o aparelho</button><button class="btn sec" id="gira">Girar</button><span class="mut peq" id="dica">Toque numa peça para ver o que ela faz.</span></div></div>
@@ -332,9 +354,12 @@ function joga(i) {
 const MODOS = {v: "V⎓ Tensão", r: "Ω Resistência", c: "🔊 Continuidade", d: "⊳| Diodo"};
 let B = {};
 function vPlacas() {
+  const okP = Object.keys(EB.PLACAS).filter(k => livre(EB.PLACAS[k].mod));
+  if (!okP.length) { app.innerHTML = `<section class="band"><div class="wrap"><h2 class="tit">Bancada de Placas 3D</h2><p class="lead">Os módulos de reparo eletrônico (13 a 16) ainda não foram liberados para a sua turma.</p></div></section>`; return; }
+  if (!okP.includes(pickPlaca)) pickPlaca = okP[0];
   app.innerHTML = `<section class="band"><div class="wrap">
     <h2 class="tit">Bancada de Placas 3D</h2><p class="mut">Escolha a placa e um defeito. Energize para medir tensão; desligue para medir resistência, continuidade e modo diodo. A ponta preta já está no GND — toque nos pontos de teste (TP) e nos componentes.</p>
-    <div class="chips devs" role="group" aria-label="Placa">${Object.entries(EB.PLACAS).map(([k, d]) => `<button class="chip pl ${k === pickPlaca ? "on" : ""}" data-k="${k}" aria-pressed="${k === pickPlaca}">${d.nome}</button>`).join("")}</div>
+    <div class="chips devs" role="group" aria-label="Placa">${Object.entries(EB.PLACAS).filter(([k, d]) => livre(d.mod)).map(([k, d]) => `<button class="chip pl ${k === pickPlaca ? "on" : ""}" data-k="${k}" aria-pressed="${k === pickPlaca}">${d.nome}</button>`).join("")}</div>
     <div class="ofg">
       <div><div class="fig palco ofi3d" id="pl3d"><div class="load">Carregando a placa…</div></div>
         <div class="bancada">

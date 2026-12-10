@@ -5,6 +5,7 @@
  * "mat" = materiais (apostila, laboratórios e atividades), "breve" = em produção. */
 window.PPC = {
   disc: {
+    "eletronica-basica": { nome: "Eletrônica Básica 3D · Manutenção e Reparo (Laboratório 3D)", st: "int" },
     "programacao-1": { nome: "Programação 1", st: "int" },
     "organizacao-de-computadores": { nome: "Organização de Computadores", st: "int" },
     "sistemas-operacionais": { nome: "Fundamentos de Sistemas Operacionais", st: "int" },
@@ -60,5 +61,5 @@ window.PPC = {
         { cod: "TDS303", nome: "Projeto Integrador 2", ch: "133 h", temas: "Git/GitHub, banco e DAO/ORM, front-end acessível, back-end com CRUD, testes e apresentação pública.", p: ["projeto-integrador"] }] }
     ] }
   ],
-  complementares: ["pynetsec", "ardunet-lab", "fundamentos-de-sistemas-de-informacao", "mapas-mentais", "cloud-devops-containers", "governanca-gestao-projetos-ti", "lgpd-ti-publica-contratacoes", "ia-tecnologias-emergentes", "algoritmos-logica-python", "laboratorio-3d", "recursos-de-aula", "blocklypy"]
+  complementares: ["pynetsec", "ardunet-lab", "fundamentos-de-sistemas-de-informacao", "mapas-mentais", "cloud-devops-containers", "governanca-gestao-projetos-ti", "lgpd-ti-publica-contratacoes", "ia-tecnologias-emergentes", "algoritmos-logica-python", "laboratorio-3d", "eletronica-basica", "recursos-de-aula", "blocklypy"]
 };
