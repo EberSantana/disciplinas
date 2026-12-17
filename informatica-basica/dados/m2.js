@@ -118,8 +118,26 @@ FSI.modulo({
   }
  ],
  "lab": {
-  "intro": "Você é o técnico da loja: diagnostique os computadores dos clientes.",
+  "intro": "Você é o técnico da loja: monte um computador em 3D peça por peça, explore as peças, classifique os periféricos e depois diagnostique os computadores dos clientes.",
   "sims": [
+   {
+    "tipo": "pc3d-montar",
+    "titulo": "Bancada 3D: monte um computador",
+    "instr": "Comece no <b>modo guiado</b>: escolha a peça na bandeja, gire a cena para ver melhor e toque no lugar verde onde ela encaixa. Cada passo explica o que a peça faz e o cuidado na montagem. Depois tente o <b>modo desafio</b>, sem dicas.",
+    "cfg": {}
+   },
+   {
+    "tipo": "pc3d-pecas",
+    "titulo": "Raio-X 3D: as peças por dentro",
+    "instr": "Toque em cada peça para ver o nome, a função e uma analogia. Use a <b>vista explodida</b> para separar as peças e faça o <b>quiz</b>.",
+    "cfg": {}
+   },
+   {
+    "tipo": "perif3d",
+    "titulo": "Mesa 3D: entrada, saída ou os dois?",
+    "instr": "Toque em cada periférico da mesa e classifique. Pense no caminho da informação: ela <b>entra</b> no computador, <b>sai</b> dele ou faz os dois?",
+    "cfg": {}
+   },
    {
     "tipo": "cenarios",
     "titulo": "Assistência técnica",
@@ -216,6 +234,31 @@ FSI.modulo({
    }
   ],
   "missoes": [
+   {
+    "id": "m3d1",
+    "t": "Monte o computador em 3D (modo guiado)",
+    "ev": "pc3d:montado"
+   },
+   {
+    "id": "m3d2",
+    "t": "Monte o computador no modo desafio",
+    "ev": "pc3d:desafio"
+   },
+   {
+    "id": "m3d3",
+    "t": "Monte no modo desafio sem nenhum erro",
+    "ev": "pc3d:desafio-perfeito"
+   },
+   {
+    "id": "m3d4",
+    "t": "Acerte o quiz das peças 3D de primeira",
+    "ev": "pecas3d:perfeito"
+   },
+   {
+    "id": "m3d5",
+    "t": "Classifique os 12 periféricos da mesa 3D",
+    "ev": "perif3d:ok"
+   },
    {
     "id": "m1",
     "t": "Resolva 3 diagnósticos",

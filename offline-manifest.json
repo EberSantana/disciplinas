@@ -144,8 +144,8 @@
   {
    "id": "informatica-basica",
    "nome": "Informática Básica",
-   "versao": "83be8aed31",
-   "bytes": 16508616,
+   "versao": "8d2cee65a9",
+   "bytes": 17293021,
    "arquivos": [
     "informatica-basica/ambiente-interativo.html",
     "informatica-basica/apostila.html",
@@ -183,6 +183,7 @@
     "informatica-basica/hq/pagina-7.jpg",
     "informatica-basica/hq/pagina-8.jpg",
     "informatica-basica/hq/pagina-9.jpg",
+    "informatica-basica/img/lab3d-pc.jpg",
     "informatica-basica/index.html",
     "informatica-basica/metodo-office-visual.html",
     "informatica-basica/modulo-1.html",
@@ -194,6 +195,7 @@
     "informatica-basica/modulo-7.html",
     "informatica-basica/modulo-8.html",
     "informatica-basica/modulo-9.html",
+    "informatica-basica/pc3d.js",
     "informatica-basica/simulado.html",
     "informatica-basica/trilha-windows-11.html",
     "informatica-basica/trilha.html",
@@ -301,7 +303,9 @@
     "office-visual-img/p097.webp",
     "office-visual-img/p098.webp",
     "office-visual-img/p099.webp",
-    "office-visual-img/p100.webp"
+    "office-visual-img/p100.webp",
+    "vendor/three-LICENSE.txt",
+    "vendor/three.module.min.js"
    ],
    "externos": [
     "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap",
