@@ -29,8 +29,8 @@
   {
    "id": "redes-de-computadores",
    "nome": "Redes de Computadores",
-   "versao": "0de0f9113f",
-   "bytes": 1662585,
+   "versao": "e8d1506454",
+   "bytes": 1690056,
    "arquivos": [
     "redes-de-computadores/atividades.html",
     "redes-de-computadores/console-de-estudo.html",
@@ -52,6 +52,7 @@
     "redes-de-computadores/simulado.html",
     "redes-de-computadores/subnetting-na-pratica.html",
     "redes-de-computadores/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -70,8 +71,8 @@
   {
    "id": "projeto-de-redes",
    "nome": "Projeto de Redes",
-   "versao": "63f9bb5e47",
-   "bytes": 1285810,
+   "versao": "78bdca4dc2",
+   "bytes": 1313281,
    "arquivos": [
     "projeto-de-redes/atividades.html",
     "projeto-de-redes/dados/m1.js",
@@ -89,6 +90,7 @@
     "projeto-de-redes/simulado.html",
     "projeto-de-redes/tema-portal.css",
     "projeto-de-redes/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -104,8 +106,8 @@
   {
    "id": "seguranca-da-informacao",
    "nome": "Segurança da Informação",
-   "versao": "63cc84f143",
-   "bytes": 1598903,
+   "versao": "d9473bc54d",
+   "bytes": 1626374,
    "arquivos": [
     "seguranca-da-informacao/console-de-estudo.html",
     "seguranca-da-informacao/dados/m1.js",
@@ -131,6 +133,7 @@
     "seguranca-da-informacao/modulo-9.html",
     "seguranca-da-informacao/simulado.html",
     "seguranca-da-informacao/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -147,8 +150,8 @@
   {
    "id": "informatica-basica",
    "nome": "Informática Básica",
-   "versao": "d818b896a1",
-   "bytes": 17293072,
+   "versao": "62d43d6500",
+   "bytes": 17407405,
    "arquivos": [
     "informatica-basica/ambiente-interativo.html",
     "informatica-basica/apostila.html",
@@ -186,6 +189,7 @@
     "informatica-basica/hq/pagina-7.jpg",
     "informatica-basica/hq/pagina-8.jpg",
     "informatica-basica/hq/pagina-9.jpg",
+    "informatica-basica/img/digitacao.jpg",
     "informatica-basica/img/lab3d-pc.jpg",
     "informatica-basica/index.html",
     "informatica-basica/metodo-office-visual.html",
@@ -201,6 +205,7 @@
     "informatica-basica/simulado.html",
     "informatica-basica/trilha-windows-11.html",
     "informatica-basica/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -321,8 +326,8 @@
   {
    "id": "engenharia-de-software",
    "nome": "Engenharia de Software",
-   "versao": "8689325a7c",
-   "bytes": 2048084,
+   "versao": "361619cb76",
+   "bytes": 2075555,
    "arquivos": [
     "engenharia-de-software/apostila-engenharia-de-requisitos.html",
     "engenharia-de-software/apostila-engenharia-de-software-1.html",
@@ -346,6 +351,7 @@
     "engenharia-de-software/roteiro-processo-de-software.html",
     "engenharia-de-software/simulado.html",
     "engenharia-de-software/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -361,8 +367,8 @@
   {
    "id": "projeto-integrador",
    "nome": "Projeto Integrador",
-   "versao": "b6756082ea",
-   "bytes": 11423560,
+   "versao": "5d7c6a22d8",
+   "bytes": 11451031,
    "arquivos": [
     "projeto-integrador/dados/m1.js",
     "projeto-integrador/dados/m2.js",
@@ -397,6 +403,7 @@
     "projeto-integrador/simulado.html",
     "projeto-integrador/storyline.html",
     "projeto-integrador/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -412,8 +419,8 @@
   {
    "id": "construcao-de-sites-1",
    "nome": "Construção de Sites 1",
-   "versao": "0d2f38e3fa",
-   "bytes": 1623923,
+   "versao": "d639e2a9d0",
+   "bytes": 1651394,
    "arquivos": [
     "construcao-de-sites-1/apostila.html",
     "construcao-de-sites-1/dados/m1.js",
@@ -432,6 +439,7 @@
     "construcao-de-sites-1/modulo-6.html",
     "construcao-de-sites-1/simulado.html",
     "construcao-de-sites-1/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -446,8 +454,8 @@
   {
    "id": "programacao-1",
    "nome": "Programação 1",
-   "versao": "22723e109e",
-   "bytes": 1257309,
+   "versao": "51bddfc059",
+   "bytes": 1284780,
    "arquivos": [
     "programacao-1/dados/m1.js",
     "programacao-1/dados/m2.js",
@@ -468,6 +476,7 @@
     "programacao-1/modulo-7.html",
     "programacao-1/modulo-8.html",
     "programacao-1/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -482,8 +491,8 @@
   {
    "id": "programacao-web",
    "nome": "Programação Web",
-   "versao": "fc60c73ebf",
-   "bytes": 1298015,
+   "versao": "5566589382",
+   "bytes": 1325486,
    "arquivos": [
     "programacao-web/dados/m1.js",
     "programacao-web/dados/m2.js",
@@ -504,6 +513,7 @@
     "programacao-web/modulo-7.html",
     "programacao-web/modulo-8.html",
     "programacao-web/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -518,8 +528,8 @@
   {
    "id": "cloud-devops-containers",
    "nome": "Cloud, DevOps e Containers",
-   "versao": "4eb2fae60c",
-   "bytes": 1249680,
+   "versao": "00e88d1aed",
+   "bytes": 1277151,
    "arquivos": [
     "cloud-devops-containers/dados/m1.js",
     "cloud-devops-containers/dados/m2.js",
@@ -536,6 +546,7 @@
     "cloud-devops-containers/modulo-5.html",
     "cloud-devops-containers/modulo-6.html",
     "cloud-devops-containers/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -550,8 +561,8 @@
   {
    "id": "governanca-gestao-projetos-ti",
    "nome": "Governança, Gestão e Projetos de TI",
-   "versao": "fac746bcc3",
-   "bytes": 1248530,
+   "versao": "c1d42605cb",
+   "bytes": 1276001,
    "arquivos": [
     "governanca-gestao-projetos-ti/dados/m1.js",
     "governanca-gestao-projetos-ti/dados/m2.js",
@@ -568,6 +579,7 @@
     "governanca-gestao-projetos-ti/modulo-5.html",
     "governanca-gestao-projetos-ti/modulo-6.html",
     "governanca-gestao-projetos-ti/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -582,8 +594,8 @@
   {
    "id": "lgpd-ti-publica-contratacoes",
    "nome": "LGPD, TI Pública e Contratações",
-   "versao": "39da7c3a2b",
-   "bytes": 1264017,
+   "versao": "fbcf1af2fd",
+   "bytes": 1291488,
    "arquivos": [
     "lgpd-ti-publica-contratacoes/dados/m1.js",
     "lgpd-ti-publica-contratacoes/dados/m2.js",
@@ -600,6 +612,7 @@
     "lgpd-ti-publica-contratacoes/modulo-5.html",
     "lgpd-ti-publica-contratacoes/modulo-6.html",
     "lgpd-ti-publica-contratacoes/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -614,8 +627,8 @@
   {
    "id": "ia-tecnologias-emergentes",
    "nome": "IA e Tecnologias Emergentes",
-   "versao": "ca7b49b3c1",
-   "bytes": 1258540,
+   "versao": "08e3850440",
+   "bytes": 1286011,
    "arquivos": [
     "ia-tecnologias-emergentes/dados/m1.js",
     "ia-tecnologias-emergentes/dados/m2.js",
@@ -632,6 +645,7 @@
     "ia-tecnologias-emergentes/modulo-5.html",
     "ia-tecnologias-emergentes/modulo-6.html",
     "ia-tecnologias-emergentes/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -646,8 +660,8 @@
   {
    "id": "algoritmos-logica-python",
    "nome": "Algoritmos e Lógica com Python",
-   "versao": "cf95fde90a",
-   "bytes": 1347698,
+   "versao": "97b1338c29",
+   "bytes": 1375169,
    "arquivos": [
     "algoritmos-logica-python/dados/m1.js",
     "algoritmos-logica-python/dados/m10.js",
@@ -672,6 +686,7 @@
     "algoritmos-logica-python/modulo-8.html",
     "algoritmos-logica-python/modulo-9.html",
     "algoritmos-logica-python/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -686,8 +701,8 @@
   {
    "id": "banco-de-dados",
    "nome": "Banco de Dados",
-   "versao": "fbc168abb0",
-   "bytes": 2760447,
+   "versao": "2d0e9a584a",
+   "bytes": 2787918,
    "arquivos": [
     "banco-de-dados/apostila.html",
     "banco-de-dados/console-de-estudo.html",
@@ -721,6 +736,7 @@
     "banco-de-dados/modulo-9.html",
     "banco-de-dados/simulado.html",
     "banco-de-dados/trilha.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -736,8 +752,8 @@
   {
    "id": "fundamentos-de-sistemas-de-informacao",
    "nome": "Fundamentos para Sistemas de Informação",
-   "versao": "b79530f652",
-   "bytes": 1303031,
+   "versao": "321cf22e15",
+   "bytes": 1330502,
    "arquivos": [
     "fundamentos-de-sistemas-de-informacao/dados/m1.js",
     "fundamentos-de-sistemas-de-informacao/dados/m2.js",
@@ -754,6 +770,7 @@
     "fundamentos-de-sistemas-de-informacao/modulo-5.html",
     "fundamentos-de-sistemas-de-informacao/modulo-6.html",
     "fundamentos-de-sistemas-de-informacao/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -768,8 +785,8 @@
   {
    "id": "sistemas-operacionais",
    "nome": "Fundamentos de Sistemas Operacionais",
-   "versao": "e13fa2a352",
-   "bytes": 1327313,
+   "versao": "8b3ce569b8",
+   "bytes": 1354784,
    "arquivos": [
     "sistemas-operacionais/dados/m1.js",
     "sistemas-operacionais/dados/m2.js",
@@ -790,6 +807,7 @@
     "sistemas-operacionais/modulo-7.html",
     "sistemas-operacionais/modulo-8.html",
     "sistemas-operacionais/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -804,8 +822,8 @@
   {
    "id": "organizacao-de-computadores",
    "nome": "Organização de Computadores",
-   "versao": "96b9b3d477",
-   "bytes": 1924760,
+   "versao": "d10010b8cf",
+   "bytes": 1952231,
    "arquivos": [
     "organizacao-de-computadores/dados/m1.js",
     "organizacao-de-computadores/dados/m2.js",
@@ -820,6 +838,7 @@
     "organizacao-de-computadores/modulo-4.html",
     "organizacao-de-computadores/modulo-5.html",
     "organizacao-de-computadores/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -836,8 +855,8 @@
   {
    "id": "mapas-mentais",
    "nome": "Mapas Mentais de TI",
-   "versao": "e308e3b4f5",
-   "bytes": 1263861,
+   "versao": "8ba19e7a4a",
+   "bytes": 1291332,
    "arquivos": [
     "mapas-mentais/dados/m1.js",
     "mapas-mentais/dados/m2.js",
@@ -860,6 +879,7 @@
     "mapas-mentais/modulo-8.html",
     "mapas-mentais/modulo-9.html",
     "mapas-mentais/simulado.html",
+    "motor-interativo/digitacao.js",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
@@ -904,8 +924,8 @@
   {
    "id": "laboratorios",
    "nome": "Laboratórios",
-   "versao": "da7f004cf8",
-   "bytes": 10560,
+   "versao": "551de6a1a1",
+   "bytes": 11000,
    "arquivos": [
     "laboratorios/index.html"
    ],
