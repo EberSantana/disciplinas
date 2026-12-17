@@ -69,8 +69,14 @@ FSI.modulo({
  ],
  "visuais": [],
  "lab": {
-  "intro": "Treine os atalhos de verdade: clique na área tracejada e pressione as teclas pedidas.",
+  "intro": "Aprenda a digitar com os dez dedos no curso de digitação (16 lições, do ASDF às frases com acentos) e depois treine os atalhos de verdade.",
   "sims": [
+   {
+    "tipo": "digitacao",
+    "titulo": "Curso de digitação: teclado ABNT2",
+    "instr": "Comece pela <b>lição 1</b>. Clique na área do texto e digite olhando para a tela, não para o teclado. O teclado colorido mostra o <b>dedo certo</b> de cada tecla. Cada lição pede <b>90% de precisão</b> para liberar a próxima; no fim, faça o <b>teste de 1 minuto</b>.",
+    "cfg": {}
+   },
    {
     "tipo": "atalhos",
     "titulo": "Treino de atalhos",
@@ -123,6 +129,36 @@ FSI.modulo({
    }
   ],
   "missoes": [
+   {
+    "id": "d1",
+    "t": "Conclua a linha base (lições 1 a 3)",
+    "ev": "dig:base"
+   },
+   {
+    "id": "d2",
+    "t": "Conclua 8 lições de digitação",
+    "ev": "dig:feitas:8"
+   },
+   {
+    "id": "d3",
+    "t": "Conclua as 16 lições de digitação",
+    "ev": "dig:todas"
+   },
+   {
+    "id": "d4",
+    "t": "Faça o teste de 1 minuto",
+    "ev": "dig:teste"
+   },
+   {
+    "id": "d5",
+    "t": "Atinja 20 PPM no teste, com 90% de precisão",
+    "ev": "dig:ppm20"
+   },
+   {
+    "id": "d6",
+    "t": "Atinja 30 PPM no teste, com 90% de precisão",
+    "ev": "dig:ppm30"
+   },
    {
     "id": "m1",
     "t": "Acerte 5 atalhos",
