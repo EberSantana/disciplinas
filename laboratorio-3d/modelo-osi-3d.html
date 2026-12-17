@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-a11y-cores>
+<head>
+<meta charset="utf-8">
+<script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo OSI em 3D</title>
+<meta name="description" content="As 7 camadas do modelo OSI em 3D: clique em cada camada, veja o encapsulamento e teste-se no quiz.">
+<meta name="claude:search" content="Laboratório 3D interativo do modelo OSI com as sete camadas empilhadas em dois computadores ligados por um cabo. O aluno gira a cena, clica em cada camada para ver o que ela faz, para que serve, a PDU e os campos do cabeçalho, e assiste a um pacote sendo encapsulado na descida e desencapsulado na subida. Inclui tabela-resumo e quiz de classificação de protocolos por camada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEF2F0,#0F171D);--pn:light-dark(#ffffff,#16222B);--ink:light-dark(#16261C,#E4ECEF);--mut:light-dark(#5B6871,#8699A4);--ln:light-dark(#D5DDDA,#2A3A45);--red:light-dark(#1F5135,#6BAA68);--l7:#e0457b;--l6:#e9a23b;--l5:#9b5de5;--l4:#e5484d;--l3:#2fbf71;--l2:#3b82f6;--l1:#14b8a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../aparencia.js"></script>
+<script src="../barra-hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1F5135">
+<script src="../offline.js" defer></script>
+</head>
+<body>
+
+<style>
+header{background:#16261C;color:#fff;padding:22px 0 18px}
+header .back{display:inline-block;color:#7FBF7A;text-decoration:none;font-size:15px;margin-bottom:10px}header .back:hover{text-decoration:underline}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{margin:8px 0 0;color:#B8C6CD;max-width:70ch}
+header b{color:#fff}
+</style>
+<header><div class="w">
+<a class="back" href="./">← Laboratório 3D</a> · <a class="back" href="../redes-de-computadores/">Redes de Computadores</a>
+<h1>O pacote desce sete camadas, atravessa o cabo e sobe sete</h1>
+<p>Gire a cena com o mouse ou o dedo, <b>clique em qualquer camada</b> para estudar o que ela faz, e aperte <b>Play</b> para ver o encapsulamento acontecer passo a passo.</p>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;padding:16px 0}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#0e1114;border-radius:14px;overflow:hidden;min-height:460px;height:62vh;max-height:640px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;top:12px;font:600 13px "Source Sans 3",sans-serif;color:#cfd6dc;background:#0009;padding:4px 10px;border-radius:20px;pointer-events:none}
+#msg3d{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6dc;padding:20px;text-align:center}
+.ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{background:#ffffffee;color:#0b0d0f;border:0}
+.ctl #play{background:var(--red);color:#fff;min-width:96px}
+.ctl label{color:#cfd6dc;font-size:13px;display:flex;gap:6px;align-items:center;margin-left:auto}
+.ctl select{font:16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;padding:0 8px}
+.side{background:var(--pn);border-radius:14px;padding:18px;border:1px solid var(--ln);display:flex;flex-direction:column;gap:12px}
+.pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pick button{padding:0;font-size:14px;color:#fff;border:0;opacity:.55}
+.pick button[aria-pressed=true]{opacity:1;outline:3px solid var(--ink);outline-offset:1px}
+.side h2{font-size:clamp(26px,3vw,34px)}
+.side .num{font:600 14px "Source Sans 3",sans-serif;color:var(--mut)}
+.pdu{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-weight:600;font-size:14px}
+.side h3{font-size:15px;margin-top:2px;color:var(--mut);font-family:"Source Sans 3",sans-serif;font-weight:600}
+.side p{margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips span{font-size:13px;padding:3px 9px;border-radius:6px;border:1px solid var(--ln)}
+.hdr{font:500 13px/1.5 "JetBrains Mono",monospace;background:light-dark(#eef1f3,#15181b);border-radius:8px;padding:8px 10px;margin-top:4px}
+.ana{border-left:4px solid var(--red);padding-left:10px}
+</style>
+<main class="w">
+<section class="lab">
+ <div class="stage">
+  <canvas id="cv" aria-label="Cena 3D com duas pilhas OSI ligadas por um cabo"></canvas>
+  <div id="msg3d">Carregando a cena 3D…</div>
+  <span class="tag" style="left:12px">Remetente</span>
+  <span class="tag" style="right:12px">Destinatário</span>
+  <div class="ctl">
+   <button id="prev" aria-label="Passo anterior">◀</button>
+   <button id="play">▶ Play</button>
+   <button id="next" aria-label="Próximo passo">▶|</button>
+   <button id="reset">Reiniciar</button>
+   <label>Velocidade <select id="spd"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.8">Rápida</option></select></label>
+  </div>
+ </div>
+ <aside class="side" id="side">
+  <div class="pick" id="pick"></div>
+  <div><div class="num" id="sNum"></div><h2 id="sName"></h2></div>
+  <div><span class="pdu" id="sPdu"></span></div>
+  <div><h3>O que acontece aqui</h3><p id="sDo"></p></div>
+  <div><h3>Pra que serve</h3><p id="sWhy"></p></div>
+  <div><h3>O que leva no pacote (cabeçalho)</h3><div class="hdr" id="sHdr"></div></div>
+  <div><h3>Protocolos e exemplos</h3><div class="chips" id="sPro"></div></div>
+  <div><h3>Equipamentos</h3><p id="sDev"></p></div>
+  <p class="ana" id="sAna"></p>
+ </aside>
+</section>
+</main>
+
+<style>
+.enc{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:28px}
+.enc h2{font-size:clamp(24px,3vw,32px)}
+#stepTxt{margin:8px 0 12px;font-size:17px;max-width:80ch}
+.bar{display:flex;gap:4px;min-width:640px}
+.bar div{border-radius:8px;padding:8px 10px;color:#fff;font:500 12px/1.35 "JetBrains Mono",monospace;transition:transform .3s,opacity .3s}
+.bar div b{display:block;font:700 13px "Source Sans 3",sans-serif}
+.bar .data{background:light-dark(#0b0d0f,#eef1f3);color:var(--bg);flex:1}
+.bar .hot{outline:3px solid var(--ink);transform:translateY(-4px)}
+.bits{font:500 13px "JetBrains Mono",monospace;color:var(--l1);word-break:break-all;margin-top:8px}
+.prog{display:flex;gap:3px;margin-top:12px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--ln)}
+.prog i.on{background:var(--red)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+<section class="w">
+ <div class="enc">
+  <h2>Encapsulamento ao vivo</h2>
+  <p id="stepTxt"></p>
+  <div class="scroll"><div class="bar" id="bar"></div></div>
+  <div class="bits" id="bits"></div>
+  <div class="prog" id="prog"></div>
+  <p class="note">Endereços, portas e IDs são exemplos didáticos.</p>
+ </div>
+</section>
+
+<style>
+.sum{background:#16261C;color:#eef1f3;padding:34px 0}
+.sum h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #30363c;vertical-align:top}
+th{color:#a7b0b8;font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sum .note{color:#a7b0b8}
+</style>
+<section class="sum"><div class="w">
+ <h2>Resumo para o caderno</h2>
+ <table class="stack"><thead><tr><th>Camada</th><th>PDU</th><th>Endereço / identificador</th><th>Equipamento típico</th><th>Função em uma frase</th></tr></thead><tbody id="tb"></tbody></table>
+ <p class="note">No modelo TCP/IP usado na Internet, as camadas 5, 6 e 7 viram uma só (Aplicação) e as camadas 1 e 2 viram Acesso à Rede.</p>
+</div></section>
+
+<style>
+.quiz{padding:34px 0 40px}
+.quiz h2{font-size:clamp(26px,3.4vw,40px)}
+.qbox{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-top:14px;max-width:820px}
+#qItem{font:700 clamp(28px,4vw,42px) "Barlow Condensed","Arial Narrow",sans-serif;margin:6px 0 14px}
+.qbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.qbtn button{color:#fff;border:0}
+#qFb{min-height:52px;margin:14px 0 0;font-size:16px}
+#qFb.ok{color:var(--l3)}#qFb.no{color:var(--red)}
+.qtop{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;flex-wrap:wrap;gap:8px}
+#qNext{margin-top:10px;background:var(--ink);color:var(--bg);border:0}
+footer{border-top:1px solid var(--ln);padding:18px 0 28px;color:var(--mut);font-size:14px}
+</style>
+<section class="w quiz">
+ <h2>Desafio: em que camada mora?</h2>
+ <p>Dez itens por rodada. Tente primeiro e só depois veja a explicação.</p>
+ <div class="qbox">
+  <div class="qtop"><span id="qPos"></span><span id="qScore"></span></div>
+  <div id="qItem"></div>
+  <div class="qbtn" id="qBtns"></div>
+  <p id="qFb" aria-live="polite"></p>
+  <button id="qNext" hidden>Próximo</button>
+ </div>
+</section>
+<footer class="w">Prof. Eber Santana · IFS Campus Tobias Barreto · Mapeamento de protocolos baseado no infográfico “OSI Model Mapping”.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const L={
+7:{n:'Aplicação',c:'#e0457b',pdu:'Dados (mensagem)',addr:'Nome/URL (ex.: ifs.edu.br)',dev:'Computadores, servidores, proxy, firewall de aplicação (WAF)',
+ do:'É a porta de entrada da rede para os programas. O navegador, o e-mail ou o app de mensagens monta a mensagem usando as regras de um protocolo de aplicação.',
+ why:'Oferece serviços de rede ao usuário: navegar, enviar e-mail, transferir arquivos, resolver nomes (DNS), receber IP automático (DHCP).',
+ hdr:'GET /aulas HTTP/1.1<br>Host: ifs.edu.br<br>User-Agent: Chrome',
+ pro:['HTTP','HTTPS','HTTP/3','SMTP','IMAP','POP3','FTP','DNS','DHCP','LDAP','SNMP','SMB'],
+ ana:'Analogia: você escreve a carta.',one:'Serviços de rede para os programas do usuário.'},
+6:{n:'Apresentação',c:'#e9a23b',pdu:'Dados',addr:'—',dev:'Feita por software nos hosts',
+ do:'Traduz, formata, comprime e criptografa os dados para que os dois lados entendam a mesma coisa, mesmo usando sistemas diferentes.',
+ why:'Garante a sintaxe comum: codificação de texto (ASCII, UTF-8), formatos de imagem (JPEG, PNG), anexos (MIME) e sigilo com criptografia.',
+ hdr:'Codificação: UTF-8<br>Compressão: gzip<br>Cifra: AES-GCM (TLS)',
+ pro:['ASCII','UTF-8','JPEG','PNG','MIME','Criptografia (TLS)','gzip'],
+ ana:'Analogia: traduzir a carta para o idioma de quem vai ler e lacrar o envelope com cadeado.',one:'Traduz, comprime e criptografa.'},
+5:{n:'Sessão',c:'#9b5de5',pdu:'Dados',addr:'ID de sessão',dev:'Feita por software nos hosts',
+ do:'Abre, mantém, sincroniza e encerra o diálogo entre duas aplicações. Cria pontos de verificação para retomar uma transferência interrompida.',
+ why:'Organiza a conversa: quem fala e quando (simplex, half-duplex, full-duplex) e evita recomeçar do zero se a conexão cair.',
+ hdr:'ID da sessão: 0x4F2A<br>Checkpoint: bloco 12<br>Modo: full-duplex',
+ pro:['Abertura de sessão','Controle de diálogo','Gerência de sessão','Sincronização','RPC','NetBIOS'],
+ ana:'Analogia: o telefonema — “alô”, a conversa e o “tchau”.',one:'Abre, controla e encerra o diálogo.'},
+4:{n:'Transporte',c:'#e5484d',pdu:'Segmento (TCP) / Datagrama (UDP)',addr:'Porta (ex.: 443)',dev:'Firewall stateful, balanceador de carga L4',
+ do:'Quebra os dados em segmentos, numera cada um e entrega ao processo certo pela porta. O TCP confirma recebimento e reenvia perdas; o UDP prioriza rapidez.',
+ why:'Comunicação fim a fim entre processos com controle de fluxo, ordem e confiabilidade (TCP) ou baixa latência (UDP: vídeo, jogos, DNS).',
+ hdr:'Porta origem: 52344 → destino: 443<br>Seq: 1001 · Ack: 5001<br>Flags: PSH, ACK · Janela: 64240<br>Checksum',
+ pro:['TCP','UDP','SCTP','DCCP','QUIC (sobre UDP)'],
+ ana:'Analogia: a transportadora que numera as caixas e pede assinatura na entrega.',one:'Entrega fim a fim entre processos (portas).'},
+3:{n:'Rede',c:'#2fbf71',pdu:'Pacote',addr:'Endereço IP',dev:'Roteador, switch camada 3',
+ do:'Coloca os endereços IP de origem e destino e escolhe o melhor caminho entre redes diferentes (roteamento), salto a salto.',
+ why:'Permite que redes distintas se comuniquem: é o que faz a Internet ser uma “rede de redes”.',
+ hdr:'IP origem: 192.168.0.10<br>IP destino: 200.17.141.5<br>TTL: 64 · Protocolo: 6 (TCP)<br>Versão: 4 · Checksum',
+ pro:['IPv4','IPv6','ICMP (ping)','OSPF','BGP','IPsec','GRE'],
+ ana:'Analogia: o endereço com CEP; os Correios decidem a rota entre cidades.',one:'Endereçamento lógico e roteamento.'},
+2:{n:'Enlace de Dados',c:'#3b82f6',pdu:'Quadro (frame)',addr:'Endereço MAC',dev:'Switch, bridge, placa de rede, ponto de acesso Wi-Fi',
+ do:'Monta o quadro com os endereços MAC do próximo salto, controla o acesso ao meio e confere erros com o FCS (CRC) no final do quadro.',
+ why:'Entrega confiável entre vizinhos no mesmo enlace (mesma rede local). Divide-se em LLC e MAC.',
+ hdr:'MAC destino: 00:1A:2B:3C:4D:5E<br>MAC origem: AA:BB:CC:11:22:33<br>EtherType: 0x0800 (IPv4) · VLAN 10<br>… dados … | FCS (CRC-32)',
+ pro:['Ethernet 802.3','Wi-Fi 802.11','PPP','VLAN 802.1Q','ARP','MAC'],
+ ana:'Analogia: o carteiro do bairro, que entrega de porta em porta.',one:'Quadros entre vizinhos, endereço MAC e detecção de erro.'},
+1:{n:'Física',c:'#14b8a6',pdu:'Bits',addr:'—',dev:'Cabos, conectores RJ-45, hub, repetidor, transceptor, modem',
+ do:'Transforma os bits em sinais: pulsos elétricos no cobre, luz na fibra, ondas no rádio. Define conectores, pinagem, tensões e taxa de transmissão.',
+ why:'É o meio que de fato carrega a informação de um equipamento ao outro.',
+ hdr:'Sem cabeçalho: só 0 e 1<br>Preâmbulo 10101010… + delimitador',
+ pro:['Fibra óptica','Cobre (par trançado)','Coaxial','Rádio','Infravermelho'],
+ ana:'Analogia: a estrada e o caminhão.',one:'Transmite bits como sinais no meio físico.'}};
+
+const SH={7:['HTTP','GET /aulas · Host: ifs.edu.br'],6:['TLS / UTF-8','cifrado AES-GCM'],5:['Sessão','ID 0x4F2A'],4:['TCP','52344 → 443 · Seq 1001'],3:['IP','192.168.0.10 → 200.17.141.5 · TTL 64'],2:['Ethernet','AA:BB:…:33 → 00:1A:…:5E']};
+
+/* passos: tx 7..1, cabo, rx 1..7, entregue */
+const ST=[];for(let l=7;l>=1;l--)ST.push({s:'tx',l});ST.push({s:'wire',l:1});for(let l=1;l<=7;l++)ST.push({s:'rx',l});ST.push({s:'done',l:7});
+
+const $=i=>document.getElementById(i);
+let sel=7,step=0,playing=false,timer=null;
+let PG={v:{},anim:0,best:0};try{PG=Object.assign(PG,JSON.parse(localStorage.getItem('osi3d.prog')||'{}'))}catch(e){}
+function pgSave(){try{localStorage.setItem('osi3d.prog',JSON.stringify(PG))}catch(e){}window.progressoMudou?.()}
+window.PROGRESSO_ID='modelo-osi-3d-v1';
+window.PROGRESSO_DADOS=()=>{const v=Object.keys(PG.v).length;return{feitas:v+(PG.anim?1:0)+(PG.best>=7?1:0),total:9,pontos:v*5+(PG.anim?15:0)+PG.best*10,detalhe:{camadas:v,animacao:PG.anim,quiz:PG.best}}};
+
+/* seletor de camadas */
+$('pick').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}" aria-label="Camada ${k} ${L[k].n}">L${k}</button>`).join('');
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.l)});
+
+function select(k){
+ sel=k;const d=L[k];
+ document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===k));
+ $('sNum').textContent='Camada '+k;$('sName').textContent=d.n;$('sName').style.color=d.c;
+ $('sPdu').textContent='PDU: '+d.pdu;$('sPdu').style.background=d.c;
+ $('sDo').textContent=d.do;$('sWhy').textContent=d.why;$('sHdr').innerHTML=d.hdr;
+ $('sPro').innerHTML=d.pro.map(p=>`<span style="border-color:${d.c}">${p}</span>`).join('');
+ $('sDev').textContent=d.dev;$('sAna').textContent=d.ana;
+ if(window.__hl)window.__hl(k);
+ if(!PG.v[k]){PG.v[k]=1;pgSave()}
+ save();
+}
+
+/* tabela */
+$('tb').innerHTML=[7,6,5,4,3,2,1].map(k=>{const d=L[k];return `<tr><td><span class="dot" style="background:${d.c}"></span>L${k} ${d.n}</td><td>${d.pdu}</td><td>${d.addr}</td><td>${d.dev}</td><td>${d.one}</td></tr>`}).join('');
+
+/* faixa de encapsulamento */
+$('prog').innerHTML=ST.map(()=>'<i></i>').join('');
+function renderStep(){
+ const st=ST[step],l=st.l;let txt='';
+ const hs=[];for(let k=2;k<=7;k++)if(k>=Math.max(l,2)&&st.s!=='done')hs.push(k);
+ if(st.s==='tx')txt=l===1?'<b>L1 Física (remetente):</b> o quadro inteiro vira uma sequência de bits e é convertido em sinal elétrico, luz ou rádio.':`<b>L${l} ${L[l].n} (remetente):</b> ${l===7?'o programa cria os dados e':'recebe a PDU da camada de cima e'} adiciona o seu cabeçalho${l===2?' e o trailer FCS no final':''}. A PDU agora é: <b>${L[l].pdu}</b>.`;
+ else if(st.s==='wire')txt='<b>No meio físico:</b> os bits viajam pelo cabo, fibra ou ar até o destinatário. Switches e roteadores no caminho só “abrem” até a camada 2 ou 3.';
+ else if(st.s==='rx')txt=l===1?'<b>L1 Física (destinatário):</b> os sinais voltam a ser bits e são remontados no quadro.':`<b>L${l} ${L[l].n} (destinatário):</b> lê o cabeçalho da sua camada, faz o seu trabalho e o remove antes de entregar para cima.`;
+ else txt='<b>Entregue!</b> A aplicação do destinatário recebe os dados originais, sem nenhum cabeçalho. É o desencapsulamento completo.';
+ $('stepTxt').innerHTML=txt;
+ const hot=(st.s==='tx'||st.s==='rx')&&l>=2?l:0;
+ let h=hs.map(k=>`<div style="background:${L[k].c}" class="${k===hot?'hot':''}"><b>${SH[k][0]}</b>${SH[k][1]}</div>`).join('');
+ h+='<div class="data"><b>Dados</b>“Olá, turma!”</div>';
+ if(hs.includes(2))h+=`<div style="background:${L[2].c}" class="${hot===2?'hot':''}"><b>FCS</b>CRC-32</div>`;
+ $('bar').innerHTML=h;
+ $('bits').textContent=(l===1&&st.s!=='done')?'01000101 00000000 00000000 00111100 10101100 00010000 11000000 10101000 00000000 00001010 … (tudo vira bits)':'';
+ document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=step));
+}
+function go(n){step=(n+ST.length)%ST.length;renderStep();select(ST[step].l);if(window.__mv)window.__mv(step)}
+function tick(){go(step+1);if(step===ST.length-1){stop();if(!PG.anim){PG.anim=1;pgSave()}}}
+function play(){if(step===ST.length-1)go(0);playing=true;$('play').textContent='❚❚ Pausar';timer=setInterval(tick,2600/+$('spd').value)}
+function stop(){playing=false;$('play').textContent='▶ Play';clearInterval(timer)}
+$('play').onclick=()=>playing?stop():play();
+$('next').onclick=()=>{stop();go(step+1)};
+$('prev').onclick=()=>{stop();go(step-1)};
+$('reset').onclick=()=>{stop();go(0)};
+$('spd').onchange=()=>{if(playing){stop();play()}};
+
+/* quiz */
+const Q=[['SMTP',7],['IMAP',7],['POP3',7],['HTTP',7],['FTP',7],['DNS',7],['DHCP',7],['SNMP',7],['LDAP',7],['SMB',7],['ASCII',6],['UTF-8',6],['JPEG',6],['PNG',6],['MIME',6],['Criptografia',6],['Controle de diálogo',5],['Sincronização (checkpoints)',5],['Abertura e encerramento de sessão',5],['TCP',4],['UDP',4],['SCTP',4],['Porta 443',4],['Segmento',4],['IPv4',3],['IPv6',3],['ICMP (ping)',3],['OSPF',3],['IPsec',3],['Roteador',3],['TTL',3],['Pacote',3],['Ethernet',2],['PPP',2],['VLAN',2],['Endereço MAC',2],['Switch',2],['FCS / CRC',2],['Quadro (frame)',2],['Fibra óptica',1],['Cabo de cobre',1],['Rádio',1],['Hub',1],['Infravermelho',1]];
+let qs=[],qi=0,qok=0,answered=false;
+$('qBtns').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}">L${k} ${L[k].n}</button>`).join('');
+function newRound(){qs=[...Q].sort(()=>Math.random()-.5).slice(0,10);qi=0;qok=0;showQ()}
+function showQ(){answered=false;$('qItem').textContent=qs[qi][0];$('qPos').textContent=`Item ${qi+1} de 10`;$('qScore').textContent=`Acertos: ${qok}`;$('qFb').textContent='';$('qFb').className='';$('qNext').hidden=true}
+$('qBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;
+ const k=+b.dataset.l,r=qs[qi][1],ok=k===r;if(ok)qok++;
+ $('qFb').className=ok?'ok':'no';
+ $('qFb').textContent=(ok?'Correto! ':'Ainda não. ')+`${qs[qi][0]} pertence à L${r} ${L[r].n}: ${L[r].one}`;
+ $('qScore').textContent=`Acertos: ${qok}`;$('qNext').hidden=false;if(qi===9&&qok>PG.best){PG.best=qok;pgSave()}$('qNext').textContent=qi===9?`Fim: ${qok}/10 — nova rodada`:'Próximo';$('qNext').focus()});
+$('qNext').onclick=()=>{if(qi===9)newRound();else{qi++;showQ()}};
+newRound();
+
+/* estado */
+function save(){window.claude?.hot?.snapshot?.(()=>({step,sel}))}
+function start(d){go(d.step|0);if(d.sel)select(d.sel)}
+
+/* cena 3D */
+function init3D(){
+ if(!window.THREE){$('msg3d').textContent='Não foi possível carregar o 3D. Use os botões das camadas ao lado.';return}
+ const cv=$('cv'),stage=cv.parentElement;
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new THREE.Scene();S.background=new THREE.Color('#0e1114');
+ const C=new THREE.PerspectiveCamera(42,1,.1,200);
+ S.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,12,10);S.add(dl);
+ const X=3.4,H=.78,G=.18,Y=k=>(k-1)*(H+G);
+ const grid=new THREE.GridHelper(20,20,0x2a3036,0x1c2126);grid.position.y=-1.3;S.add(grid);
+ function label(t,c){const cn=document.createElement('canvas');cn.width=512;cn.height=128;const g=cn.getContext('2d');g.fillStyle=c;g.fillRect(0,0,512,128);g.fillStyle='#fff';let fs=58;do{g.font='700 '+fs+'px "Barlow Condensed", "Arial Narrow", sans-serif';fs-=2}while(g.measureText(t).width>460&&fs>30);g.textBaseline='middle';g.fillText(t,26,66);const tx=new THREE.CanvasTexture(cn);tx.anisotropy=4;return tx}
+ const boxes=[];
+ [-X,X].forEach((x,si)=>{for(let k=1;k<=7;k++){
+  const col=new THREE.Color(L[k].c);
+  const m=()=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.1,transparent:true,opacity:1});
+  const fr=new THREE.MeshStandardMaterial({map:label('L'+k+' '+L[k].n,L[k].c),roughness:.5,transparent:true,opacity:1});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(2.9,H,1.6),[m(),m(),m(),m(),fr,m()]);
+  b.position.set(x,Y(k),0);b.userData={k,base:b.position.clone()};S.add(b);boxes.push(b);
+ }});
+ /* cabo */
+ const cm=new THREE.MeshStandardMaterial({color:0x14b8a6,emissive:0x0a4f48});
+ const pts=[new THREE.Vector3(-X,-.4,0),new THREE.Vector3(-X,-1,0),new THREE.Vector3(X,-1,0),new THREE.Vector3(X,-.4,0)];
+ const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.05);
+ S.add(new THREE.Mesh(new THREE.TubeGeometry(curve,60,.07,10,false),cm));
+ /* bits no cabo */
+ const bitG=new THREE.SphereGeometry(.07,8,8),bits=[];
+ for(let i=0;i<34;i++){const b=new THREE.Mesh(bitG,new THREE.MeshBasicMaterial({color:i%2?0xffffff:0x14b8a6}));b.userData.t=i/34;b.visible=false;S.add(b);bits.push(b)}
+ /* pacote */
+ const P=new THREE.Group();S.add(P);
+ const core=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x333333}));P.add(core);
+ const shells={};for(let k=2;k<=7;k++){const s=.3+(8-k)*.11;const g=new THREE.BoxGeometry(s,s,s);
+  const sh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:L[k].c,transparent:true,opacity:.22,depthWrite:false}));
+  sh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:L[k].c})));P.add(sh);shells[k]=sh}
+ const ZF=1.55;let from=new THREE.Vector3(),to=new THREE.Vector3(),t0=0,dur=700,wire=false,wt=0;
+ function posFor(st){if(st.s==='wire')return new THREE.Vector3(0,-1,0);const x=st.s==='tx'?-X:X;return new THREE.Vector3(x,Y(st.l),ZF)}
+ P.position.copy(posFor(ST[0]));
+ window.__mv=i=>{const st=ST[i];from.copy(P.position);to.copy(posFor(st));t0=performance.now();dur=st.s==='wire'?1200:650;
+  wire=st.s==='wire';if(wire)wt=performance.now();
+  for(let k=2;k<=7;k++)shells[k].visible=st.s!=='done'&&k>=Math.max(st.l,2);
+  bits.forEach(b=>b.visible=wire||st.l===1&&st.s!=='done')};
+ window.__hl=k=>{boxes.forEach(b=>{const on=b.userData.k===k;
+  b.material.forEach(m=>{m.opacity=on?1:.38;if(m.emissive)m.emissive.set(on?0x222222:0x000000)});
+  b.userData.tz=on?.45:0})};
+ /* controles */
+ let O=null;if(THREE.OrbitControls){O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.target.set(0,2.6,0);O.minDistance=6;O.maxDistance=30;O.maxPolarAngle=Math.PI*.55}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function fit(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;const d=w/h<1?21:w/h<1.3?16:13.5;C.position.set(2.2,6,d);C.updateProjectionMatrix();if(O){O.target.set(0,2.6,0);O.update()}else C.lookAt(0,2.6,0)}
+ const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+ /* clique */
+ const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+ cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();
+  mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,C);
+  const hit=rc.intersectObjects(boxes)[0];if(hit){stop();select(hit.object.userData.k)}});
+ $('msg3d').remove();
+ const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+ function loop(now){requestAnimationFrame(loop);
+  const t=Math.min(1,(now-t0)/dur),e=ease(t);
+  if(wire){const p=curve.getPoint(e);P.position.set(p.x,p.y+.35,p.z+.4)}else P.position.lerpVectors(from,to,e);
+  if(!reduce){P.rotation.y+=.012;P.rotation.x=Math.sin(now/900)*.15}
+  boxes.forEach(b=>{b.position.z+=((b.userData.tz||0)-b.position.z)*.12});
+  bits.forEach(b=>{if(!b.visible)return;b.userData.t=(b.userData.t+.006*(+$('spd').value))%1;const p=curve.getPoint(b.userData.t);b.position.set(p.x,p.y+.12,p.z)});
+  if(O)O.update();R.render(S,C)}
+ requestAnimationFrame(loop);
+ window.__mv(step);window.__hl(sel);
+}
+const boot=d=>{init3D();start(d||{})};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script src="../config.js"></script>
+<script src="../progresso-turma.js"></script>
+<script src="../acessibilidade.js" defer></script>
+</body>
+</html>
