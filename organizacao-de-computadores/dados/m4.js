@@ -38,8 +38,11 @@ FSI.modulo({
       { t: "USB", d: "Periféricos; de poucos MB/s (USB 2.0) a GB/s (USB 3.x/4).", ex: "Pen drive, mouse" }] }
   ],
   lab: {
-    intro: "Monte um computador de verdade, na ordem certa e com segurança, e depois atenda os chamados da assistência técnica. Por fim, dimensione a fonte de um PC gamer.",
+    intro: "Monte um computador em 3D, na ordem certa e com segurança, explore as peças e os periféricos, revise os passos e depois atenda os chamados da assistência técnica. Por fim, dimensione a fonte de um PC gamer.",
     sims: [
+      { tipo: "pc3d-montar", titulo: "Bancada 3D: monte o computador", instr: "Monte o computador em 3D: escolha a peça na bandeja e toque no lugar verde onde ela encaixa. Comece no <b>modo guiado</b> e depois tente o <b>modo desafio</b>, sem dicas, decidindo a ordem.", cfg: {} },
+      { tipo: "pc3d-pecas", titulo: "Raio-X 3D: as peças por dentro", instr: "Toque em cada peça para ver a função, use a <b>vista explodida</b> e faça o <b>quiz</b>.", cfg: {} },
+      { tipo: "perif3d", titulo: "Mesa 3D: dispositivos de entrada e saída", instr: "Toque em cada periférico e classifique: a informação <b>entra</b> no computador, <b>sai</b> dele ou faz os dois?", cfg: {} },
       { tipo: "linha", id: "lab-mont", titulo: "Bancada de montagem: ponha os passos em ordem", instr: "Percorra os passos e depois resolva o desafio de ordenar.", ordenar: true, passos: [
         { t: "Segurança", d: "Desligar da tomada, pulseira antiestática e superfície isolante." },
         { t: "CPU no soquete", d: "Alinhar a marcação e travar sem forçar." },
@@ -57,6 +60,10 @@ FSI.modulo({
         { t: "O computador da secretaria nunca foi limpo em 4 anos e está cheio de poeira.", ops: [["Fazer manutenção preventiva: limpeza, verificação de temperatura e backup", true, "Prevenir é mais barato que consertar."], ["Esperar quebrar para chamar o técnico", false, "Isso é manutenção corretiva, mais cara."], ["Lavar as peças com água", false, "Danifica os componentes."]] }] } }
     ],
     missoes: [
+      { id: "m3d1", t: "Monte o computador em 3D", ev: "pc3d:montado" },
+      { id: "m3d2", t: "Monte no modo desafio sem nenhum erro", ev: "pc3d:desafio-perfeito" },
+      { id: "m3d3", t: "Acerte o quiz das peças 3D de primeira", ev: "pecas3d:perfeito" },
+      { id: "m3d4", t: "Classifique os 12 periféricos da mesa 3D", ev: "perif3d:ok" },
       { id: "m1", t: "Percorra todos os passos da montagem", ev: "vis:lab-mont" },
       { id: "m2", t: "Ponha a montagem na ordem certa", ev: "ord:lab-mont" },
       { id: "m3", t: "Resolva 3 chamados corretamente", ev: "ass:acertos:3" },

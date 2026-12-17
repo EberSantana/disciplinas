@@ -1,4 +1,4 @@
-/* Laboratório 3D de hardware · Informática Básica · Prof. Eber Santana (@prof.ebersantana)
+/* Laboratório 3D de hardware (Informática Básica e Organização de Computadores) · Prof. Eber Santana (@prof.ebersantana)
  * Simuladores do motor interativo (FSI.sim):
  *   pc3d-montar  monte um computador peça por peça (modo guiado ou desafio)
  *   pc3d-pecas   explore as peças, veja a vista explodida e faça o quiz
