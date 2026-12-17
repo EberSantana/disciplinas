@@ -29,8 +29,8 @@
   {
    "id": "redes-de-computadores",
    "nome": "Redes de Computadores",
-   "versao": "817471c673",
-   "bytes": 1597664,
+   "versao": "0de0f9113f",
+   "bytes": 1662585,
    "arquivos": [
     "redes-de-computadores/atividades.html",
     "redes-de-computadores/console-de-estudo.html",
@@ -55,6 +55,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -69,8 +70,8 @@
   {
    "id": "projeto-de-redes",
    "nome": "Projeto de Redes",
-   "versao": "c9a4405387",
-   "bytes": 1220889,
+   "versao": "63f9bb5e47",
+   "bytes": 1285810,
    "arquivos": [
     "projeto-de-redes/atividades.html",
     "projeto-de-redes/dados/m1.js",
@@ -91,6 +92,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -102,8 +104,8 @@
   {
    "id": "seguranca-da-informacao",
    "nome": "Segurança da Informação",
-   "versao": "f87ee968e0",
-   "bytes": 1533982,
+   "versao": "63cc84f143",
+   "bytes": 1598903,
    "arquivos": [
     "seguranca-da-informacao/console-de-estudo.html",
     "seguranca-da-informacao/dados/m1.js",
@@ -132,6 +134,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -144,8 +147,8 @@
   {
    "id": "informatica-basica",
    "nome": "Informática Básica",
-   "versao": "8d2cee65a9",
-   "bytes": 17293021,
+   "versao": "d818b896a1",
+   "bytes": 17293072,
    "arquivos": [
     "informatica-basica/ambiente-interativo.html",
     "informatica-basica/apostila.html",
@@ -195,13 +198,13 @@
     "informatica-basica/modulo-7.html",
     "informatica-basica/modulo-8.html",
     "informatica-basica/modulo-9.html",
-    "informatica-basica/pc3d.js",
     "informatica-basica/simulado.html",
     "informatica-basica/trilha-windows-11.html",
     "informatica-basica/trilha.html",
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm",
     "office-visual-img/p001.webp",
@@ -318,8 +321,8 @@
   {
    "id": "engenharia-de-software",
    "nome": "Engenharia de Software",
-   "versao": "301b229858",
-   "bytes": 1983163,
+   "versao": "8689325a7c",
+   "bytes": 2048084,
    "arquivos": [
     "engenharia-de-software/apostila-engenharia-de-requisitos.html",
     "engenharia-de-software/apostila-engenharia-de-software-1.html",
@@ -346,6 +349,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -357,8 +361,8 @@
   {
    "id": "projeto-integrador",
    "nome": "Projeto Integrador",
-   "versao": "e2a852f422",
-   "bytes": 11358639,
+   "versao": "b6756082ea",
+   "bytes": 11423560,
    "arquivos": [
     "projeto-integrador/dados/m1.js",
     "projeto-integrador/dados/m2.js",
@@ -396,6 +400,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -407,8 +412,8 @@
   {
    "id": "construcao-de-sites-1",
    "nome": "Construção de Sites 1",
-   "versao": "259bf91701",
-   "bytes": 1559002,
+   "versao": "0d2f38e3fa",
+   "bytes": 1623923,
    "arquivos": [
     "construcao-de-sites-1/apostila.html",
     "construcao-de-sites-1/dados/m1.js",
@@ -430,6 +435,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -440,8 +446,8 @@
   {
    "id": "programacao-1",
    "nome": "Programação 1",
-   "versao": "f8a0c2f4ce",
-   "bytes": 1192388,
+   "versao": "22723e109e",
+   "bytes": 1257309,
    "arquivos": [
     "programacao-1/dados/m1.js",
     "programacao-1/dados/m2.js",
@@ -465,6 +471,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -475,8 +482,8 @@
   {
    "id": "programacao-web",
    "nome": "Programação Web",
-   "versao": "2f1aecc18e",
-   "bytes": 1233094,
+   "versao": "fc60c73ebf",
+   "bytes": 1298015,
    "arquivos": [
     "programacao-web/dados/m1.js",
     "programacao-web/dados/m2.js",
@@ -500,6 +507,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -510,8 +518,8 @@
   {
    "id": "cloud-devops-containers",
    "nome": "Cloud, DevOps e Containers",
-   "versao": "edc48ae9cc",
-   "bytes": 1184759,
+   "versao": "4eb2fae60c",
+   "bytes": 1249680,
    "arquivos": [
     "cloud-devops-containers/dados/m1.js",
     "cloud-devops-containers/dados/m2.js",
@@ -531,6 +539,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -541,8 +550,8 @@
   {
    "id": "governanca-gestao-projetos-ti",
    "nome": "Governança, Gestão e Projetos de TI",
-   "versao": "4199c0aa81",
-   "bytes": 1183609,
+   "versao": "fac746bcc3",
+   "bytes": 1248530,
    "arquivos": [
     "governanca-gestao-projetos-ti/dados/m1.js",
     "governanca-gestao-projetos-ti/dados/m2.js",
@@ -562,6 +571,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -572,8 +582,8 @@
   {
    "id": "lgpd-ti-publica-contratacoes",
    "nome": "LGPD, TI Pública e Contratações",
-   "versao": "faea189b10",
-   "bytes": 1199096,
+   "versao": "39da7c3a2b",
+   "bytes": 1264017,
    "arquivos": [
     "lgpd-ti-publica-contratacoes/dados/m1.js",
     "lgpd-ti-publica-contratacoes/dados/m2.js",
@@ -593,6 +603,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -603,8 +614,8 @@
   {
    "id": "ia-tecnologias-emergentes",
    "nome": "IA e Tecnologias Emergentes",
-   "versao": "11d314692a",
-   "bytes": 1193619,
+   "versao": "ca7b49b3c1",
+   "bytes": 1258540,
    "arquivos": [
     "ia-tecnologias-emergentes/dados/m1.js",
     "ia-tecnologias-emergentes/dados/m2.js",
@@ -624,6 +635,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -634,8 +646,8 @@
   {
    "id": "algoritmos-logica-python",
    "nome": "Algoritmos e Lógica com Python",
-   "versao": "145cf7eb67",
-   "bytes": 1282777,
+   "versao": "cf95fde90a",
+   "bytes": 1347698,
    "arquivos": [
     "algoritmos-logica-python/dados/m1.js",
     "algoritmos-logica-python/dados/m10.js",
@@ -663,6 +675,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -673,8 +686,8 @@
   {
    "id": "banco-de-dados",
    "nome": "Banco de Dados",
-   "versao": "be29798637",
-   "bytes": 2695526,
+   "versao": "fbc168abb0",
+   "bytes": 2760447,
    "arquivos": [
     "banco-de-dados/apostila.html",
     "banco-de-dados/console-de-estudo.html",
@@ -711,6 +724,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -722,8 +736,8 @@
   {
    "id": "fundamentos-de-sistemas-de-informacao",
    "nome": "Fundamentos para Sistemas de Informação",
-   "versao": "269d76a55c",
-   "bytes": 1238110,
+   "versao": "b79530f652",
+   "bytes": 1303031,
    "arquivos": [
     "fundamentos-de-sistemas-de-informacao/dados/m1.js",
     "fundamentos-de-sistemas-de-informacao/dados/m2.js",
@@ -743,6 +757,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -753,8 +768,8 @@
   {
    "id": "sistemas-operacionais",
    "nome": "Fundamentos de Sistemas Operacionais",
-   "versao": "afd2164045",
-   "bytes": 1262392,
+   "versao": "e13fa2a352",
+   "bytes": 1327313,
    "arquivos": [
     "sistemas-operacionais/dados/m1.js",
     "sistemas-operacionais/dados/m2.js",
@@ -778,6 +793,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
@@ -788,8 +804,8 @@
   {
    "id": "organizacao-de-computadores",
    "nome": "Organização de Computadores",
-   "versao": "4f701955ba",
-   "bytes": 1165797,
+   "versao": "96b9b3d477",
+   "bytes": 1924760,
    "arquivos": [
     "organizacao-de-computadores/dados/m1.js",
     "organizacao-de-computadores/dados/m2.js",
@@ -807,8 +823,11 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
-    "motor-interativo/sql/sql-wasm.wasm"
+    "motor-interativo/sql/sql-wasm.wasm",
+    "vendor/three-LICENSE.txt",
+    "vendor/three.module.min.js"
    ],
    "externos": [
     "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
@@ -817,8 +836,8 @@
   {
    "id": "mapas-mentais",
    "nome": "Mapas Mentais de TI",
-   "versao": "fba8773ffb",
-   "bytes": 1198940,
+   "versao": "e308e3b4f5",
+   "bytes": 1263861,
    "arquivos": [
     "mapas-mentais/dados/m1.js",
     "mapas-mentais/dados/m2.js",
@@ -844,6 +863,7 @@
     "motor-interativo/labs.js",
     "motor-interativo/motor.css",
     "motor-interativo/motor.js",
+    "motor-interativo/pc3d.js",
     "motor-interativo/sql/sql-wasm.js",
     "motor-interativo/sql/sql-wasm.wasm"
    ],
