@@ -5,19 +5,19 @@
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modelo OSI em 3D</title>
-<meta name="description" content="As 7 camadas do modelo OSI em 3D: clique em cada camada, veja o encapsulamento e teste-se no quiz.">
-<meta name="claude:search" content="Laboratório 3D interativo do modelo OSI com as sete camadas empilhadas em dois computadores ligados por um cabo. O aluno gira a cena, clica em cada camada para ver o que ela faz, para que serve, a PDU e os campos do cabeçalho, e assiste a um pacote sendo encapsulado na descida e desencapsulado na subida. Inclui tabela-resumo e quiz de classificação de protocolos por camada.">
+<meta name="description" content="As 7 camadas do modelo OSI em 3D: um pacote sai do notebook, passa por switch e roteador e chega ao servidor.">
+<meta name="claude:search" content="Laboratório 3D realista do modelo OSI: um notebook envia uma requisição a um servidor passando por switch e roteador, e o pacote aparece como uma barra de cabeçalhos que cresce na descida pelas sete camadas e encolhe na subida. O aluno clica em cada camada para ver função, PDU e campos do cabeçalho, acompanha legendas passo a passo e faz um quiz de protocolos por camada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#EEF2F0,#0F171D);--pn:light-dark(#ffffff,#16222B);--ink:light-dark(#16261C,#E4ECEF);--mut:light-dark(#5B6871,#8699A4);--ln:light-dark(#D5DDDA,#2A3A45);--red:light-dark(#1F5135,#6BAA68);--l7:#e0457b;--l6:#e9a23b;--l5:#9b5de5;--l4:#e5484d;--l3:#2fbf71;--l2:#3b82f6;--l1:#14b8a6}
+:root{color-scheme:light dark;--bg:light-dark(#EEF2F0,#0F171D);--pn:light-dark(#ffffff,#16222B);--ink:light-dark(#16261C,#E4ECEF);--mut:light-dark(#5B6871,#8699A4);--ln:light-dark(#D5DDDA,#2A3A45);--acc:light-dark(#1F5135,#6BAA68);--hd:"Barlow Condensed","Arial Narrow",sans-serif;--tx:"Source Sans 3","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--tx);overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0}
 .w{max-width:1240px;margin:0 auto;padding:0 16px}
-button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button,select{font:600 15px var(--tx);min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #7FBF7A;outline-offset:2px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -34,56 +34,61 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 
 <style>
 header{background:#16261C;color:#fff;padding:22px 0 18px}
-header .back{display:inline-block;color:#7FBF7A;text-decoration:none;font-size:15px;margin-bottom:10px}header .back:hover{text-decoration:underline}
-header h1{font-size:clamp(30px,4.6vw,48px)}
-header p{margin:8px 0 0;color:#B8C6CD;max-width:70ch}
+header .back{display:inline-block;color:#7FBF7A;text-decoration:none;font-size:15px;margin-bottom:10px}
+header .back:hover{text-decoration:underline}
+header h1{font-size:clamp(32px,4.6vw,52px)}
+header p{margin:8px 0 0;color:#B8C6CD;max-width:72ch}
 header b{color:#fff}
 </style>
 <header><div class="w">
 <a class="back" href="./">← Laboratório 3D</a> · <a class="back" href="../redes-de-computadores/">Redes de Computadores</a>
-<h1>O pacote desce sete camadas, atravessa o cabo e sobe sete</h1>
-<p>Gire a cena com o mouse ou o dedo, <b>clique em qualquer camada</b> para estudar o que ela faz, e aperte <b>Play</b> para ver o encapsulamento acontecer passo a passo.</p>
+<h1>Uma requisição atravessa a rede, camada por camada</h1>
+<p>O notebook pede uma página ao servidor. Aperte <b>Play</b> e siga o pacote: ele ganha um cabeçalho a cada camada, vira bits no cabo, passa pelo <b>switch</b> e pelo <b>roteador</b> e é aberto no servidor. Clique em qualquer camada para estudá-la.</p>
 </div></header>
 
 <style>
-.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;padding:16px 0}
-@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#0e1114;border-radius:14px;overflow:hidden;min-height:460px;height:62vh;max-height:640px}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:16px 0}
+@media(max-width:960px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#0b1014;border-radius:14px;overflow:hidden;height:clamp(500px,70vh,720px)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.tag{position:absolute;top:12px;font:600 13px "Source Sans 3",sans-serif;color:#cfd6dc;background:#0009;padding:4px 10px;border-radius:20px;pointer-events:none}
 #msg3d{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6dc;padding:20px;text-align:center}
-.ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ctl button{background:#ffffffee;color:#0b0d0f;border:0}
-.ctl #play{background:var(--red);color:#fff;min-width:96px}
-.ctl label{color:#cfd6dc;font-size:13px;display:flex;gap:6px;align-items:center;margin-left:auto}
-.ctl select{font:16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;padding:0 8px}
+.cap{position:absolute;left:12px;top:12px;max-width:min(560px,calc(100% - 24px));background:rgba(8,13,17,.82);backdrop-filter:blur(6px);color:#E4ECEF;border-radius:10px;padding:10px 14px;border-left:5px solid #7FBF7A;pointer-events:none}
+.cap small{display:block;font:600 13px var(--tx);color:#9fb3bf}
+.cap p{margin:2px 0 0;font-size:16px;line-height:1.4}
+.cap b{color:#fff}
+.ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ctl button,.ctl select{background:rgba(240,244,246,.94);color:#0b1014;border:0}
+.ctl #play{background:#2f7d4f;color:#fff;min-width:100px}
+.ctl [aria-pressed=true]{background:#7FBF7A;color:#0b1014}
 .side{background:var(--pn);border-radius:14px;padding:18px;border:1px solid var(--ln);display:flex;flex-direction:column;gap:12px}
 .pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.pick button{padding:0;font-size:14px;color:#fff;border:0;opacity:.55}
+.pick button{padding:0;font-size:15px;color:#fff;border:0;opacity:.55}
 .pick button[aria-pressed=true]{opacity:1;outline:3px solid var(--ink);outline-offset:1px}
-.side h2{font-size:clamp(26px,3vw,34px)}
-.side .num{font:600 14px "Source Sans 3",sans-serif;color:var(--mut)}
-.pdu{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-weight:600;font-size:14px}
-.side h3{font-size:15px;margin-top:2px;color:var(--mut);font-family:"Source Sans 3",sans-serif;font-weight:600}
+.side h2{font-size:clamp(30px,3.2vw,40px)}
+.side .num{font:600 14px var(--tx);color:var(--mut)}
+.pdu{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-weight:700;font-size:14px}
+.side h3{font:700 15px var(--tx);color:var(--mut)}
 .side p{margin:2px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.chips span{font-size:13px;padding:3px 9px;border-radius:6px;border:1px solid var(--ln)}
-.hdr{font:500 13px/1.5 "JetBrains Mono",monospace;background:light-dark(#eef1f3,#15181b);border-radius:8px;padding:8px 10px;margin-top:4px}
-.ana{border-left:4px solid var(--red);padding-left:10px}
+.chips span{font-size:14px;padding:3px 9px;border-radius:6px;border:1px solid var(--ln)}
+.hdr{font:500 13px/1.55 "JetBrains Mono",monospace;background:light-dark(#eef2f0,#0f171d);border-radius:8px;padding:8px 10px;margin-top:4px}
+.ana{border-left:4px solid var(--acc);padding-left:10px}
 </style>
 <main class="w">
 <section class="lab">
- <div class="stage">
-  <canvas id="cv" aria-label="Cena 3D com duas pilhas OSI ligadas por um cabo"></canvas>
+ <div class="stage" id="stage">
+  <canvas id="cv" aria-label="Cena 3D: notebook, switch, roteador e servidor ligados por cabos, com as camadas OSI sobre cada equipamento"></canvas>
   <div id="msg3d">Carregando a cena 3D…</div>
-  <span class="tag" style="left:12px">Remetente</span>
-  <span class="tag" style="right:12px">Destinatário</span>
+  <div class="cap" id="cap"><small id="capW"></small><p id="capT"></p></div>
   <div class="ctl">
    <button id="prev" aria-label="Passo anterior">◀</button>
    <button id="play">▶ Play</button>
    <button id="next" aria-label="Próximo passo">▶|</button>
    <button id="reset">Reiniciar</button>
-   <label>Velocidade <select id="spd"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.8">Rápida</option></select></label>
+   <button id="follow" aria-pressed="true">Seguir pacote</button>
+   <button id="over">Visão geral</button>
+   <button id="fx" aria-pressed="true">Brilho</button>
+   <select id="spd" class="sp" aria-label="Velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.7">Rápida</option></select>
   </div>
  </div>
  <aside class="side" id="side">
@@ -102,23 +107,23 @@ header b{color:#fff}
 
 <style>
 .enc{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:28px}
-.enc h2{font-size:clamp(24px,3vw,32px)}
-#stepTxt{margin:8px 0 12px;font-size:17px;max-width:80ch}
-.bar{display:flex;gap:4px;min-width:640px}
-.bar div{border-radius:8px;padding:8px 10px;color:#fff;font:500 12px/1.35 "JetBrains Mono",monospace;transition:transform .3s,opacity .3s}
-.bar div b{display:block;font:700 13px "Source Sans 3",sans-serif}
-.bar .data{background:light-dark(#0b0d0f,#eef1f3);color:var(--bg);flex:1}
+.enc h2{font-size:clamp(26px,3vw,34px)}
+.enc .lead{margin:6px 0 12px;color:var(--mut)}
+.bar{display:flex;gap:4px;min-width:760px}
+.bar div{border-radius:8px;padding:8px 10px;color:#fff;font:500 12px/1.35 "JetBrains Mono",monospace;transition:transform .3s}
+.bar div b{display:block;font:700 14px var(--tx)}
+.bar .data{background:light-dark(#16261C,#E4ECEF);color:var(--bg);flex:1}
 .bar .hot{outline:3px solid var(--ink);transform:translateY(-4px)}
-.bits{font:500 13px "JetBrains Mono",monospace;color:var(--l1);word-break:break-all;margin-top:8px}
+.bits{font:500 13px "JetBrains Mono",monospace;color:#14b8a6;word-break:break-all;margin-top:8px;min-height:1em}
 .prog{display:flex;gap:3px;margin-top:12px}
 .prog i{flex:1;height:6px;border-radius:3px;background:var(--ln)}
-.prog i.on{background:var(--red)}
+.prog i.on{background:var(--acc)}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 </style>
 <section class="w">
  <div class="enc">
-  <h2>Encapsulamento ao vivo</h2>
-  <p id="stepTxt"></p>
+  <h2>O pacote no passo atual</h2>
+  <p class="lead">Da esquerda para a direita, na ordem em que os bytes saem pelo cabo.</p>
   <div class="scroll"><div class="bar" id="bar"></div></div>
   <div class="bits" id="bits"></div>
   <div class="prog" id="prog"></div>
@@ -127,30 +132,31 @@ header b{color:#fff}
 </section>
 
 <style>
-.sum{background:#16261C;color:#eef1f3;padding:34px 0}
-.sum h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:16px}
+.sum{background:#16261C;color:#E4ECEF;padding:34px 0}
+.sum h2{font-size:clamp(28px,3.4vw,42px);margin-bottom:16px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #30363c;vertical-align:top}
-th{color:#a7b0b8;font-weight:600}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #2A3A45;vertical-align:top}
+th{color:#9fb3bf;font-weight:600}
 td:first-child{font-weight:700;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.sum .note{color:#a7b0b8}
+.sum .note{color:#9fb3bf}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:#9fb3bf}}
 </style>
 <section class="sum"><div class="w">
  <h2>Resumo para o caderno</h2>
- <table class="stack"><thead><tr><th>Camada</th><th>PDU</th><th>Endereço / identificador</th><th>Equipamento típico</th><th>Função em uma frase</th></tr></thead><tbody id="tb"></tbody></table>
+ <table class="stack"><thead><tr><th>Camada</th><th>PDU</th><th>Endereço</th><th>Equipamento típico</th><th>Função em uma frase</th></tr></thead><tbody id="tb"></tbody></table>
  <p class="note">No modelo TCP/IP usado na Internet, as camadas 5, 6 e 7 viram uma só (Aplicação) e as camadas 1 e 2 viram Acesso à Rede.</p>
 </div></section>
 
 <style>
 .quiz{padding:34px 0 40px}
-.quiz h2{font-size:clamp(26px,3.4vw,40px)}
+.quiz h2{font-size:clamp(28px,3.4vw,42px)}
 .qbox{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-top:14px;max-width:820px}
-#qItem{font:700 clamp(28px,4vw,42px) "Barlow Condensed","Arial Narrow",sans-serif;margin:6px 0 14px}
-.qbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+#qItem{font:700 clamp(30px,4vw,44px) var(--hd);margin:6px 0 14px}
+.qbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .qbtn button{color:#fff;border:0}
-#qFb{min-height:52px;margin:14px 0 0;font-size:16px}
-#qFb.ok{color:var(--l3)}#qFb.no{color:var(--red)}
+#qFb{min-height:52px;margin:14px 0 0}
+#qFb.ok{color:#2f9e5f}#qFb.no{color:#d64545}
 .qtop{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;flex-wrap:wrap;gap:8px}
 #qNext{margin-top:10px;background:var(--ink);color:var(--bg);border:0}
 footer{border-top:1px solid var(--ln);padding:18px 0 28px;color:var(--mut);font-size:14px}
@@ -170,6 +176,13 @@ footer{border-top:1px solid var(--ln);padding:18px 0 28px;color:var(--mut);font-
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 {
 const L={
@@ -206,7 +219,7 @@ const L={
 2:{n:'Enlace de Dados',c:'#3b82f6',pdu:'Quadro (frame)',addr:'Endereço MAC',dev:'Switch, bridge, placa de rede, ponto de acesso Wi-Fi',
  do:'Monta o quadro com os endereços MAC do próximo salto, controla o acesso ao meio e confere erros com o FCS (CRC) no final do quadro.',
  why:'Entrega confiável entre vizinhos no mesmo enlace (mesma rede local). Divide-se em LLC e MAC.',
- hdr:'MAC destino: 00:1A:2B:3C:4D:5E<br>MAC origem: AA:BB:CC:11:22:33<br>EtherType: 0x0800 (IPv4) · VLAN 10<br>… dados … | FCS (CRC-32)',
+ hdr:'MAC destino: 00:1A:2B:3C:4D:01<br>MAC origem: AA:BB:CC:11:22:33<br>EtherType: 0x0800 (IPv4)<br>… dados … | FCS (CRC-32)',
  pro:['Ethernet 802.3','Wi-Fi 802.11','PPP','VLAN 802.1Q','ARP','MAC'],
  ana:'Analogia: o carteiro do bairro, que entrega de porta em porta.',one:'Quadros entre vizinhos, endereço MAC e detecção de erro.'},
 1:{n:'Física',c:'#14b8a6',pdu:'Bits',addr:'—',dev:'Cabos, conectores RJ-45, hub, repetidor, transceptor, modem',
@@ -216,10 +229,42 @@ const L={
  pro:['Fibra óptica','Cobre (par trançado)','Coaxial','Rádio','Infravermelho'],
  ana:'Analogia: a estrada e o caminhão.',one:'Transmite bits como sinais no meio físico.'}};
 
-const SH={7:['HTTP','GET /aulas · Host: ifs.edu.br'],6:['TLS / UTF-8','cifrado AES-GCM'],5:['Sessão','ID 0x4F2A'],4:['TCP','52344 → 443 · Seq 1001'],3:['IP','192.168.0.10 → 200.17.141.5 · TTL 64'],2:['Ethernet','AA:BB:…:33 → 00:1A:…:5E']};
-
-/* passos: tx 7..1, cabo, rx 1..7, entregue */
-const ST=[];for(let l=7;l>=1;l--)ST.push({s:'tx',l});ST.push({s:'wire',l:1});for(let l=1;l<=7;l++)ST.push({s:'rx',l});ST.push({s:'done',l:7});
+/* segmentos do pacote: camada, título, resumo (3D), detalhe (faixa) e largura */
+const HD={
+ app:{l:7,t:'HTTP',s:'GET /aulas',d:'GET /aulas HTTP/1.1 · Host: ifs.edu.br',w:1},
+ tls:{l:6,t:'TLS',s:'AES-GCM',d:'Registro TLS 1.3 · cifra AES-GCM · UTF-8',w:.9},
+ ses:{l:5,t:'Sessão',s:'ID 4F2A',d:'ID da sessão 0x4F2A',w:.9},
+ tcp:{l:4,t:'TCP',s:'52344 → 443',d:'Porta 52344 → 443 · Seq 1001 · PSH,ACK',w:1.05},
+ ip:{l:3,t:'IPv4',s:'TTL 64',d:'192.168.0.10 → 200.17.141.5 · TTL 64',w:1.05},
+ ip2:{l:3,t:'IPv4',s:'TTL 63',d:'192.168.0.10 → 200.17.141.5 · TTL 63',w:1.05},
+ eth:{l:2,t:'Ethernet',s:'PC → Roteador',d:'AA:BB:CC:11:22:33 → 00:1A:2B:3C:4D:01',w:1.15},
+ eth2:{l:2,t:'Ethernet',s:'Roteador → Servidor',d:'00:1A:2B:3C:4D:02 → 5C:26:0A:7F:10:EE',w:1.15},
+ fcs:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32',w:.6},
+ fcs2:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32 recalculado',w:.6},
+ data:{l:0,t:'Dados',s:'“Olá, turma!”',d:'“Olá, turma!”',w:1.3}};
+const F1=['eth','ip','tcp','ses','tls','app','data','fcs'],F2=['eth2','ip2','tcp','ses','tls','app','data','fcs2'];
+const ST=[
+ {at:'pc',l:7,pdu:['app','data'],hot:'app',c:'O navegador monta a requisição HTTP <b>GET /aulas</b>. É o dado da aplicação.'},
+ {at:'pc',l:6,pdu:['tls','app','data'],hot:'tls',c:'Apresentação: o conteúdo é cifrado com <b>TLS</b> e codificado em UTF-8.'},
+ {at:'pc',l:5,pdu:['ses','tls','app','data'],hot:'ses',c:'Sessão: o diálogo recebe um identificador (<b>ID 4F2A</b>) para manter a conversa organizada.'},
+ {at:'pc',l:4,pdu:['tcp','ses','tls','app','data'],hot:'tcp',c:'Transporte: o TCP adiciona as portas <b>52344 → 443</b>, a sequência e as flags. Agora é um <b>segmento</b>.'},
+ {at:'pc',l:3,pdu:['ip','tcp','ses','tls','app','data'],hot:'ip',c:'Rede: entra o cabeçalho IP com origem, destino <b>200.17.141.5</b> e TTL 64. Agora é um <b>pacote</b>.'},
+ {at:'pc',l:2,pdu:F1,hot:'eth',c:'Enlace: o quadro Ethernet leva o MAC do <b>roteador</b> (próximo salto) e o FCS no final. Agora é um <b>quadro</b>.'},
+ {at:'pc',l:1,pdu:F1,bits:1,c:'Física: o quadro vira uma sequência de <b>bits</b>, convertida em pulsos elétricos no par trançado.'},
+ {wire:0,pdu:F1,c:'Os pulsos elétricos percorrem o cabo até o <b>switch</b>.'},
+ {at:'sw',l:2,pdu:F1,hot:'eth',c:'O switch abre só até a camada 2: lê o <b>MAC de destino</b>, consulta a tabela MAC e encaminha pela porta certa. Nada é alterado.'},
+ {wire:1,pdu:F1,c:'Os bits seguem do switch até o <b>roteador</b>.'},
+ {at:'rt',l:3,pdu:['ip2','tcp','ses','tls','app','data'],hot:'ip2',c:'O roteador abre até a camada 3: descarta o quadro, lê o <b>IP de destino</b>, consulta a tabela de rotas e reduz o <b>TTL de 64 para 63</b>.'},
+ {at:'rt',l:2,pdu:F2,hot:'eth2',c:'Para o próximo salto, o roteador monta um <b>quadro novo</b> com outros MACs. O IP de origem e destino não muda.'},
+ {wire:2,pdu:F2,c:'Os bits atravessam o último enlace até o <b>servidor</b>.'},
+ {at:'sv',l:1,pdu:F2,bits:1,c:'No servidor, a camada Física converte os sinais em bits e remonta o quadro.'},
+ {at:'sv',l:2,pdu:['ip2','tcp','ses','tls','app','data'],c:'Enlace: o FCS confere (sem erros) e o MAC de destino é o do servidor. O cabeçalho Ethernet é removido.'},
+ {at:'sv',l:3,pdu:['tcp','ses','tls','app','data'],c:'Rede: o IP de destino é o do servidor. O cabeçalho IP é removido.'},
+ {at:'sv',l:4,pdu:['ses','tls','app','data'],c:'Transporte: a porta <b>443</b> aponta o servidor web. O TCP confirma o recebimento (ACK) e remove o cabeçalho.'},
+ {at:'sv',l:5,pdu:['tls','app','data'],c:'Sessão: os dados são associados à sessão 4F2A e o cabeçalho de sessão sai.'},
+ {at:'sv',l:6,pdu:['app','data'],c:'Apresentação: o TLS é decifrado e o texto volta a ser legível.'},
+ {at:'sv',l:7,pdu:['data'],c:'Aplicação: o servidor web recebe <b>GET /aulas</b> e prepara a resposta. Desencapsulamento completo!'}];
+const WHERE={pc:'Notebook (remetente)',sw:'Switch',rt:'Roteador',sv:'Servidor (destinatário)'};
 
 const $=i=>document.getElementById(i);
 let sel=7,step=0,playing=false,timer=null;
@@ -228,10 +273,9 @@ function pgSave(){try{localStorage.setItem('osi3d.prog',JSON.stringify(PG))}catc
 window.PROGRESSO_ID='modelo-osi-3d-v1';
 window.PROGRESSO_DADOS=()=>{const v=Object.keys(PG.v).length;return{feitas:v+(PG.anim?1:0)+(PG.best>=7?1:0),total:9,pontos:v*5+(PG.anim?15:0)+PG.best*10,detalhe:{camadas:v,animacao:PG.anim,quiz:PG.best}}};
 
-/* seletor de camadas */
+/* painel lateral */
 $('pick').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}" aria-label="Camada ${k} ${L[k].n}">L${k}</button>`).join('');
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.l)});
-
 function select(k){
  sel=k;const d=L[k];
  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===k));
@@ -244,36 +288,29 @@ function select(k){
  if(!PG.v[k]){PG.v[k]=1;pgSave()}
  save();
 }
-
-/* tabela */
 $('tb').innerHTML=[7,6,5,4,3,2,1].map(k=>{const d=L[k];return `<tr><td><span class="dot" style="background:${d.c}"></span>L${k} ${d.n}</td><td>${d.pdu}</td><td>${d.addr}</td><td>${d.dev}</td><td>${d.one}</td></tr>`}).join('');
+document.querySelectorAll('.stack tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=document.querySelector('.stack thead tr').cells[i].textContent));
 
-/* faixa de encapsulamento */
+/* passo a passo */
 $('prog').innerHTML=ST.map(()=>'<i></i>').join('');
 function renderStep(){
- const st=ST[step],l=st.l;let txt='';
- const hs=[];for(let k=2;k<=7;k++)if(k>=Math.max(l,2)&&st.s!=='done')hs.push(k);
- if(st.s==='tx')txt=l===1?'<b>L1 Física (remetente):</b> o quadro inteiro vira uma sequência de bits e é convertido em sinal elétrico, luz ou rádio.':`<b>L${l} ${L[l].n} (remetente):</b> ${l===7?'o programa cria os dados e':'recebe a PDU da camada de cima e'} adiciona o seu cabeçalho${l===2?' e o trailer FCS no final':''}. A PDU agora é: <b>${L[l].pdu}</b>.`;
- else if(st.s==='wire')txt='<b>No meio físico:</b> os bits viajam pelo cabo, fibra ou ar até o destinatário. Switches e roteadores no caminho só “abrem” até a camada 2 ou 3.';
- else if(st.s==='rx')txt=l===1?'<b>L1 Física (destinatário):</b> os sinais voltam a ser bits e são remontados no quadro.':`<b>L${l} ${L[l].n} (destinatário):</b> lê o cabeçalho da sua camada, faz o seu trabalho e o remove antes de entregar para cima.`;
- else txt='<b>Entregue!</b> A aplicação do destinatário recebe os dados originais, sem nenhum cabeçalho. É o desencapsulamento completo.';
- $('stepTxt').innerHTML=txt;
- const hot=(st.s==='tx'||st.s==='rx')&&l>=2?l:0;
- let h=hs.map(k=>`<div style="background:${L[k].c}" class="${k===hot?'hot':''}"><b>${SH[k][0]}</b>${SH[k][1]}</div>`).join('');
- h+='<div class="data"><b>Dados</b>“Olá, turma!”</div>';
- if(hs.includes(2))h+=`<div style="background:${L[2].c}" class="${hot===2?'hot':''}"><b>FCS</b>CRC-32</div>`;
- $('bar').innerHTML=h;
- $('bits').textContent=(l===1&&st.s!=='done')?'01000101 00000000 00000000 00111100 10101100 00010000 11000000 10101000 00000000 00001010 … (tudo vira bits)':'';
+ const st=ST[step];
+ $('capW').textContent=`Passo ${step+1} de ${ST.length} · `+(st.wire!=null?'No cabo · Camada 1 Física':`${WHERE[st.at]} · Camada ${st.l} ${L[st.l].n}`);
+ $('capT').innerHTML=st.c;
+ $('cap').style.borderLeftColor=st.wire!=null?L[1].c:L[st.l].c;
+ $('bar').innerHTML=st.pdu.map(k=>{const h=HD[k];return h.l?`<div style="background:${L[h.l].c}" class="${k===st.hot?'hot':''}"><b>${h.t}</b>${h.d}</div>`:`<div class="data"><b>Dados</b>${h.d}</div>`}).join('');
+ $('bits').textContent=(st.bits||st.wire!=null)?'10101010 10101011 00000000 00011010 00101011 00111100 01001101 00000001 10101010 10111011 … (preâmbulo + quadro em bits)':'';
  document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=step));
 }
-function go(n){step=(n+ST.length)%ST.length;renderStep();select(ST[step].l);if(window.__mv)window.__mv(step)}
-function tick(){go(step+1);if(step===ST.length-1){stop();if(!PG.anim){PG.anim=1;pgSave()}}}
-function play(){if(step===ST.length-1)go(0);playing=true;$('play').textContent='❚❚ Pausar';timer=setInterval(tick,2600/+$('spd').value)}
-function stop(){playing=false;$('play').textContent='▶ Play';clearInterval(timer)}
+const durOf=st=>(st.wire!=null?2300:st.at==='sw'||st.at==='rt'?3800:2700)/+$('spd').value;
+function go(n,jump){const prev=step;step=Math.max(0,Math.min(ST.length-1,n));renderStep();const st=ST[step];select(st.wire!=null?1:st.l);if(window.__mv)window.__mv(step,jump||Math.abs(step-prev)!==1);save()}
+function tick(){if(step>=ST.length-1){stop();return}go(step+1);if(step===ST.length-1){stop();if(!PG.anim){PG.anim=1;pgSave()}}else timer=setTimeout(tick,durOf(ST[step]))}
+function play(){if(step===ST.length-1)go(0,true);playing=true;$('play').textContent='❚❚ Pausar';timer=setTimeout(tick,durOf(ST[step]))}
+function stop(){playing=false;$('play').textContent='▶ Play';clearTimeout(timer)}
 $('play').onclick=()=>playing?stop():play();
 $('next').onclick=()=>{stop();go(step+1)};
 $('prev').onclick=()=>{stop();go(step-1)};
-$('reset').onclick=()=>{stop();go(0)};
+$('reset').onclick=()=>{stop();go(0,true)};
 $('spd').onchange=()=>{if(playing){stop();play()}};
 
 /* quiz */
@@ -286,81 +323,181 @@ $('qBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  const k=+b.dataset.l,r=qs[qi][1],ok=k===r;if(ok)qok++;
  $('qFb').className=ok?'ok':'no';
  $('qFb').textContent=(ok?'Correto! ':'Ainda não. ')+`${qs[qi][0]} pertence à L${r} ${L[r].n}: ${L[r].one}`;
- $('qScore').textContent=`Acertos: ${qok}`;$('qNext').hidden=false;if(qi===9&&qok>PG.best){PG.best=qok;pgSave()}$('qNext').textContent=qi===9?`Fim: ${qok}/10 — nova rodada`:'Próximo';$('qNext').focus()});
+ $('qScore').textContent=`Acertos: ${qok}`;$('qNext').hidden=false;if(qi===9&&qok>PG.best){PG.best=qok;pgSave()}
+ $('qNext').textContent=qi===9?`Fim: ${qok}/10 — nova rodada`:'Próximo';$('qNext').focus()});
 $('qNext').onclick=()=>{if(qi===9)newRound();else{qi++;showQ()}};
 newRound();
 
-/* estado */
 function save(){window.claude?.hot?.snapshot?.(()=>({step,sel}))}
-function start(d){go(d.step|0);if(d.sel)select(d.sel)}
 
-/* cena 3D */
+/* ================= cena 3D ================= */
 function init3D(){
  if(!window.THREE){$('msg3d').textContent='Não foi possível carregar o 3D. Use os botões das camadas ao lado.';return}
- const cv=$('cv'),stage=cv.parentElement;
- const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
- const S=new THREE.Scene();S.background=new THREE.Color('#0e1114');
- const C=new THREE.PerspectiveCamera(42,1,.1,200);
- S.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,12,10);S.add(dl);
- const X=3.4,H=.78,G=.18,Y=k=>(k-1)*(H+G);
- const grid=new THREE.GridHelper(20,20,0x2a3036,0x1c2126);grid.position.y=-1.3;S.add(grid);
- function label(t,c){const cn=document.createElement('canvas');cn.width=512;cn.height=128;const g=cn.getContext('2d');g.fillStyle=c;g.fillRect(0,0,512,128);g.fillStyle='#fff';let fs=58;do{g.font='700 '+fs+'px "Barlow Condensed", "Arial Narrow", sans-serif';fs-=2}while(g.measureText(t).width>460&&fs>30);g.textBaseline='middle';g.fillText(t,26,66);const tx=new THREE.CanvasTexture(cn);tx.anisotropy=4;return tx}
- const boxes=[];
- [-X,X].forEach((x,si)=>{for(let k=1;k<=7;k++){
-  const col=new THREE.Color(L[k].c);
-  const m=()=>new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.1,transparent:true,opacity:1});
-  const fr=new THREE.MeshStandardMaterial({map:label('L'+k+' '+L[k].n,L[k].c),roughness:.5,transparent:true,opacity:1});
-  const b=new THREE.Mesh(new THREE.BoxGeometry(2.9,H,1.6),[m(),m(),m(),m(),fr,m()]);
-  b.position.set(x,Y(k),0);b.userData={k,base:b.position.clone()};S.add(b);boxes.push(b);
- }});
- /* cabo */
- const cm=new THREE.MeshStandardMaterial({color:0x14b8a6,emissive:0x0a4f48});
- const pts=[new THREE.Vector3(-X,-.4,0),new THREE.Vector3(-X,-1,0),new THREE.Vector3(X,-1,0),new THREE.Vector3(X,-.4,0)];
- const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.05);
- S.add(new THREE.Mesh(new THREE.TubeGeometry(curve,60,.07,10,false),cm));
- /* bits no cabo */
- const bitG=new THREE.SphereGeometry(.07,8,8),bits=[];
- for(let i=0;i<34;i++){const b=new THREE.Mesh(bitG,new THREE.MeshBasicMaterial({color:i%2?0xffffff:0x14b8a6}));b.userData.t=i/34;b.visible=false;S.add(b);bits.push(b)}
+ const T=THREE,cv=$('cv'),stage=$('stage');
+ const FAM='"Barlow Condensed","Arial Narrow",sans-serif',TXF='"Source Sans 3",sans-serif';
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ 
+ const S=new T.Scene();S.background=new T.Color('#0b1014');S.fog=new T.Fog('#0b1014',26,62);
+ const C=new T.PerspectiveCamera(40,1,.1,200);C.position.set(0,7,25);
+ S.add(new T.HemisphereLight(0xbfdfff,0x0a0f12,.55));
+ const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(6,16,10);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+ Object.assign(sun.shadow.camera,{left:-16,right:16,top:12,bottom:-6,near:1,far:40});sun.shadow.bias=-.0005;S.add(sun);
+ const rim=new T.DirectionalLight(0x6bd3ff,.35);rim.position.set(-8,6,-10);S.add(rim);
+
+ /* utilidades */
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
+ const fit=(g,t,max,size,wt,fam)=>{let s=size;do{g.font=`${wt} ${s}px ${fam}`;s-=2}while(g.measureText(t).width>max&&s>12)};
+ const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.3},o||{}));
+ const box=(w,h,d,m,x,y,z,p)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+ const sprite=(a,b,sc)=>{const t=tex(640,150,(g,w,h)=>{g.fillStyle='rgba(10,16,20,.86)';rr(g,4,4,w-8,h-8,22);g.fill();g.strokeStyle='rgba(127,191,122,.7)';g.lineWidth=3;g.stroke();g.fillStyle='#fff';fit(g,a,w-40,58,700,FAM);g.fillText(a,24,66);g.fillStyle='#9fb3bf';fit(g,b,w-40,34,600,TXF);g.fillText(b,24,116)});
+  const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(3*sc,.7*sc,1);return s};
+
+ /* piso */
+ const floor=new T.Mesh(new T.PlaneGeometry(120,120),M('#0e161b',{roughness:.82,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+ const grid=new T.GridHelper(80,80,0x1f3a33,0x15232a);grid.position.y=.004;grid.material.transparent=true;grid.material.opacity=.45;S.add(grid);
+
+ /* equipamentos */
+ const DEV={pc:{x:-10,base:4.3},sw:{x:-3.4,base:2.05},rt:{x:3.4,base:2.25},sv:{x:10,base:4.3}};
+ const leds=[];const led=(c,x,y,z,p,dev)=>{const m=new T.MeshBasicMaterial({color:c,toneMapped:false});const b=new T.Mesh(new T.BoxGeometry(.07,.045,.02),m);b.position.set(x,y,z);p.add(b);leds.push({m,c:new T.Color(c),dev,ph:Math.random()*6});return b};
+ /* notebook */
+ {const g=new T.Group();g.position.x=DEV.pc.x;S.add(g);
+  const metal=M('#5d6670',{metalness:.75,roughness:.32});
+  box(2.7,.1,1.8,metal,0,.05,.15,g);box(2.3,.02,.85,M('#15191d',{roughness:.8}),0,.11,-.05,g);box(.9,.01,.45,M('#262c32',{roughness:.6}),0,.11,.6,g);
+  const lid=new T.Group();lid.position.set(0,.1,-.73);lid.rotation.x=-.24;g.add(lid);
+  box(2.7,1.7,.07,metal,0,.85,0,lid);
+  const scr=tex(768,480,(c,w,h)=>{c.fillStyle='#f4f6f8';c.fillRect(0,0,w,h);c.fillStyle='#dde3e8';c.fillRect(0,0,w,56);c.fillStyle='#fff';rr(c,90,12,w-120,32,16);c.fill();c.fillStyle='#2f7d4f';c.font='600 20px '+TXF;c.fillText('https://ifs.edu.br/aulas',108,35);['#e0457b','#e9a23b','#2fbf71'].forEach((k,i)=>{c.fillStyle=k;c.beginPath();c.arc(22+i*22,28,7,0,7);c.fill()});
+   c.fillStyle='#16261C';c.fillRect(0,56,w,90);c.fillStyle='#fff';c.font='700 40px '+FAM;c.fillText('Disciplinas · Aulas',30,116);
+   c.fillStyle='#cfd8dd';for(let i=0;i<5;i++){rr(c,30,170+i*56,w*.55,34,6);c.fill()}c.fillStyle='#7FBF7A';rr(c,w*.64,170,w*.3,260,10);c.fill()});
+  const sm=new T.Mesh(new T.PlaneGeometry(2.48,1.5),new T.MeshBasicMaterial({map:scr,color:0xb4b4b4}));sm.position.set(0,.86,.04);lid.add(sm);
+  led('#7CFC9A',1.2,.11,.98,g,'pc');}
+ /* switch */
+ {const g=new T.Group();g.position.x=DEV.sw.x;S.add(g);
+  box(3.3,.34,1.3,M('#1c2329',{metalness:.55,roughness:.4}),0,.17,0,g);box(3.5,.34,.04,M('#2a323a',{metalness:.6}),0,.17,.66,g);
+  for(let i=0;i<8;i++){const x=-1.35+i*.32;box(.22,.13,.03,M('#05080a',{roughness:.9}),x,.15,.69,g);led(i%3?'#36e07a':'#ffb020',x-.05,.27,.69,g,'sw');led('#36e07a',x+.05,.27,.69,g,'sw')}}
+ /* roteador */
+ {const g=new T.Group();g.position.x=DEV.rt.x;S.add(g);
+  box(2.4,.38,1.4,M('#e8ecef',{metalness:.1,roughness:.55}),0,.19,0,g);box(2.42,.06,1.42,M('#202830',{roughness:.5}),0,.41,0,g);
+  [-.85,0,.85].forEach((x,i)=>{const a=new T.Mesh(new T.CylinderGeometry(.045,.06,1.05,12),M('#1b2228',{roughness:.6}));a.position.set(x,.88,-.6);a.rotation.z=(i-1)*.18;a.castShadow=true;g.add(a)});
+  for(let i=0;i<6;i++)led(i===0?'#36e07a':'#3fb6ff',-.9+i*.3,.24,.71,g,'rt');}
+ /* servidor */
+ {const g=new T.Group();g.position.x=DEV.sv.x;S.add(g);
+  box(1.8,3.2,1.5,M('#141a1f',{metalness:.6,roughness:.38}),0,1.6,0,g);
+  const ft=tex(256,456,(c,w,h)=>{c.fillStyle='#1b232a';c.fillRect(0,0,w,h);for(let i=0;i<8;i++){const y=14+i*55;c.fillStyle='#0c1115';rr(c,12,y,w-24,44,5);c.fill();c.fillStyle='#2b353e';for(let j=0;j<4;j++){c.fillRect(24+j*48,y+10,36,24)}}});
+  const f=new T.Mesh(new T.PlaneGeometry(1.62,2.9),new T.MeshStandardMaterial({map:ft,roughness:.5,metalness:.4}));f.position.set(0,1.62,.76);g.add(f);
+  for(let i=0;i<8;i++){led('#36e07a',.68,.35+i*.36,.77,g,'sv');led('#3fb6ff',.58,.35+i*.36,.77,g,'sv')}}
+
+ /* rótulos */
+ [['pc','Notebook','192.168.0.10'],['sw','Switch','camada 2 · MAC'],['rt','Roteador','camada 3 · IP'],['sv','Servidor web','200.17.141.5']].forEach(([k,a,b])=>{const s=sprite(a,b,.8);const d=DEV[k];s.position.set(d.x,d.base-.48,1.1);S.add(s)});
+
+ /* pilhas de camadas (vidro) */
+ const SH=.56,SG=.12,slabs=[];const slabY=(d,l)=>DEV[d].base+(l-1)*(SH+SG)+SH/2;
+ function stack(dk,n,wid){const d=DEV[dk];
+  for(let l=1;l<=n;l++){const col=new T.Color(L[l].c);
+   const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.18,transparent:true,opacity:.26,roughness:.15,metalness:.1,depthWrite:false});
+   const geo=new T.BoxGeometry(wid,SH,1.4);const m=new T.Mesh(geo,mat);m.position.set(d.x,slabY(dk,l),0);m.userData={l,dk};S.add(m);
+   const e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:col,transparent:true,opacity:.75}));m.add(e);
+   const lt=tex(512,96,(g,w,h)=>{g.fillStyle='#fff';fit(g,`L${l} · ${L[l].n}`,w-30,60,700,FAM);g.textBaseline='middle';g.fillText(`L${l} · ${L[l].n}`,16,50)});
+   const lp=new T.Mesh(new T.PlaneGeometry(wid*.92,SH*.8),new T.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lp.position.z=.71;m.add(lp);
+   slabs.push({m,mat,e,l,dk})}
+  const top={pc:1.75,sv:3.2,rt:.44,sw:.34}[dk];const bh=DEV[dk].base-top-.75;
+  if(bh>.05){const beam=new T.Mesh(new T.CylinderGeometry(.025,.025,bh,8),new T.MeshBasicMaterial({color:0x5eead4,transparent:true,opacity:.35}));beam.position.set(d.x,top+bh/2,-.3);S.add(beam)}}
+ stack('pc',7,3.3);stack('sv',7,3.3);stack('sw',2,2.7);stack('rt',3,2.7);
+
+ /* cabos */
+ const curves=[[[-8.72,.07,.4],[-6.6,.07,1.5],[-4.9,.07,.68]],[[-1.95,.07,.68],[0,.07,1.7],[2.25,.07,.71]],[[4.55,.07,.71],[7,.07,1.7],[9.1,.07,.77]]].map(p=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v))));
+ const cables=curves.map(cu=>{const m=M('#222a31',{roughness:.6,emissive:new T.Color('#14b8a6'),emissiveIntensity:0});const t=new T.Mesh(new T.TubeGeometry(cu,64,.05,10,false),m);t.castShadow=true;S.add(t);return m});
+ const pulses=[];const pgeo=new T.SphereGeometry(.085,12,12);
+ for(let i=0;i<18;i++){const p=new T.Mesh(pgeo,new T.MeshBasicMaterial({color:i%3?0x5eead4:0xffffff,toneMapped:false}));p.visible=false;S.add(p);pulses.push(p)}
+
  /* pacote */
- const P=new THREE.Group();S.add(P);
- const core=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x333333}));P.add(core);
- const shells={};for(let k=2;k<=7;k++){const s=.3+(8-k)*.11;const g=new THREE.BoxGeometry(s,s,s);
-  const sh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:L[k].c,transparent:true,opacity:.22,depthWrite:false}));
-  sh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:L[k].c})));P.add(sh);shells[k]=sh}
- const ZF=1.55;let from=new THREE.Vector3(),to=new THREE.Vector3(),t0=0,dur=700,wire=false,wt=0;
- function posFor(st){if(st.s==='wire')return new THREE.Vector3(0,-1,0);const x=st.s==='tx'?-X:X;return new THREE.Vector3(x,Y(st.l),ZF)}
- P.position.copy(posFor(ST[0]));
- window.__mv=i=>{const st=ST[i];from.copy(P.position);to.copy(posFor(st));t0=performance.now();dur=st.s==='wire'?1200:650;
-  wire=st.s==='wire';if(wire)wt=performance.now();
-  for(let k=2;k<=7;k++)shells[k].visible=st.s!=='done'&&k>=Math.max(st.l,2);
-  bits.forEach(b=>b.visible=wire||st.l===1&&st.s!=='done')};
- window.__hl=k=>{boxes.forEach(b=>{const on=b.userData.k===k;
-  b.material.forEach(m=>{m.opacity=on?1:.38;if(m.emissive)m.emissive.set(on?0x222222:0x000000)});
-  b.userData.tz=on?.45:0})};
- /* controles */
- let O=null;if(THREE.OrbitControls){O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.target.set(0,2.6,0);O.minDistance=6;O.maxDistance=30;O.maxPolarAngle=Math.PI*.55}
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- function fit(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;const d=w/h<1?21:w/h<1.3?16:13.5;C.position.set(2.2,6,d);C.updateProjectionMatrix();if(O){O.target.set(0,2.6,0);O.update()}else C.lookAt(0,2.6,0)}
- const ro=new ResizeObserver(fit);ro.observe(stage);fit();
- /* clique */
- const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+ const PK=new T.Group();const PS=.64;PK.scale.setScalar(PS);S.add(PK);let side=1,totW=1;
+ const segs=new Map();let order=[],hot=null,bitsOn=false;
+ const bitsTex=tex(256,128,(g,w,h)=>{g.fillStyle='#0a3a36';g.fillRect(0,0,w,h);g.fillStyle='#5eead4';g.font='600 26px "JetBrains Mono",monospace';for(let r=0;r<3;r++){let s='';for(let i=0;i<12;i++)s+=Math.random()<.5?'0':'1';g.fillText(s,10,36+r*36)}});
+ function mkSeg(k){const d=HD[k],col=d.l?L[d.l].c:'#eef2f5';
+  const t=tex(Math.round(230*d.w),128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,w,6);g.fillStyle=d.l?'#fff':'#16261C';fit(g,d.t,w-22,52,700,FAM);g.fillText(d.t,12,56);fit(g,d.s,w-22,30,600,TXF);g.fillText(d.s,12,100)});
+  const side=M(col,{roughness:.32,metalness:.2,emissive:new T.Color(col),emissiveIntensity:.08});
+  const front=new T.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22,roughness:.4,metalness:.05});
+  const m=new T.Mesh(new T.BoxGeometry(d.w,.66,.55),[side,side,side,side,front,side]);m.castShadow=true;m.scale.x=.001;
+  m.userData={k,w:d.w,side,front,t,col:new T.Color(col),alive:true,tx:0};PK.add(m);segs.set(k,m);
+  if(bitsOn)paint(m,true);return m}
+ function paint(s,on){const u=s.userData;u.front.map=on?bitsTex:u.t;u.front.emissiveMap=u.front.map;u.front.needsUpdate=true;u.side.color.set(on?'#0f5f57':u.col);u.side.emissive.set(on?'#14b8a6':u.col)}
+ function setPDU(list,instant){order=list.slice();
+  list.forEach(k=>{const s=segs.get(k)||mkSeg(k);s.userData.alive=true});
+  segs.forEach((s,k)=>{if(!list.includes(k))s.userData.alive=false});
+  const gap=.05,tot=order.reduce((a,k)=>a+HD[k].w,0)+gap*(order.length-1);totW=tot;let x=side>0?0:-tot;
+  order.forEach(k=>{const s=segs.get(k);s.userData.tx=x+HD[k].w/2;x+=HD[k].w+gap;if(instant){s.position.x=s.userData.tx;s.scale.x=1}else if(s.scale.x<.05)s.position.x=s.userData.tx-.6});
+  if(instant)[...segs].forEach(([k,s])=>{if(!s.userData.alive){PK.remove(s);segs.delete(k)}})}
+ function setBits(on){bitsOn=on;segs.forEach(s=>paint(s,on))}
+
+ /* âncoras e câmera */
+ const SW={pc:3.3,sv:3.3,sw:2.7,rt:2.7};const anchor=st=>new T.Vector3(DEV[st.at].x+(st.at==='sv'?-1:1)*(SW[st.at]/2+.35),slabY(st.at,st.l),.6);
+ const pkTarget=new T.Vector3();let wireIdx=-1,wireT0=0,activeDev=null;
+ let follow=true;const camTgt=new T.Vector3(0,3.5,0);
+ let O=null;if(T.OrbitControls){O=new T.OrbitControls(C,cv);O.enableDamping=true;O.dampingFactor=.08;O.minDistance=3;O.maxDistance=45;O.maxPolarAngle=Math.PI*.49;O.target.copy(camTgt);
+  O.addEventListener('start',()=>{if(follow)setFollow(false);fly=null})}
+ function setFollow(v){follow=v;$('follow').setAttribute('aria-pressed',v);if(v)fly=null}
+ $('follow').onclick=()=>setFollow(!follow);
+ const overview=()=>{const a=Math.max(1,1.55/(stage.clientWidth/stage.clientHeight));return{p:new T.Vector3(0,7.5,25*a),t:new T.Vector3(0,3.4,0)}};
+ let fly=null;$('over').onclick=()=>{setFollow(false);fly=overview()};
+
+ window.__mv=(i,jump)=>{const st=ST[i];if(st.at)side=st.at==='sv'?-1:1;
+  setPDU(st.pdu,jump);setBits(!!st.bits||st.wire!=null);hot=st.hot||null;
+  if(st.wire!=null){wireIdx=st.wire;wireT0=performance.now();activeDev=null}
+  else{const was=wireIdx>=0;wireIdx=-1;activeDev=st.at;pkTarget.copy(anchor(st));if(jump||was||!PK.visible)PK.position.copy(pkTarget);PK.visible=true}};
+ window.__hl=k=>{slabs.forEach(s=>{s.on=s.l===k})};
+
+ /* clique nas camadas */
+ const rc=new T.Raycaster(),mv=new T.Vector2();let down=null;
  cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
  cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();
   mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,C);
-  const hit=rc.intersectObjects(boxes)[0];if(hit){stop();select(hit.object.userData.k)}});
+  const hit=rc.intersectObjects(slabs.map(s=>s.m))[0];if(hit){stop();select(hit.object.userData.l)}});
+
+ /* brilho (bloom) */
+ let comp=null,useFx=false;
+ if(T.EffectComposer&&T.UnrealBloomPass&&T.RenderPass){comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(S,C));
+  comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),.55,.45,.8))}
+ else $('fx').hidden=true;
+ const setFx=v=>{useFx=v&&!!comp;$('fx').setAttribute('aria-pressed',useFx)};
+ $('fx').onclick=()=>setFx(!useFx);setFx(true);
+
+ function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();if(comp){comp.setPixelRatio?.(R.getPixelRatio());comp.setSize(w,h)}}
+ const ro=new ResizeObserver(size);ro.observe(stage);size();
+ const ov=overview();C.position.copy(ov.p);camTgt.copy(ov.t);if(O)O.target.copy(ov.t);
  $('msg3d').remove();
- const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
- function loop(now){requestAnimationFrame(loop);
-  const t=Math.min(1,(now-t0)/dur),e=ease(t);
-  if(wire){const p=curve.getPoint(e);P.position.set(p.x,p.y+.35,p.z+.4)}else P.position.lerpVectors(from,to,e);
-  if(!reduce){P.rotation.y+=.012;P.rotation.x=Math.sin(now/900)*.15}
-  boxes.forEach(b=>{b.position.z+=((b.userData.tz||0)-b.position.z)*.12});
-  bits.forEach(b=>{if(!b.visible)return;b.userData.t=(b.userData.t+.006*(+$('spd').value))%1;const p=curve.getPoint(b.userData.t);b.position.set(p.x,p.y+.12,p.z)});
-  if(O)O.update();R.render(S,C)}
- requestAnimationFrame(loop);
- window.__mv(step);window.__hl(sel);
+
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const clock=new T.Clock();const want=new T.Vector3(),off=new T.Vector3();
+ function frame(){const dt=Math.min(clock.getDelta(),.05),now=performance.now(),tm=now/1000;
+  const k=1-Math.exp(-dt*6);
+  segs.forEach((s,key)=>{const u=s.userData;s.scale.x+=((u.alive?1:0)-s.scale.x)*Math.min(1,k*1.4);if(u.alive)s.position.x+=(u.tx-s.position.x)*k;
+   else if(s.scale.x<.03){PK.remove(s);segs.delete(key);return}
+   const isHot=key===hot&&!bitsOn;u.front.emissiveIntensity=isHot?.32+.12*Math.sin(tm*6):.18;u.side.emissiveIntensity=isHot?.45:.06;s.position.y+=((isHot?.2:0)-s.position.y)*k});
+  let head=null;
+  if(wireIdx>=0){const p=Math.min(1,(now-wireT0)/(1900/+$('spd').value));PK.visible=false;
+   pulses.forEach((b,i)=>{const t=p*1.35-i*.022;b.visible=t>0&&t<1;if(b.visible){curves[wireIdx].getPoint(t,b.position);b.position.y+=.06}});
+   head=curves[wireIdx].getPoint(Math.min(1,Math.max(0,p*1.35)));cables.forEach((c,i)=>c.emissiveIntensity=i===wireIdx?.45+.25*Math.sin(tm*14):c.emissiveIntensity*.9)}
+  else{pulses.forEach(b=>b.visible=false);cables.forEach(c=>c.emissiveIntensity*=.9);PK.position.lerp(pkTarget,1-Math.exp(-dt*4))}
+  PK.rotation.y=reduce?0:Math.sin(tm*.7)*.1;
+  slabs.forEach(s=>{const act=activeDev===s.dk&&ST[step].l===s.l;const tO=s.on?(act?.62:.42):.2,tE=s.on?(act?.85+.2*Math.sin(tm*4):.5):.15;
+   s.mat.opacity+=(tO-s.mat.opacity)*k;s.mat.emissiveIntensity+=(tE-s.mat.emissiveIntensity)*k;s.m.position.z+=((s.on?.22:0)-s.m.position.z)*k});
+  leds.forEach(d=>{const v=d.dev===activeDev?(Math.sin(tm*22+d.ph*5)>0?1.4:.12):(.55+.45*Math.sin(tm*1.3+d.ph));d.m.color.copy(d.c).multiplyScalar(v)});
+  if(follow){const st=ST[step];
+   if(head){camTgt.lerp(head,1-Math.exp(-dt*3));want.copy(head).add(off.set(0,3.6,9.5))}
+   else{const dv=st.at==='sw'||st.at==='rt',d=DEV[st.at],asp=Math.max(1,1.35/C.aspect),pc=PK.position.x+side*totW*PS/2;want.set(d.x+(pc-d.x)*.55,dv?d.base+.9:d.base+2.3,.3);camTgt.lerp(want,1-Math.exp(-dt*2.5));want.add(off.set(0,dv?1.8:1.4,(dv?9.5:12.5)*asp))}
+   C.position.lerp(want,1-Math.exp(-dt*2));if(O)O.target.copy(camTgt);else C.lookAt(camTgt)}
+  else if(fly){const f=1-Math.exp(-dt*3);C.position.lerp(fly.p,f);if(O)O.target.lerp(fly.t,f);if(C.position.distanceTo(fly.p)<.05)fly=null}
+  if(O)O.update();
+  if(useFx)comp.render();else R.render(S,C)}
+ const loop=()=>{requestAnimationFrame(loop);frame()};
+ window.__frame=frame;
+ if(!window.__noLoop)loop();
+ window.__mv(step,true);window.__hl(sel);
 }
-const boot=d=>{init3D();start(d||{})};
+const start=d=>{go(d.step|0,true);if(d.sel)select(d.sel)};
+const boot=d=>{start(d||{});const f=document.fonts?.ready||Promise.resolve();Promise.race([f,new Promise(r=>setTimeout(r,1500))]).then(init3D)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
