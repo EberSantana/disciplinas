@@ -512,3 +512,10 @@ input[type=range]{accent-color:var(--accent)}
 .topo .hcam a.atual{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topo .conq{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;padding:8px 6px}.topo .conq:hover{text-decoration:underline}
 @media (max-width:640px){.topo .hubm{flex:1 1 100%}.topo .conq{margin-left:auto}}
+/* revisão de erros no fim dos jogos */
+.rev{margin:12px 0;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--bad);text-align:left}
+.rev.rev-ok{border-left-color:var(--ok);background:var(--ok-soft)}.rev.rev-ok p{margin:0}
+.rev-t{margin:0 0 2px;font-size:1.05rem}.rev-sub{margin:0 0 8px;font-size:.92rem;color:var(--muted,#5b6b7c)}
+.rev ol{margin:0;padding-left:22px;display:grid;gap:10px}.rev li{padding-bottom:8px;border-bottom:1px dashed var(--line)}.rev li:last-child{border-bottom:0;padding-bottom:0}
+.rev p{margin:2px 0}.rev-q{font-weight:600}.rev-par{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rev-voce{color:var(--bad)}.rev-certo{color:var(--ok)}.rev-pq{background:var(--accent-soft);padding:6px 10px;border-radius:8px}

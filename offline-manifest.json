@@ -29,8 +29,8 @@
   {
    "id": "redes-de-computadores",
    "nome": "Redes de Computadores",
-   "versao": "f15a18257b",
-   "bytes": 1690409,
+   "versao": "f883f3a220",
+   "bytes": 1704601,
    "arquivos": [
     "redes-de-computadores/atividades.html",
     "redes-de-computadores/console-de-estudo.html",
@@ -71,8 +71,8 @@
   {
    "id": "projeto-de-redes",
    "nome": "Projeto de Redes",
-   "versao": "78bdca4dc2",
-   "bytes": 1313281,
+   "versao": "601db2d723",
+   "bytes": 1327473,
    "arquivos": [
     "projeto-de-redes/atividades.html",
     "projeto-de-redes/dados/m1.js",
@@ -106,8 +106,8 @@
   {
    "id": "seguranca-da-informacao",
    "nome": "Segurança da Informação",
-   "versao": "d9473bc54d",
-   "bytes": 1626374,
+   "versao": "10aca3327c",
+   "bytes": 1640566,
    "arquivos": [
     "seguranca-da-informacao/console-de-estudo.html",
     "seguranca-da-informacao/dados/m1.js",
@@ -150,8 +150,8 @@
   {
    "id": "informatica-basica",
    "nome": "Informática Básica",
-   "versao": "62d43d6500",
-   "bytes": 17407405,
+   "versao": "8e254ac4aa",
+   "bytes": 17421597,
    "arquivos": [
     "informatica-basica/ambiente-interativo.html",
     "informatica-basica/apostila.html",
@@ -326,8 +326,8 @@
   {
    "id": "engenharia-de-software",
    "nome": "Engenharia de Software",
-   "versao": "361619cb76",
-   "bytes": 2075555,
+   "versao": "3967d58fb5",
+   "bytes": 2089747,
    "arquivos": [
     "engenharia-de-software/apostila-engenharia-de-requisitos.html",
     "engenharia-de-software/apostila-engenharia-de-software-1.html",
@@ -367,8 +367,8 @@
   {
    "id": "projeto-integrador",
    "nome": "Projeto Integrador",
-   "versao": "5d7c6a22d8",
-   "bytes": 11451031,
+   "versao": "03aa4babe3",
+   "bytes": 11465223,
    "arquivos": [
     "projeto-integrador/dados/m1.js",
     "projeto-integrador/dados/m2.js",
@@ -419,8 +419,8 @@
   {
    "id": "construcao-de-sites-1",
    "nome": "Construção de Sites 1",
-   "versao": "d639e2a9d0",
-   "bytes": 1651394,
+   "versao": "1b5de01a39",
+   "bytes": 1665586,
    "arquivos": [
     "construcao-de-sites-1/apostila.html",
     "construcao-de-sites-1/dados/m1.js",
@@ -454,8 +454,8 @@
   {
    "id": "programacao-1",
    "nome": "Programação 1",
-   "versao": "51bddfc059",
-   "bytes": 1284780,
+   "versao": "80bdcaa8cf",
+   "bytes": 1298972,
    "arquivos": [
     "programacao-1/dados/m1.js",
     "programacao-1/dados/m2.js",
@@ -491,8 +491,8 @@
   {
    "id": "programacao-web",
    "nome": "Programação Web",
-   "versao": "5566589382",
-   "bytes": 1325486,
+   "versao": "572cdec4f0",
+   "bytes": 1339678,
    "arquivos": [
     "programacao-web/dados/m1.js",
     "programacao-web/dados/m2.js",
@@ -528,8 +528,8 @@
   {
    "id": "cloud-devops-containers",
    "nome": "Cloud, DevOps e Containers",
-   "versao": "00e88d1aed",
-   "bytes": 1277151,
+   "versao": "62580da18a",
+   "bytes": 1291343,
    "arquivos": [
     "cloud-devops-containers/dados/m1.js",
     "cloud-devops-containers/dados/m2.js",
@@ -561,8 +561,8 @@
   {
    "id": "governanca-gestao-projetos-ti",
    "nome": "Governança, Gestão e Projetos de TI",
-   "versao": "c1d42605cb",
-   "bytes": 1276001,
+   "versao": "91df495fef",
+   "bytes": 1290193,
    "arquivos": [
     "governanca-gestao-projetos-ti/dados/m1.js",
     "governanca-gestao-projetos-ti/dados/m2.js",
@@ -594,8 +594,8 @@
   {
    "id": "lgpd-ti-publica-contratacoes",
    "nome": "LGPD, TI Pública e Contratações",
-   "versao": "fbcf1af2fd",
-   "bytes": 1291488,
+   "versao": "c2a88a04d8",
+   "bytes": 1305680,
    "arquivos": [
     "lgpd-ti-publica-contratacoes/dados/m1.js",
     "lgpd-ti-publica-contratacoes/dados/m2.js",
@@ -627,8 +627,8 @@
   {
    "id": "ia-tecnologias-emergentes",
    "nome": "IA e Tecnologias Emergentes",
-   "versao": "08e3850440",
-   "bytes": 1286011,
+   "versao": "52ce5c7290",
+   "bytes": 1300203,
    "arquivos": [
     "ia-tecnologias-emergentes/dados/m1.js",
     "ia-tecnologias-emergentes/dados/m2.js",
@@ -660,8 +660,8 @@
   {
    "id": "algoritmos-logica-python",
    "nome": "Algoritmos e Lógica com Python",
-   "versao": "97b1338c29",
-   "bytes": 1375169,
+   "versao": "70acd21998",
+   "bytes": 1389361,
    "arquivos": [
     "algoritmos-logica-python/dados/m1.js",
     "algoritmos-logica-python/dados/m10.js",
@@ -701,8 +701,8 @@
   {
    "id": "banco-de-dados",
    "nome": "Banco de Dados",
-   "versao": "2d0e9a584a",
-   "bytes": 2787918,
+   "versao": "1d01bf6803",
+   "bytes": 2802110,
    "arquivos": [
     "banco-de-dados/apostila.html",
     "banco-de-dados/console-de-estudo.html",
@@ -752,8 +752,8 @@
   {
    "id": "fundamentos-de-sistemas-de-informacao",
    "nome": "Fundamentos para Sistemas de Informação",
-   "versao": "321cf22e15",
-   "bytes": 1330502,
+   "versao": "9619c38a73",
+   "bytes": 1344694,
    "arquivos": [
     "fundamentos-de-sistemas-de-informacao/dados/m1.js",
     "fundamentos-de-sistemas-de-informacao/dados/m2.js",
@@ -785,8 +785,8 @@
   {
    "id": "sistemas-operacionais",
    "nome": "Fundamentos de Sistemas Operacionais",
-   "versao": "8b3ce569b8",
-   "bytes": 1354784,
+   "versao": "065210275e",
+   "bytes": 1368976,
    "arquivos": [
     "sistemas-operacionais/dados/m1.js",
     "sistemas-operacionais/dados/m2.js",
@@ -822,8 +822,8 @@
   {
    "id": "organizacao-de-computadores",
    "nome": "Organização de Computadores",
-   "versao": "d10010b8cf",
-   "bytes": 1952231,
+   "versao": "f8de6a69f3",
+   "bytes": 1966423,
    "arquivos": [
     "organizacao-de-computadores/dados/m1.js",
     "organizacao-de-computadores/dados/m2.js",
@@ -855,8 +855,8 @@
   {
    "id": "mapas-mentais",
    "nome": "Mapas Mentais de TI",
-   "versao": "8ba19e7a4a",
-   "bytes": 1291332,
+   "versao": "dbc162c915",
+   "bytes": 1305524,
    "arquivos": [
     "mapas-mentais/dados/m1.js",
     "mapas-mentais/dados/m2.js",

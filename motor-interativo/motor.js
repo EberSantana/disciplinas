@@ -21,6 +21,18 @@
   function plain(s) { return String(s).replace(/\n/g, " "); }
   function embaralha(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   FSI.util = { $: $, $$: $$, esc: esc, el: el, embaralha: embaralha };
+  /* Revisão de erros no fim de cada jogo. itens: [{t: o que era pedido, voce: o que o aluno fez, certo: a resposta certa,
+     pq: por quê (HTML), link: {href, txt}}]. opts: {titulo, vazio}. Devolve HTML pronto. */
+  FSI.revisao = function (itens, opts) {
+    opts = opts || {};
+    var vist = {}, un = [];
+    (itens || []).forEach(function (r) { var k = r.t + "|" + r.voce + "|" + r.certo; if (vist[k]) vist[k].n++; else { vist[k] = { r: r, n: 1 }; un.push(vist[k]); } });
+    itens = un.map(function (u) { return u.n > 1 ? Object.assign({}, u.r, { voce: u.r.voce + " <small>(" + u.n + " vezes)</small>" }) : u.r; });
+    if (!itens.length) return '<div class="rev rev-ok"><p><b>' + (opts.vazio || "Nenhum erro nesta rodada. Parabéns!") + "</b></p></div>";
+    return '<div class="rev"><h4 class="rev-t">' + (opts.titulo || "Revise seus erros") + '</h4><p class="rev-sub">Leia o porquê de cada um antes de tentar de novo.</p><ol>' + itens.map(function (r) {
+      return "<li>" + (r.t ? '<p class="rev-q">' + r.t + "</p>" : "") + '<p class="rev-par">' + (r.voce ? '<span class="rev-voce"><b>Você:</b> ' + r.voce + "</span>" : "") + (r.certo ? '<span class="rev-certo"><b>Certo:</b> ' + r.certo + "</span>" : "") + "</p>" + (r.pq ? '<p class="rev-pq"><b>Por quê?</b> ' + r.pq + "</p>" : "") + (r.link ? '<p class="rev-lk"><a href="' + r.link.href + '">' + r.link.txt + "</a></p>" : "") + "</li>";
+    }).join("") + "</ol></div>";
+  };
   var uid = (function () { try { var p = JSON.parse(localStorage.getItem("perfil:aluno") || "null"); return p && p.id ? p.id : "anon"; } catch (e) { return "anon"; } })();
   function chave(n) { return "fsi:" + FSI.cfg.disc + ":" + uid + ":" + n; }
   function ler(n) { try { return JSON.parse(localStorage.getItem(chave(n)) || "null") || {}; } catch (e) { return {}; } }
@@ -582,30 +594,44 @@
   /* ---------- desafio relâmpago: 10 V ou F em 90 segundos ---------- */
   FSI.desafio = function (host) {
     var pool = []; ids().forEach(function (n) { FSI.mods[n].vf.forEach(function (q) { pool.push({ m: n, q: q }); }); });
-    var lista, i, certas, fim, timer;
+    var lista, i, certas, fim, timer, erradas, treino = false;
     function inicio() {
       var r = recorde();
       host.innerHTML = '<span class="eb">Desafio relâmpago</span><h3>10 questões · 90 segundos</h3><p>Verdadeiro ou falso sorteados de todos os módulos. Seu recorde: <b>' + r + '/10</b> (cada acerto do recorde vale 3 XP).</p><button class="btn" type="button" id="dgo">Começar desafio</button>';
-      $("#dgo", host).onclick = function () { lista = embaralha(pool).slice(0, 10); i = 0; certas = 0; fim = Date.now() + 90000; tick(); timer = setInterval(tick, 500); pergunta(); };
+      $("#dgo", host).onclick = function () { treino = false; lista = embaralha(pool).slice(0, 10); i = 0; certas = 0; erradas = []; fim = Date.now() + 90000; tick(); timer = setInterval(tick, 500); pergunta(); };
     }
-    function tick() { var s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)), t = $("#dtempo", host); if (t) { t.textContent = s + "s"; t.classList.toggle("pouco", s <= 15); } if (s <= 0) acaba(); }
+    function tick() { if (treino) return; var s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)), t = $("#dtempo", host); if (t) { t.textContent = s + "s"; t.classList.toggle("pouco", s <= 15); } if (s <= 0) acaba(); }
     function pergunta() {
       var it = lista[i];
-      host.innerHTML = '<div class="dtop"><span class="eb">Questão ' + (i + 1) + ' de 10 · Módulo ' + it.m + '</span><span class="dt" id="dtempo" aria-hidden="true"></span></div><p class="enun">' + it.q[0] + '</p><div class="vfopts"><button type="button" data-v="1">Verdadeiro</button><button type="button" data-v="0">Falso</button></div><div id="dfb" aria-live="polite"></div>';
+      host.innerHTML = '<div class="dtop"><span class="eb">' + (treino ? "Treino dos erros · " : "") + 'Questão ' + (i + 1) + ' de ' + lista.length + ' · Módulo ' + it.m + '</span><span class="dt" id="dtempo" aria-hidden="true"></span></div><p class="enun">' + it.q[0] + '</p><div class="vfopts"><button type="button" data-v="1">Verdadeiro</button><button type="button" data-v="0">Falso</button></div><div id="dfb" aria-live="polite"></div>';
       tick();
       $$("[data-v]", host).forEach(function (b) {
         b.onclick = function () {
-          var ok = (b.getAttribute("data-v") === "1") === it.q[1]; if (ok) certas++;
+          var ok = (b.getAttribute("data-v") === "1") === it.q[1]; if (ok) certas++; else erradas.push({ it: it, v: b.getAttribute("data-v") === "1" });
           $$("[data-v]", host).forEach(function (x) { x.disabled = true; }); b.setAttribute("aria-pressed", "true");
-          $("#dfb", host).innerHTML = '<div class="resp ' + (ok ? "" : "bad") + '"><b class="rot">' + (ok ? "Acertou" : "Errou") + "</b><p>" + it.q[2] + '</p></div><button class="btn" type="button" id="dnx">' + (i < 9 ? "Próxima →" : "Ver resultado") + "</button>";
-          $("#dnx", host).onclick = function () { i++; if (i >= 10) acaba(); else pergunta(); }; $("#dnx", host).focus();
+          $("#dfb", host).innerHTML = '<div class="resp ' + (ok ? "" : "bad") + '"><b class="rot">' + (ok ? "Acertou" : "Errou") + "</b><p>" + it.q[2] + '</p></div><button class="btn" type="button" id="dnx">' + (i < lista.length - 1 ? "Próxima →" : "Ver resultado") + "</button>";
+          $("#dnx", host).onclick = function () { i++; if (i >= lista.length) acaba(); else pergunta(); }; $("#dnx", host).focus();
         };
       });
     }
+    function revDesafio() {
+      return FSI.revisao(erradas.map(function (e) { return { t: e.it.q[0], voce: e.v ? "Verdadeiro" : "Falso", certo: e.it.q[1] ? "Verdadeiro" : "Falso", pq: e.it.q[2], link: { href: "modulo-" + e.it.m + ".html#vf", txt: "Rever o Módulo " + e.it.m + " →" } }; }), { vazio: "Nenhum erro nas questões que você respondeu." });
+    }
+    function botoesRev() {
+      var ac = el("div", { class: "row" }), b = el("button", { class: "btn sec", type: "button" }, "Treinar só as que errei");
+      b.onclick = function () { treino = true; lista = erradas.map(function (e) { return e.it; }); i = 0; certas = 0; erradas = []; pergunta(); var t = $("#dtempo", host); if (t) t.textContent = "sem tempo"; };
+      ac.appendChild(b); return ac;
+    }
     function acaba() {
+      if (treino) {
+        host.innerHTML = '<span class="eb">Treino dos erros</span><h3>' + certas + " de " + lista.length + "</h3><p>" + (certas === lista.length ? "Agora você acertou todas. Tente o desafio de novo!" : "Ainda há pontos para revisar.") + "</p>" + revDesafio() + '<button class="btn" type="button" id="dgo2">Novo desafio</button>';
+        if (erradas.length) host.insertBefore(botoesRev(), $("#dgo2", host));
+        $("#dgo2", host).onclick = inicio; return;
+      }
       if (!timer) return; clearInterval(timer); timer = null;
       var r = recorde(), novo = certas > r; if (novo) try { localStorage.setItem(chave("desafio-recorde"), certas); } catch (e) { }
-      host.innerHTML = '<span class="eb">Desafio relâmpago</span><h3>' + certas + " de 10" + (novo ? " · novo recorde!" : "") + "</h3><p>" + (i < 10 ? "O tempo acabou na questão " + (i + 1) + ". " : "") + (certas >= 8 ? "Excelente! Você domina a disciplina." : certas >= 5 ? "Bom! Revise os módulos em que errou e tente de novo." : "Vale revisar os módulos e voltar ao desafio.") + '</p><button class="btn" type="button" id="dgo2">Jogar de novo</button>';
+      host.innerHTML = '<span class="eb">Desafio relâmpago</span><h3>' + certas + " de 10" + (novo ? " · novo recorde!" : "") + "</h3><p>" + (i < 10 ? "O tempo acabou na questão " + (i + 1) + ". " : "") + (certas >= 8 ? "Excelente! Você domina a disciplina." : certas >= 5 ? "Bom! Revise os módulos em que errou e tente de novo." : "Vale revisar os módulos e voltar ao desafio.") + '</p>' + revDesafio() + (i < 10 ? '<p class="rev-sub">' + (10 - i) + " questão(ões) ficaram sem resposta porque o tempo acabou.</p>" : "") + '<button class="btn" type="button" id="dgo2">Jogar de novo</button>';
+      if (erradas.length) host.insertBefore(botoesRev(), $("#dgo2", host));
       $("#dgo2", host).onclick = inicio; FSI.atualizaCasca(); if (novo) toast("<b>Novo recorde no desafio:</b> " + certas + "/10");
     }
     inicio();
@@ -661,25 +687,33 @@
     var lista = ids(), pool = [], main = FSI.casca("simulado");
     main.innerHTML = '<div class="mhead"><span class="eb">Para fechar a disciplina</span><h1>Simulado final</h1><p>20 afirmações sorteadas de todos os módulos. No fim você vê em quais módulos precisa revisar.</p></div><div class="wrap" id="sim"></div>';
     lista.forEach(function (n) { FSI.mods[n].vf.forEach(function (q) { pool.push({ m: n, q: q }); }); });
-    var app = $("#sim"), sorteio, i, certas, porMod, melhor = 0;
+    var app = $("#sim"), sorteio, i, certas, porMod, melhor = 0, erradas = [], treino = false;
     try { melhor = +localStorage.getItem(chave("simulado-melhor")) || 0; } catch (e) { }
-    function inicio() { app.innerHTML = '<div class="card"><h2 class="t">Como funciona</h2><p>Para cada afirmação, escolha Verdadeiro ou Falso e depois leia a justificativa do gabarito. Sem pressa: aqui o objetivo é revisar.</p>' + (melhor ? "<p>Seu melhor resultado: <b>" + melhor + "/20</b>.</p>" : "") + '<button class="btn" id="go">Começar</button></div>'; $("#go").onclick = function () { sorteio = embaralha(pool).slice(0, 20); i = 0; certas = 0; porMod = {}; pergunta(); }; }
+    function inicio() { app.innerHTML = '<div class="card"><h2 class="t">Como funciona</h2><p>Para cada afirmação, escolha Verdadeiro ou Falso e depois leia a justificativa do gabarito. Sem pressa: aqui o objetivo é revisar.</p>' + (melhor ? "<p>Seu melhor resultado: <b>" + melhor + "/20</b>.</p>" : "") + '<button class="btn" id="go">Começar</button></div>'; $("#go").onclick = function () { treino = false; sorteio = embaralha(pool).slice(0, 20); i = 0; certas = 0; porMod = {}; erradas = []; pergunta(); }; }
     function pergunta() {
       var it = sorteio[i], q = it.q, esc_ = null;
-      app.innerHTML = '<div class="q"><div class="nq">Questão ' + (i + 1) + " de " + sorteio.length + " · Módulo " + it.m + '</div><div class="enun">' + q[0] + '</div><div class="vfopts" role="group" aria-label="Sua resposta"><button type="button" data-v="1" aria-pressed="false">Verdadeiro</button><button type="button" data-v="0" aria-pressed="false">Falso</button></div><button class="btn" id="resp" disabled>Responder</button><div id="fb" aria-live="polite"></div></div>';
+      app.innerHTML = '<div class="q"><div class="nq">' + (treino ? "Treino dos erros · " : "") + 'Questão ' + (i + 1) + " de " + sorteio.length + " · Módulo " + it.m + '</div><div class="enun">' + q[0] + '</div><div class="vfopts" role="group" aria-label="Sua resposta"><button type="button" data-v="1" aria-pressed="false">Verdadeiro</button><button type="button" data-v="0" aria-pressed="false">Falso</button></div><button class="btn" id="resp" disabled>Responder</button><div id="fb" aria-live="polite"></div></div>';
       $$("[data-v]", app).forEach(function (b) { b.onclick = function () { if ($("#resp").getAttribute("data-feito")) return; esc_ = b.getAttribute("data-v") === "1"; $$("[data-v]", app).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $("#resp").disabled = false; }; });
       $("#resp").onclick = function () {
         var bt = this;
         if (bt.getAttribute("data-feito")) { i++; i < sorteio.length ? pergunta() : fim(); return; }
-        var ok = esc_ === q[1]; if (ok) certas++; porMod[it.m] = porMod[it.m] || [0, 0]; porMod[it.m][1]++; if (ok) porMod[it.m][0]++;
+        var ok = esc_ === q[1]; if (ok) certas++; else erradas.push({ it: it, v: esc_ }); porMod[it.m] = porMod[it.m] || [0, 0]; porMod[it.m][1]++; if (ok) porMod[it.m][0]++;
         $("#fb").innerHTML = '<div class="resp ' + (ok ? "" : "bad") + '"><b class="rot">' + (ok ? "Correto" : "Incorreto") + "</b><p><b>Gabarito: " + (q[1] ? "Verdadeiro" : "Falso") + ".</b> " + q[2] + "</p></div>";
         bt.textContent = i + 1 < sorteio.length ? "Próxima →" : "Ver resultado"; bt.setAttribute("data-feito", "1"); bt.focus();
       };
     }
     function fim() {
+      var rv = FSI.revisao(erradas.map(function (e) { return { t: e.it.q[0], voce: e.v ? "Verdadeiro" : "Falso", certo: e.it.q[1] ? "Verdadeiro" : "Falso", pq: e.it.q[2], link: { href: "modulo-" + e.it.m + ".html#vf", txt: "Rever o Módulo " + e.it.m + " — " + esc(FSI.mods[e.it.m].titulo) + " →" } }; }), { vazio: "Você acertou todas as afirmações!" });
+      function btTreino() { var b = el("button", { class: "btn sec", id: "tr" }, "Treinar só as que errei (" + erradas.length + ")"); b.onclick = function () { treino = true; sorteio = erradas.map(function (e) { return e.it; }); i = 0; certas = 0; porMod = {}; erradas = []; pergunta(); }; return b; }
+      if (treino) {
+        app.innerHTML = '<div class="card"><h2 class="t">Treino dos erros: ' + certas + " de " + sorteio.length + "</h2><p>" + (certas === sorteio.length ? "Agora você acertou todas. Faça um simulado novo!" : "Ainda há afirmações para revisar.") + "</p>" + rv + '<div class="row"><button class="btn" id="de">Novo simulado</button></div></div>';
+        if (erradas.length) $(".row", app).insertBefore(btTreino(), $("#de"));
+        $("#de").onclick = inicio; return;
+      }
       if (certas > melhor) { melhor = certas; try { localStorage.setItem(chave("simulado-melhor"), melhor); } catch (e) { } }
       var rev = lista.filter(function (n) { return porMod[n] && porMod[n][0] / porMod[n][1] < 0.7; });
-      app.innerHTML = '<div class="card"><h2 class="t">Resultado: ' + certas + " de " + sorteio.length + '</h2><p>' + (certas >= 16 ? "Excelente domínio da disciplina!" : certas >= 12 ? "Bom caminho. Revise os pontos fracos abaixo." : "Vale rever os módulos antes de tentar de novo.") + "</p><ul>" + lista.filter(function (n) { return porMod[n]; }).map(function (n) { return "<li>Módulo " + n + " — " + FSI.mods[n].titulo + ": <b>" + porMod[n][0] + "/" + porMod[n][1] + "</b></li>"; }).join("") + "</ul>" + (rev.length ? "<p>Revisar: " + rev.map(function (n) { return '<a href="modulo-' + n + '.html#vf">Módulo ' + n + "</a>"; }).join(", ") + ".</p>" : "") + '<div class="row"><button class="btn" id="de">Fazer outro simulado</button><a class="btn sec" style="text-decoration:none" href="' + IDX() + '">Voltar à visão geral</a></div></div>';
+      app.innerHTML = '<div class="card"><h2 class="t">Resultado: ' + certas + " de " + sorteio.length + '</h2><p>' + (certas >= 16 ? "Excelente domínio da disciplina!" : certas >= 12 ? "Bom caminho. Revise os pontos fracos abaixo." : "Vale rever os módulos antes de tentar de novo.") + "</p><ul>" + lista.filter(function (n) { return porMod[n]; }).map(function (n) { return "<li>Módulo " + n + " — " + FSI.mods[n].titulo + ": <b>" + porMod[n][0] + "/" + porMod[n][1] + "</b></li>"; }).join("") + "</ul>" + (rev.length ? "<p>Revisar: " + rev.map(function (n) { return '<a href="modulo-' + n + '.html#vf">Módulo ' + n + "</a>"; }).join(", ") + ".</p>" : "") + rv + '<div class="row"><button class="btn" id="de">Fazer outro simulado</button><a class="btn sec" style="text-decoration:none" href="' + IDX() + '">Voltar à visão geral</a></div></div>';
+      if (erradas.length) $(".row", app).insertBefore(btTreino(), $("#de").nextSibling);
       $("#de").onclick = inicio; if (window.progressoMudou) window.progressoMudou();
     }
     window.PROGRESSO_ID = FSI.cfg.disc + "-simulado-v1";
