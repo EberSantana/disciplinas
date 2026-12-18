@@ -397,7 +397,7 @@
       function reset(modo) {
         /* limpa cabos e reposiciona tudo */
         (ESTADO && ESTADO.fios || []).forEach(function (m) { st.sc.remove(m); m.geometry.dispose(); });
-        S = { modo: modo || (ESTADO && ESTADO.modo) || "guiado", i: 0, erros: 0, sel: null, giro: 1, feitos: {}, ramOk: {}, cabosOk: {}, fios: [], ligado: false, inicio: Date.now() };
+        S = { modo: modo || (ESTADO && ESTADO.modo) || "guiado", i: 0, erros: 0, sel: null, giro: 1, feitos: {}, ramOk: {}, cabosOk: {}, fios: [], ligado: false, inicio: Date.now(), log: [] };
         ESTADO = S;
         P.poe(P.mb, P.PLACA_BANC);
         ["pulseira", "cpu", "pasta", "cooler", "ram1", "ram2", "m2", "fonte", "gpu", "hd", "cabos", "tampa"].forEach(function (k) {
@@ -469,6 +469,7 @@
         if (id !== p.id) {
           S.erros++;
           var q = PASSOS.filter(function (x) { return x.id === id; })[0];
+          S.log.push({ t: "Passo " + (S.i + 1) + ": escolher a próxima peça", voce: "pegou " + esc(q.nome), certo: "a vez era de " + esc(p.nome), pq: (q.cedo || "") + " <br><b>Por que " + esc(p.nome.toLowerCase()) + " vem antes?</b> " + p.pq });
           st.aviso("<b>Ainda não é a vez de: " + esc(q.nome) + ".</b> " + (q.cedo || ""), "bad", 5200);
           mostra(); return;
         }
@@ -497,7 +498,7 @@
       function toca(nome) {
         var p = passo(); if (!p || S.sel !== p.id) { if (p) st.aviso("Primeiro escolha a peça na bandeja.", "info"); return; }
         if (p.escolhe) {
-          if (p.alvos.indexOf(nome) < 0) { S.erros++; st.aviso("<b>Esse não é o slot recomendado.</b> Com dois pentes, o manual da placa-mãe indica o <b>2º e o 4º slot</b> (A2 e B2) para ativar o dual channel.", "bad", 5600); mostra(); return; }
+          if (p.alvos.indexOf(nome) < 0) { S.erros++; S.log.push({ t: "Passo " + (S.i + 1) + ": encaixar os pentes de memória", voce: "slot " + nome.replace("slot", ""), certo: "slots A2 e B2", pq: "Com dois pentes, o manual da placa-mãe indica o 2º e o 4º slot (A2 e B2). Assim cada pente fica em um canal e a memória trabalha em <b>dual channel</b>, com o dobro de caminhos para os dados." }); st.aviso("<b>Esse não é o slot recomendado.</b> Com dois pentes, o manual da placa-mãe indica o <b>2º e o 4º slot</b> (A2 e B2) para ativar o dual channel.", "bad", 5600); mostra(); return; }
           if (S.ramOk[nome]) return;
           S.ramOk[nome] = 1;
           var qual = !S.r1 ? P.ram1 : P.ram2; var dest = nome === "slotA2" ? P.FINAL.ram1 : P.FINAL.ram2;
@@ -506,8 +507,8 @@
           voa(T, st, qual, dest, 0.9, function () { if (S.ramOk.slotA2 && S.ramOk.slotB2) concluido(p); });
           return;
         }
-        if (p.alvos.indexOf(nome) < 0) { S.erros++; st.aviso("<b>Lugar errado.</b> " + p.como, "bad", 5200); mostra(); return; }
-        if (p.gira && S.giro !== 0) { S.erros++; st.aviso("<b>Cuidado!</b> O triângulo dourado do processador não está alinhado com a marca do soquete. Forçar entorta os pinos. Gire antes de encaixar.", "bad", 5600); mostra(); return; }
+        if (p.alvos.indexOf(nome) < 0) { S.erros++; S.log.push({ t: "Passo " + (S.i + 1) + ": encaixar " + esc(p.nome), voce: "tocou num lugar errado", certo: p.como, pq: p.pq }); st.aviso("<b>Lugar errado.</b> " + p.como, "bad", 5200); mostra(); return; }
+        if (p.gira && S.giro !== 0) { S.erros++; S.log.push({ t: "Passo " + (S.i + 1) + ": encaixar o processador", voce: "tentou encaixar com o triângulo desalinhado", certo: "girar até o triângulo dourado coincidir com a marca do soquete", pq: "O processador só entra numa posição. Forçar em outra posição entorta os pinos do soquete e pode estragar a placa-mãe." }); st.aviso("<b>Cuidado!</b> O triângulo dourado do processador não está alinhado com a marca do soquete. Forçar entorta os pinos. Gire antes de encaixar.", "bad", 5600); mostra(); return; }
         P.alvos[nome].visible = false;
         var acoes = {
           pulseira: function () { voa(T, st, P.pulseira, { pai: P.gab, pos: [-26, 18, 6], rot: [0, 0, Math.PI / 2] }, 0.9, function () { concluido(p); }); },
@@ -556,7 +557,7 @@
       function fim() {
         var seg = Math.round((Date.now() - S.inicio) / 1000), min = Math.floor(seg / 60);
         api.ev("pc3d:montado"); if (S.modo === "desafio") { api.ev("pc3d:desafio"); if (!S.erros) api.ev("pc3d:desafio-perfeito"); }
-        painel.innerHTML = '<div class="sim-out ok"><p><b>Computador montado e funcionando!</b> Modo ' + (S.modo === "guiado" ? "guiado" : "desafio") + " · " + S.erros + " erro(s) · " + (min ? min + " min " : "") + (seg % 60) + ' s.</p><p>Ordem que você usou: pulseira → processador → pasta → cooler → memória → SSD → placa-mãe no gabinete → fonte → placa de vídeo → HD → cabos → tampa → ligar.</p>' + (S.modo === "guiado" ? "<p>Agora tente o <b>modo desafio</b>: sem as dicas, você decide a ordem.</p>" : (S.erros ? "<p>Tente de novo para montar sem nenhum erro.</p>" : "<p>Montagem perfeita! Você está pronto para a bancada de verdade.</p>")) + '</div><div class="p3-acoes"><button type="button" class="btn" data-n="desafio">Modo desafio</button><button type="button" class="btn sec" data-n="guiado">Montar de novo (guiado)</button></div>';
+        painel.innerHTML = '<div class="sim-out ok"><p><b>Computador montado e funcionando!</b> Modo ' + (S.modo === "guiado" ? "guiado" : "desafio") + " · " + S.erros + " erro(s) · " + (min ? min + " min " : "") + (seg % 60) + ' s.</p><p>Ordem que você usou: pulseira → processador → pasta → cooler → memória → SSD → placa-mãe no gabinete → fonte → placa de vídeo → HD → cabos → tampa → ligar.</p>' + (S.modo === "guiado" ? "<p>Agora tente o <b>modo desafio</b>: sem as dicas, você decide a ordem.</p>" : (S.erros ? "<p>Tente de novo para montar sem nenhum erro.</p>" : "<p>Montagem perfeita! Você está pronto para a bancada de verdade.</p>")) + '</div>' + FSI.revisao(S.log, { titulo: "Revise os erros da montagem", vazio: "Nenhum erro na montagem. Excelente!" }) + '<div class="p3-acoes"><button type="button" class="btn" data-n="desafio">Modo desafio</button><button type="button" class="btn sec" data-n="guiado">Montar de novo (guiado)</button></div>';
         painel.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { S.ligado = false; reset(b.getAttribute("data-n")); }; });
         st.dicaEl.innerHTML = "Gire o computador montado e confira cada peça no lugar.";
       }
@@ -628,7 +629,7 @@
       function desenha() {
         var h = base_html();
         if (Q) {
-          if (Q.i >= Q.lista.length) { h += '<div class="sim-out ' + (Q.certas === Q.lista.length ? "ok" : "") + '" style="margin-top:10px"><p><b>Quiz concluído: ' + Q.certas + " de " + Q.lista.length + " de primeira.</b> " + (Q.certas === Q.lista.length ? "Perfeito!" : "Faça de novo para fixar.") + "</p></div>"; api.ev("pecas3d:fim"); if (Q.certas === Q.lista.length) api.ev("pecas3d:perfeito"); }
+          if (Q.i >= Q.lista.length) { h += '<div class="sim-out ' + (Q.certas === Q.lista.length ? "ok" : "") + '" style="margin-top:10px"><p><b>Quiz concluído: ' + Q.certas + " de " + Q.lista.length + " de primeira.</b> " + (Q.certas === Q.lista.length ? "Perfeito!" : "Faça de novo para fixar.") + "</p></div>" + FSI.revisao(Q.log, { titulo: "Revise as peças que você confundiu", vazio: "Você não confundiu nenhuma peça!" }); api.ev("pecas3d:fim"); if (Q.certas === Q.lista.length) api.ev("pecas3d:perfeito"); }
           else h += '<p class="p3-num" style="margin-top:10px">Pergunta ' + (Q.i + 1) + " de " + Q.lista.length + " · acertos: " + Q.certas + '</p><h4 style="margin:4px 0">' + Q.lista[Q.i][0] + "</h4><p>Gire o computador e toque na peça. Use a vista explodida se precisar.</p>";
         } else if (atual) {
           var I = INFO[atual];
@@ -636,13 +637,17 @@
         } else h += "<p style=\"margin-top:10px\">Toque numa peça do computador para ver o nome, a função e uma analogia. Abra a <b>vista explodida</b> para separar as peças.</p>";
         painel.innerHTML = h; liga();
       }
-      function inicia() { var l = QUIZ.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = l[i]; l[i] = l[j]; l[j] = t; } Q = { lista: l, i: 0, certas: 0, erro: false }; realce(null); }
+      function inicia() { var l = QUIZ.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = l[i]; l[i] = l[j]; l[j] = t; } Q = { lista: l, i: 0, certas: 0, erro: false, log: [] }; realce(null); }
       st.onPick = function (m) {
         var id = m ? dono.get(m) : null; if (!id) return;
         realce(id);
         if (Q && Q.i < Q.lista.length) {
           if (id === Q.lista[Q.i][1]) { if (!Q.erro) Q.certas++; st.aviso("<b>✓ Isso mesmo:</b> " + INFO[id].n + ".", "ok", 2200); Q.i++; Q.erro = false; }
-          else { Q.erro = true; st.aviso("Isso é: <b>" + INFO[id].n + "</b>. Tente de novo.", "bad", 2600); }
+          else {
+            Q.erro = true; var alvoQ = Q.lista[Q.i][1];
+            Q.log.push({ t: Q.lista[Q.i][0].replace(/^Toque na /, "Achar a "), voce: INFO[id].n, certo: INFO[alvoQ].n, pq: INFO[alvoQ].f + " <br><b>E a peça que você tocou?</b> " + INFO[id].n + ": " + INFO[id].f });
+            st.aviso("Isso é: <b>" + INFO[id].n + "</b>. " + INFO[id].f + " <br>Não é o que a pergunta pede. Tente de novo.", "bad", 5200);
+          }
           desenha(); return;
         }
         atual = id; api.ev("pecas3d:ver"); desenha();
@@ -692,7 +697,7 @@
       a = g("touch", -50, -6); var tab = new T.Group(); tab.rotation.x = -0.35; tab.position.y = 7; tab.add(cx(16, 11, 0.8, 0x111827)); tab.add(em(cx(15, 10, 0.1, 0x60a5fa, { emissive: 0x2563eb, emissiveIntensity: 0.3 }), 0, 0, 0.45)); a.add(tab); a.add(em(cx(6, 0.6, 6, 0x111827), 0, 0.3, -2));
       a = g("projetor", 8, -24); a.add(em(cx(12, 4, 10, 0xf3f4f6), 0, 2, 0)); a.add(gira(em(ci(1.8, 1.8, 1, 0x111827, 20), 3, 2, 5.4), "x", Math.PI / 2));
       var dono = new Map(); Object.keys(G).forEach(function (k) { G[k].traverse(function (m) { if (m.isMesh) { dono.set(m, k); st.pick.push(m); } }); });
-      var S = { cls: {}, erros: 0, sel: null, errou: {} };
+      var S = { cls: {}, erros: 0, sel: null, errou: {}, log: [] };
       var painel = el("div", { class: "p3-card" }); box.appendChild(painel);
       function anel(id, cor) {
         var gg = G[id]; var b = new T.Box3().setFromObject(gg); var c = b.getCenter(new T.Vector3()); var s = b.getSize(new T.Vector3());
@@ -704,7 +709,7 @@
         var h = '<div class="p3-placar"><span>Classificados: <b>' + n + " de " + PER.length + "</b></span><span>Erros: <b>" + S.erros + '</b></span><span><span class="p3-tag" style="background:#2563EB">Entrada</span><span class="p3-tag" style="background:#EA580C">Saída</span><span class="p3-tag" style="background:#7C3AED">Entrada e saída</span></span></div>';
         if (msg) h += msg;
         if (n === PER.length) {
-          h += '<div class="sim-out ok" style="margin-top:10px"><p><b>Todos os periféricos classificados!</b> ' + (S.erros ? "Você errou " + S.erros + ". Jogue de novo para acertar tudo de primeira." : "Sem nenhum erro. Excelente!") + '</p></div><div class="p3-acoes"><button type="button" class="btn sec" data-r="1">Jogar de novo</button></div>';
+          h += '<div class="sim-out ok" style="margin-top:10px"><p><b>Todos os periféricos classificados!</b> ' + (S.erros ? "Você errou " + S.erros + ". Jogue de novo para acertar tudo de primeira." : "Sem nenhum erro. Excelente!") + '</p></div>' + FSI.revisao(S.log, { titulo: "Revise as classificações erradas", vazio: "Você classificou todos de primeira!" }) + '<div class="p3-acoes"><button type="button" class="btn sec" data-r="1">Jogar de novo</button></div>';
           api.ev("perif3d:ok"); if (!S.erros) api.ev("perif3d:perfeito");
         } else if (S.sel) {
           var it = PER.filter(function (p) { return p.id === S.sel; })[0];
@@ -714,7 +719,7 @@
         painel.innerHTML = h;
         painel.querySelectorAll("[data-p]").forEach(function (b) { b.onclick = function () { escolhe(b.getAttribute("data-p")); }; });
         painel.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { responde(b.getAttribute("data-c")); }; });
-        var rr = painel.querySelector("[data-r]"); if (rr) rr.onclick = function () { S.cls = {}; S.erros = 0; S.sel = null; st.sc.children.filter(function (o) { return o.geometry && o.geometry.type === "RingGeometry"; }).forEach(function (o) { st.sc.remove(o); }); desenha(); };
+        var rr = painel.querySelector("[data-r]"); if (rr) rr.onclick = function () { S.cls = {}; S.erros = 0; S.sel = null; S.log = []; st.sc.children.filter(function (o) { return o.geometry && o.geometry.type === "RingGeometry"; }).forEach(function (o) { st.sc.remove(o); }); desenha(); };
       }
       function escolhe(id) { if (S.cls[id]) return; S.sel = id; var gg = G[id]; var p = gg.getWorldPosition(new T.Vector3()); st.foco([p.x, p.y + 6, p.z], null, 0.95, 80); desenha(); var b = painel.querySelector("[data-c]"); if (b) b.focus(); }
       function responde(c) {
@@ -724,7 +729,14 @@
           st.aviso("<b>✓ " + esc(it.n) + ": " + CLS[c][0] + ".</b> " + it.e, "ok", 4200);
           desenha();
         } else {
-          S.erros++; st.aviso("<b>Não é " + CLS[c][0].toLowerCase() + ".</b> Pense: a informação entra no computador, sai dele ou faz os dois?", "bad", 4200);
+          S.erros++;
+          var PQ = { E: "de <b>entrada</b>, a informação teria de ir de você para o computador", S: "de <b>saída</b>, a informação teria de ir do computador para você", ES: "de <b>entrada e saída</b>, a informação teria de ir nos dois sentidos" };
+          var nm = esc(it.n.toLowerCase());
+          var dica = it.c === "ES" ? "Você acertou metade: esse sentido existe, mas o " + nm + " também faz o caminho contrário. Pense nos dois sentidos." :
+            c === "ES" ? "O " + nm + " não faz os dois caminhos: a informação vai num sentido só. Qual?" :
+            "Para ser " + PQ[c] + ". Olhe o " + nm + " de novo: o que ele recebe e o que ele entrega?";
+          S.log.push({ t: esc(it.n), voce: CLS[c][0], certo: CLS[it.c][0], pq: it.e });
+          st.aviso("<b>Não é " + CLS[c][0].toLowerCase() + ".</b> " + dica, "bad", 6000);
           desenha();
         }
       }

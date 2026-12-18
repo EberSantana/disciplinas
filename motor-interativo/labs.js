@@ -12,8 +12,8 @@
 
   /* Cenários de decisão: o aluno escolhe a melhor opção e recebe a explicação. */
   FSI.sim("cenarios", function (host, cfg, api) {
-    var itens, i, certos, med;
-    function inicio() { itens = cfg.embaralhar === false ? cfg.itens.slice() : embaralha(cfg.itens); i = 0; certos = 0; med = cfg.medidor ? cfg.medidor.ini || 50 : null; mostra(); }
+    var itens, i, certos, med, log;
+    function inicio() { itens = cfg.embaralhar === false ? cfg.itens.slice() : embaralha(cfg.itens); i = 0; certos = 0; log = []; med = cfg.medidor ? cfg.medidor.ini || 50 : null; mostra(); }
     function medidor() { return med == null ? "" : '<div class="medidor"><span>' + esc(cfg.medidor.nome) + '</span><div class="bar" role="progressbar" aria-label="' + esc(cfg.medidor.nome) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + med + '"><i style="width:' + med + '%"></i></div><b>' + med + "%</b></div>"; }
     function mostra() {
       var it = itens[i];
@@ -25,6 +25,7 @@
           $$(".op", host).forEach(function (x, kk) { x.disabled = true; if (it.ops[kk][1]) x.classList.add("certo"); });
           var ok = !!o[1]; if (!ok) b.classList.add("errado");
           if (ok) { certos++; api.ev(cfg.id + ":acertos:" + certos); }
+          else { var bo = it.ops.filter(function (x) { return x[1]; })[0]; log.push({ t: it.t, voce: o[0], certo: bo ? bo[0] : "", pq: (o[2] || "") + (bo && bo[2] ? " <br><b>A melhor opção:</b> " + bo[2] : "") + (it.expl ? " <br>" + it.expl : "") }); }
           if (med != null) med = Math.max(0, Math.min(100, med + (ok ? 15 : -10)));
           var out = $(".sim-out", host); out.hidden = false; out.className = "sim-out " + (ok ? "ok" : "bad");
           out.innerHTML = "<p><b>" + (ok ? "Boa escolha!" : "Não é a melhor opção.") + "</b> " + (o[2] || "") + "</p>" + (it.expl ? "<p>" + it.expl + "</p>" : "");
@@ -38,7 +39,7 @@
     }
     function fim() {
       api.ev(cfg.id + ":fim"); if (certos === itens.length) api.ev(cfg.id + ":perfeito");
-      host.innerHTML = '<div class="sim-out ' + (certos === itens.length ? "ok" : "") + '"><p><b>Resultado: ' + certos + " de " + itens.length + " cenários.</b> " + (certos === itens.length ? "Perfeito!" : "Jogue de novo: a ordem muda e você fixa o raciocínio.") + "</p>" + (med != null ? "<p>" + esc(cfg.medidor.nome) + ": <b>" + med + "%</b></p>" : "") + '</div><button class="btn" type="button">Jogar de novo</button>';
+      host.innerHTML = '<div class="sim-out ' + (certos === itens.length ? "ok" : "") + '"><p><b>Resultado: ' + certos + " de " + itens.length + " cenários.</b> " + (certos === itens.length ? "Perfeito!" : "Jogue de novo: a ordem muda e você fixa o raciocínio.") + "</p>" + (med != null ? "<p>" + esc(cfg.medidor.nome) + ": <b>" + med + "%</b></p>" : "") + '</div>' + (FSI.revisao ? FSI.revisao(log, { titulo: "Revise os cenários em que errou", vazio: "Você escolheu a melhor opção em todos os cenários!" }) : "") + '<button class="btn" type="button">Jogar de novo</button>';
       $("button", host).onclick = inicio;
     }
     inicio();
@@ -46,7 +47,7 @@
 
   /* Montar e rodar um sistema: encaixe as peças nas etapas (entrada, processamento...) e veja funcionar. */
   FSI.sim("fluxo", function (host, cfg, api) {
-    var pecas = embaralha(cfg.pecas.map(function (p, i) { return { t: p[0], c: p[1], i: i }; })), pos = {}, selI = null, montado = false;
+    var pecas = embaralha(cfg.pecas.map(function (p, i) { return { t: p[0], c: p[1], i: i }; })), pos = {}, selI = null, montado = false, tentF = 0;
     host.innerHTML = '<div class="chips" data-pecas></div><div class="slots" data-slots></div><div class="row"><button class="btn" type="button" data-conf>Conferir montagem</button><button class="btn sec" type="button" data-ref>Recomeçar</button><button class="btn sec" type="button" data-run disabled>▶ Rodar o sistema</button></div><div class="sim-out" aria-live="polite">Toque em uma peça e depois na etapa em que ela se encaixa.</div><div class="fluxo-run" data-run-area hidden></div>';
     var P = $("[data-pecas]", host), SL = $("[data-slots]", host), out = $(".sim-out", host);
     function desenha(conf) {
@@ -70,7 +71,13 @@
       var erros = pecas.filter(function (p) { return pos[p.i] !== p.c; });
       desenha(true);
       if (!erros.length) { montado = true; out.className = "sim-out ok"; out.innerHTML = "<b>Sistema montado!</b> Agora clique em <b>Rodar o sistema</b> para ver a informação circulando."; $("[data-run]", host).disabled = false; api.ev(cfg.id + ":montou"); }
-      else { out.className = "sim-out bad"; out.innerHTML = "<b>" + erros.length + " peça(s) fora do lugar</b> (marcadas em vermelho). Clique nelas para devolver e tente de novo."; }
+      else {
+        tentF++; out.className = "sim-out bad";
+        out.innerHTML = "<b>" + erros.length + " peça(s) fora do lugar</b> (marcadas em vermelho). Clique nelas para devolver e tente de novo." + (FSI.revisao ? FSI.revisao(erros.map(function (p) {
+          var et = cfg.etapas[p.c];
+          return { t: esc(p.t), voce: "colocou em " + esc(cfg.etapas[pos[p.i]].t), certo: tentF >= 2 ? "vai em " + esc(et.t) : "<i>tente de novo; na 2ª conferência a resposta aparece</i>", pq: tentF >= 2 ? (et.d || (cfg.rodar && cfg.rodar[p.c] ? "Na etapa <b>" + esc(et.t) + "</b>: " + cfg.rodar[p.c] : "Releia o que acontece em cada etapa do sistema.")) : "Pense no que acontece em cada etapa e em qual delas essa peça entra em ação." };
+        }), { titulo: "Por que estão fora do lugar" }) : "");
+      }
     };
     $("[data-run]", host).onclick = function () {
       if (!montado) return;
@@ -969,20 +976,20 @@
 
   /* Treino de atalhos: o aluno pressiona a combinação de teclas pedida. cfg: { id, itens: [{ t: "Copiar", k: "Ctrl+C", d }] } */
   FSI.sim("atalhos", function (host, cfg, api) {
-    var I = cfg.itens || [], k = 0, acertos = 0;
+    var I = cfg.itens || [], k = 0, acertos = 0, log = [], tent = [];
     host.innerHTML = '<div class="sim-out" data-p></div><button type="button" class="atalho-alvo" data-a>Clique aqui e pressione a combinação de teclas</button><div class="row"><button class="btn sec" type="button" data-pula>Pular / ver resposta</button></div>';
     var P = $("[data-p]", host), A = $("[data-a]", host);
-    function pede(msg) { if (k >= I.length) { P.className = "sim-out ok"; P.innerHTML = (msg || "") + "<b>Fim do treino!</b> " + acertos + " de " + I.length + " na primeira tentativa."; api.ev(cfg.id + ":fim"); if (acertos === I.length) api.ev(cfg.id + ":perfeito"); return; } P.className = "sim-out"; P.innerHTML = (msg || "") + "<b>" + (k + 1) + " de " + I.length + ":</b> qual atalho faz <b>" + I[k].t + "</b>?"; }
+    function pede(msg) { if (k >= I.length) { P.className = "sim-out ok"; P.innerHTML = (msg || "") + "<b>Fim do treino!</b> " + acertos + " de " + I.length + " na primeira tentativa." + (FSI.revisao ? FSI.revisao(log, { titulo: "Atalhos para revisar", vazio: "Você acertou todos os atalhos de primeira!" }) : "") + '<div class="row"><button class="btn sec" type="button" data-de>Treinar de novo</button></div>'; $("[data-de]", P).onclick = function () { k = 0; acertos = 0; log = []; tent = []; errou = false; pede(); A.focus(); }; api.ev(cfg.id + ":fim"); if (acertos === I.length) api.ev(cfg.id + ":perfeito"); return; } P.className = "sim-out"; P.innerHTML = (msg || "") + "<b>" + (k + 1) + " de " + I.length + ":</b> qual atalho faz <b>" + I[k].t + "</b>?"; }
     var errou = false;
     A.addEventListener("keydown", function (e) {
       if (["Control", "Shift", "Alt", "Meta"].indexOf(e.key) >= 0 || k >= I.length) return;
       e.preventDefault(); var partes = []; if (e.ctrlKey) partes.push("Ctrl"); if (e.altKey) partes.push("Alt"); if (e.shiftKey) partes.push("Shift");
       var tecla = e.key.length === 1 ? e.key.toUpperCase() : e.key === "Delete" ? "Delete" : e.key; partes.push(tecla); var comb = partes.join("+"), alvo = I[k].k;
       api.ev(cfg.id + ":tentou");
-      if (comb.toUpperCase() === alvo.toUpperCase()) { if (!errou) acertos++; api.ev(cfg.id + ":acertos:" + acertos); var d = I[k].d; k++; errou = false; pede('<span class="ok">Isso! ' + alvo + (d ? " — " + d : "") + "</span><br>"); }
-      else { errou = true; P.className = "sim-out bad"; P.innerHTML = "Você pressionou <code>" + esc(comb) + "</code>. Tente de novo: <b>" + I[k].t + "</b>."; }
+      if (comb.toUpperCase() === alvo.toUpperCase()) { if (!errou) acertos++; else log.push({ t: "Atalho para " + I[k].t, voce: tent.map(function (x) { return "<code>" + esc(x) + "</code>"; }).join(", "), certo: "<code>" + esc(alvo) + "</code>", pq: I[k].d || "" }); tent = []; api.ev(cfg.id + ":acertos:" + acertos); var d = I[k].d; k++; errou = false; pede('<span class="ok">Isso! ' + alvo + (d ? " — " + d : "") + "</span><br>"); }
+      else { errou = true; if (tent.indexOf(comb) < 0) tent.push(comb); P.className = "sim-out bad"; P.innerHTML = "Você pressionou <code>" + esc(comb) + "</code>. Tente de novo: <b>" + I[k].t + "</b>."; }
     });
-    $("[data-pula]", host).onclick = function () { if (k >= I.length) return; var alvo = I[k].k; k++; errou = false; pede("A resposta era <code>" + alvo + "</code>.<br>"); A.focus(); };
+    $("[data-pula]", host).onclick = function () { if (k >= I.length) return; var alvo = I[k].k; log.push({ t: "Atalho para " + I[k].t, voce: tent.length ? tent.map(function (x) { return "<code>" + esc(x) + "</code>"; }).join(", ") + " e depois pulou" : "pulou", certo: "<code>" + esc(alvo) + "</code>", pq: I[k].d || "" }); tent = []; k++; errou = false; pede("A resposta era <code>" + alvo + "</code>.<br>"); A.focus(); };
     pede();
   });
 

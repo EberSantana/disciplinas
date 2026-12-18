@@ -169,9 +169,48 @@
     return s;
   }
 
+  function nomeCh(c) { return c === " " ? "espaço" : c; }
+  /* como digitar um caractere: teclas + dedo, em texto */
+  function comoDigitar(c) {
+    return teclasDe(c).map(function (t) {
+      var k = t[0], d = DEDO[k], nome = k === "espaco" ? "barra de espaço" : "tecla " + k.toUpperCase();
+      var s = nome + (d != null ? " com o <b>" + NOME_DEDO[d] + "</b>" : "");
+      if (t[1] === "shift") s = "segure o <b>Shift " + (shiftPara(k) === "shiftD" ? "direito (mínimo direito)" : "esquerdo (mínimo esquerdo)") + "</b> e aperte a " + s;
+      return s;
+    }).join(", depois ");
+  }
+  function porqueTecla(c, dig) {
+    var t = teclasDe(c), k = t[t.length - 1][0], d = DEDO[k];
+    if (ACENTO[c]) return "Letra acentuada no ABNT2 se faz em dois toques: primeiro o acento (ele não aparece sozinho), depois a vogal. Se o acento sumiu ou saiu duplicado, você apertou a vogal antes ou o acento duas vezes.";
+    if (c === " ") return "O espaço é sempre com o polegar. Errar aqui costuma ser pressa: termine a palavra antes de bater o espaço.";
+    if (t[0][1] === "shift") return "Maiúscula e símbolo de cima pedem Shift do lado <b>oposto</b> ao da tecla: assim uma mão segura o Shift e a outra aperta a tecla.";
+    if (dig && dig.length === 1 && DEDO[dig.toLowerCase()] === d) return "Você usou o dedo certo, mas apertou a tecla vizinha dele. Depois de cada tecla, volte o dedo para a linha base (A S D F · J K L Ç): o relevo do F e do J ajuda a achar a posição sem olhar.";
+    if (dig && dig.length === 1 && DEDO[dig.toLowerCase()] != null && DEDO[dig.toLowerCase()] !== d) return "A tecla que saiu é de outro dedo (" + NOME_DEDO[DEDO[dig.toLowerCase()]] + "). Cada tecla tem o seu dedo: confira a cor no teclado.";
+    return "Confira a cor da tecla no teclado virtual: ela mostra o dedo que deve apertar.";
+  }
+  function geraTreino(cs, li) {
+    var letras = cs.filter(function (c) { return c !== " "; }), out = [];
+    if (!letras.length) letras = ["f", "j"];
+    letras.forEach(function (c) { out.push(c + c + c); });
+    var ok = letrasAte(li);
+    var pal = PAL.filter(function (w) { for (var q = 0; q < w.length; q++) if (ok.indexOf(w[q]) < 0) return false; return letras.some(function (c) { return w.indexOf(c.toLowerCase()) >= 0; }); });
+    pal = embaralha(pal).slice(0, 8);
+    letras.forEach(function (c) { if (/[A-ZÁ-Ú]/.test(c) || !/[a-zç]/.test(c)) pal.push(c + c); });
+    out = out.concat(pal);
+    for (var k = 0; k < 4; k++) out.push(embaralha(letras).join(""));
+    return out.slice(0, letras.length).concat(embaralha(out.slice(letras.length))).join(" ");
+  }
   FSI.sim("digitacao", function (host, cfg, api) {
     var S = api.S; S.dig = S.dig || { feitas: {}, est: {}, melhorPPM: 0 };
-    var D = S.dig, atual = 0, texto = "", pos = 0, erros = 0, inicio = 0, teste = false, timer = null, tempoTeste = 60, errAqui = false, acertos = 0, pendente = [];
+    var D = S.dig, atual = 0, texto = "", pos = 0, erros = 0, inicio = 0, teste = false, timer = null, tempoTeste = 60, errAqui = false, acertos = 0, pendente = [], miss = {}, treinoT = null;
+    function revTeclas(top) {
+      if (!FSI.revisao) return "";
+      return FSI.revisao(top.map(function (c) {
+        var m = miss[c], digs = Object.keys(m.dig).sort(function (a, b) { return m.dig[b] - m.dig[a]; });
+        var saiu = digs.slice(0, 3).map(function (d) { return "“" + esc(nomeCh(d)) + "”"; }).join(", ");
+        return { t: "Tecla <b>“" + esc(nomeCh(c)) + "”</b> · errou " + m.n + (m.n > 1 ? " vezes" : " vez"), voce: "saiu " + saiu, certo: comoDigitar(c), pq: porqueTecla(c, digs[0]) };
+      }), { titulo: "As teclas que você mais errou", vazio: "Nenhuma tecla errada. Excelente!" });
+    }
     for (var i0 = 0; i0 < LICOES.length; i0++) { if (!D.feitas[i0]) { atual = i0; break; } atual = i0; }
     var box = el("div", { class: "dg" }); host.appendChild(box);
     box.innerHTML = '<div class="dg-mapa" role="group" aria-label="Lições"></div><div class="dg-cab"><h4></h4><div class="dg-acoes"><button type="button" class="btn sec" data-a="refaz">Novo texto</button><button type="button" class="btn" data-a="teste">⏱ Teste de 1 minuto</button></div></div><div class="dg-dica"></div>' +
@@ -225,16 +264,16 @@
         var liberada = i === 0 || D.feitas[i - 1] || D.feitas[i] || cfg.livre || /[?&]professor\b/.test(location.search);
         var b = el("button", { type: "button", class: "dg-li" + (D.feitas[i] ? " feita" : "") + (i === atual && !teste ? " atual" : ""), title: L.t, "aria-label": "Lição " + (i + 1) + ": " + L.t + (D.feitas[i] ? " (concluída, " + (D.est[i] || 0) + " estrelas)" : liberada ? "" : " (bloqueada)") }, (D.feitas[i] ? "★".repeat(D.est[i] || 1) : i + 1));
         if (!liberada) b.disabled = true;
-        b.onclick = function () { atual = i; teste = false; novo(); };
+        b.onclick = function () { atual = i; teste = false; treinoT = null; novo(); };
         mapa.appendChild(b);
       });
     }
     function novo() {
       clearInterval(timer); timer = null;
-      texto = teste ? embaralha(FRASES).slice(0, 4).join(" ") : gera(atual);
-      pos = 0; erros = 0; acertos = 0; inicio = 0; errAqui = false; pendente = []; tempoTeste = 60; res.innerHTML = "";
-      box.querySelector("h4").textContent = teste ? "Teste de velocidade: 1 minuto" : "Lição " + (atual + 1) + " de " + LICOES.length + ": " + LICOES[atual].t;
-      box.querySelector(".dg-dica").innerHTML = teste ? "Digite o máximo que conseguir em 60 segundos, com atenção à precisão. O tempo começa na primeira tecla." : LICOES[atual].dica + " Para concluir: <b>90% de precisão</b> ou mais.";
+      texto = teste ? embaralha(FRASES).slice(0, 4).join(" ") : treinoT ? geraTreino(treinoT, atual) : gera(atual);
+      pos = 0; erros = 0; miss = {}; acertos = 0; inicio = 0; errAqui = false; pendente = []; tempoTeste = 60; res.innerHTML = "";
+      box.querySelector("h4").textContent = teste ? "Teste de velocidade: 1 minuto" : treinoT ? "Treino das teclas que você errou" : "Lição " + (atual + 1) + " de " + LICOES.length + ": " + LICOES[atual].t;
+      box.querySelector(".dg-dica").innerHTML = treinoT ? "Treino extra só com as teclas que mais deram erro: " + treinoT.map(function (c) { return "<b>" + esc(nomeCh(c)) + "</b>"; }).join(", ") + ". Vá devagar e use o dedo certo." : teste ? "Digite o máximo que conseguir em 60 segundos, com atenção à precisão. O tempo começa na primeira tecla." : LICOES[atual].dica + " Para concluir: <b>90% de precisão</b> ou mais.";
       mapaLicoes(); desenhaTexto(); numeros(); marcaTeclas();
       pausa.hidden = document.activeElement === inp;
     }
@@ -242,7 +281,9 @@
       clearInterval(timer); timer = null;
       var p = ppm(), pr = precisao(), est = pr >= 97 ? 3 : pr >= 93 ? 2 : pr >= 90 ? 1 : 0, h;
       if (p > (D.melhorPPM || 0) && (teste || pos >= texto.length)) D.melhorPPM = p;
-      if (teste) {
+      if (treinoT) {
+        h = '<div class="dg-fim" role="status"><p style="margin:0"><b>Treino concluído:</b> ' + p + " PPM · " + pr + "% de precisão. " + (pr >= 95 ? "Essas teclas já estão bem melhores. Volte à lição!" : "Repita o treino até passar de 95%.") + "</p></div>";
+      } else if (teste) {
         h = '<div class="dg-fim" role="status"><p style="margin:0 0 6px"><b>Resultado do teste:</b> ' + p + " palavras por minuto, com " + pr + "% de precisão.</p><p style=\"margin:0\">" + (p >= 40 ? "Excelente! Ritmo de digitador profissional." : p >= 30 ? "Muito bom! Acima da média de quem está começando." : p >= 20 ? "Bom ritmo. Siga treinando as lições para passar de 30 PPM." : "Comece pelas lições: a velocidade vem com a precisão.") + "</p></div>";
         api.ev("dig:teste"); if (pr >= 90) { if (p >= 20) api.ev("dig:ppm20"); if (p >= 30) api.ev("dig:ppm30"); if (p >= 40) api.ev("dig:ppm40"); }
       } else if (est) {
@@ -255,10 +296,12 @@
         h = '<div class="dg-fim" role="status" style="background:#FDECEC"><p style="margin:0"><b>Quase!</b> Precisão de ' + pr + "%. Para concluir é preciso 90% ou mais. Vá mais devagar: olhe a tela, não o teclado.</p></div>";
       }
       api.salvar();
-      res.innerHTML = h + '<div class="dg-acoes" style="margin-top:8px"></div>';
+      var top = Object.keys(miss).sort(function (a, b) { return miss[b].n - miss[a].n; }).slice(0, 6);
+      res.innerHTML = h + revTeclas(top) + '<div class="dg-acoes" style="margin-top:8px"></div>';
       var ac = res.querySelector(".dg-acoes");
-      var b1 = el("button", { type: "button", class: "btn sec" }, "Repetir"); b1.onclick = function () { novo(); alvo.focus(); }; ac.appendChild(b1);
-      if (!teste && est && atual < LICOES.length - 1) { var b2 = el("button", { type: "button", class: "btn" }, "Próxima lição →"); b2.onclick = function () { atual++; novo(); alvo.focus(); }; ac.appendChild(b2); b2.focus(); }
+      if (top.length) { var bt = el("button", { type: "button", class: "btn" + (est || teste || treinoT ? " sec" : "") }, "Treinar só essas teclas"); bt.onclick = function () { treinoT = top; teste = false; novo(); alvo.focus(); }; ac.appendChild(bt); }
+      var b1 = el("button", { type: "button", class: "btn sec" }, treinoT ? "Voltar à lição" : "Repetir"); b1.onclick = function () { treinoT = null; novo(); alvo.focus(); }; ac.appendChild(b1);
+      if (!teste && est && atual < LICOES.length - 1) { var b2 = el("button", { type: "button", class: "btn" }, "Próxima lição →"); b2.onclick = function () { atual++; treinoT = null; novo(); alvo.focus(); }; ac.appendChild(b2); b2.focus(); }
       mapaLicoes(); numeros(); marcaTeclas();
     }
     function tecla(ch) {
@@ -268,7 +311,7 @@
       var alvoCh = texto[pos];
       var t = (ch === alvoCh) || (ch === "\u00a0" && alvoCh === " ");
       if (t) { acertos++; pos++; errAqui = false; pendente = []; flash(ch, false); }
-      else { erros++; errAqui = true; flash(ch, true); }
+      else { erros++; errAqui = true; flash(ch, true); var m = miss[alvoCh] || (miss[alvoCh] = { n: 0, dig: {} }); m.n++; m.dig[ch] = (m.dig[ch] || 0) + 1; }
       desenhaTexto(); numeros(); marcaTeclas();
       if (pos >= texto.length) { if (teste) { texto += " " + embaralha(FRASES).slice(0, 3).join(" "); desenhaTexto(); marcaTeclas(); } else fim(); }
     }
@@ -293,8 +336,8 @@
     alvo.addEventListener("focus", function () { setTimeout(foca, 0); });
     inp.addEventListener("focus", function () { alvo.classList.add("foco"); pausa.hidden = true; });
     inp.addEventListener("blur", function () { alvo.classList.remove("foco"); if (pos < texto.length && !(teste && inicio)) pausa.hidden = false; });
-    box.querySelector("[data-a=refaz]").onclick = function () { teste = false; novo(); foca(); };
-    box.querySelector("[data-a=teste]").onclick = function () { teste = true; novo(); foca(); };
+    box.querySelector("[data-a=refaz]").onclick = function () { teste = false; treinoT = null; novo(); foca(); };
+    box.querySelector("[data-a=teste]").onclick = function () { teste = true; treinoT = null; novo(); foca(); };
     novo();
   });
 })();
