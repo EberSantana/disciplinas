@@ -29,8 +29,8 @@
   {
    "id": "redes-de-computadores",
    "nome": "Redes de Computadores",
-   "versao": "b7954863b2",
-   "bytes": 1690402,
+   "versao": "f15a18257b",
+   "bytes": 1690409,
    "arquivos": [
     "redes-de-computadores/atividades.html",
     "redes-de-computadores/console-de-estudo.html",
@@ -936,8 +936,8 @@
   {
    "id": "laboratorio-3d",
    "nome": "Laboratório 3D",
-   "versao": "cf45f58dc9",
-   "bytes": 563681,
+   "versao": "107ba64acb",
+   "bytes": 569057,
    "arquivos": [
     "laboratorio-3d/eletronica-basica/app.js",
     "laboratorio-3d/eletronica-basica/dados/base.js",

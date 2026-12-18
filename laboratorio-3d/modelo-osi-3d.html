@@ -5,8 +5,8 @@
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Modelo OSI em 3D</title>
-<meta name="description" content="As 7 camadas do modelo OSI em 3D: um pacote sai do notebook, passa por switch e roteador e chega ao servidor.">
-<meta name="claude:search" content="Laboratório 3D realista do modelo OSI: um notebook envia uma requisição a um servidor passando por switch e roteador, e o pacote aparece como uma barra de cabeçalhos que cresce na descida pelas sete camadas e encolhe na subida. O aluno clica em cada camada para ver função, PDU e campos do cabeçalho, acompanha legendas passo a passo e faz um quiz de protocolos por camada.">
+<meta name="description" content="As 7 camadas do modelo OSI em 3D: ARP, requisição e resposta passando por switch e roteador.">
+<meta name="claude:search" content="Laboratório 3D realista do modelo OSI: um notebook envia uma requisição a um servidor passando por switch e roteador, com descoberta ARP e resposta HTTP 200 OK na volta, e o pacote aparece como uma barra de cabeçalhos que cresce na descida pelas sete camadas e encolhe na subida. O aluno clica em cada camada para ver função, PDU e campos do cabeçalho, acompanha legendas passo a passo e faz um quiz de protocolos por camada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ header b{color:#fff}
 <header><div class="w">
 <a class="back" href="./">← Laboratório 3D</a> · <a class="back" href="../redes-de-computadores/">Redes de Computadores</a>
 <h1>Uma requisição atravessa a rede, camada por camada</h1>
-<p>O notebook pede uma página ao servidor. Aperte <b>Play</b> e siga o pacote: ele ganha um cabeçalho a cada camada, vira bits no cabo, passa pelo <b>switch</b> e pelo <b>roteador</b> e é aberto no servidor. Clique em qualquer camada para estudá-la.</p>
+<p>O notebook pede uma página ao servidor. Aperte <b>Play</b> e siga o pacote: ele ganha um cabeçalho a cada camada, vira bits no cabo, passa pelo <b>switch</b> e pelo <b>roteador</b> e é aberto no servidor. Antes de enviar, o <b>ARP</b> descobre o MAC do roteador; no fim, a <b>resposta 200 OK</b> faz o caminho de volta. Clique em qualquer camada para estudá-la.</p>
 </div></header>
 
 <style>
@@ -117,7 +117,8 @@ header b{color:#fff}
 .bits{font:500 13px "JetBrains Mono",monospace;color:#14b8a6;word-break:break-all;margin-top:8px;min-height:1em}
 .prog{display:flex;gap:3px;margin-top:12px}
 .prog i{flex:1;height:6px;border-radius:3px;background:var(--ln)}
-.prog i.on{background:var(--acc)}
+.prog i.on{background:var(--acc)}.prog i.on[data-ph=arp]{background:#6366f1}.prog i.on[data-ph=volta]{background:#e9a23b}
+.jump{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:var(--mut);font-size:15px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 </style>
 <section class="w">
@@ -127,6 +128,7 @@ header b{color:#fff}
   <div class="scroll"><div class="bar" id="bar"></div></div>
   <div class="bits" id="bits"></div>
   <div class="prog" id="prog"></div>
+  <div class="jump" id="jump">Ir para: <button data-s="0">Ida · requisição</button><button data-s="5">ARP</button><button data-s="24">Volta · resposta</button></div>
   <p class="note">Endereços, portas e IDs são exemplos didáticos.</p>
  </div>
 </section>
@@ -241,29 +243,58 @@ const HD={
  eth2:{l:2,t:'Ethernet',s:'Roteador → Servidor',d:'00:1A:2B:3C:4D:02 → 5C:26:0A:7F:10:EE',w:1.15},
  fcs:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32',w:.6},
  fcs2:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32 recalculado',w:.6},
- data:{l:0,t:'Dados',s:'“Olá, turma!”',d:'“Olá, turma!”',w:1.3}};
-const F1=['eth','ip','tcp','ses','tls','app','data','fcs'],F2=['eth2','ip2','tcp','ses','tls','app','data','fcs2'];
+ data:{l:0,t:'Dados',s:'“Olá, turma!”',d:'“Olá, turma!”',w:1.3},
+ ethb:{l:2,t:'Ethernet',s:'→ FF:FF:FF (todos)',d:'AA:BB:CC:11:22:33 → FF:FF:FF:FF:FF:FF · tipo 0x0806 (ARP)',w:1.25},
+ arpq:{l:2,col:'#6366f1',t:'ARP Request',s:'Quem tem 192.168.0.1?',d:'Quem tem 192.168.0.1? Responda para 192.168.0.10',w:1.6},
+ ethr:{l:2,t:'Ethernet',s:'Roteador → PC',d:'00:1A:2B:3C:4D:01 → AA:BB:CC:11:22:33 · tipo 0x0806 (ARP)',w:1.15},
+ arpr:{l:2,col:'#6366f1',t:'ARP Reply',s:'.0.1 = 00:1A:…:01',d:'192.168.0.1 está em 00:1A:2B:3C:4D:01',w:1.6},
+ app200:{l:7,t:'HTTP',s:'200 OK',d:'HTTP/1.1 200 OK · Content-Type: text/html',w:1},
+ page:{l:0,t:'Dados',s:'Página /aulas',d:'&lt;html&gt; … página de aulas … &lt;/html&gt;',w:1.4},
+ tcpr:{l:4,t:'TCP',s:'443 → 52344',d:'Porta 443 → 52344 · Seq 5001 · Ack 1101',w:1.05},
+ ipr:{l:3,t:'IPv4',s:'TTL 64',d:'200.17.141.5 → 192.168.0.10 · TTL 64',w:1.05},
+ ipr2:{l:3,t:'IPv4',s:'TTL 63',d:'200.17.141.5 → 192.168.0.10 · TTL 63',w:1.05},
+ eths:{l:2,t:'Ethernet',s:'Servidor → Roteador',d:'5C:26:0A:7F:10:EE → 00:1A:2B:3C:4D:02',w:1.15},
+ ethp:{l:2,t:'Ethernet',s:'Roteador → PC',d:'00:1A:2B:3C:4D:01 → AA:BB:CC:11:22:33',w:1.15},
+ fcs3:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32',w:.6},
+ fcs4:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32 recalculado',w:.6}};
+const F1=['eth','ip','tcp','ses','tls','app','data','fcs'],F2=['eth2','ip2','tcp','ses','tls','app','data','fcs2'],
+ F3=['eths','ipr','tcpr','ses','tls','app200','page','fcs3'],F4=['ethp','ipr2','tcpr','ses','tls','app200','page','fcs4'],AQ=['ethb','arpq'],AR=['ethr','arpr'];
 const ST=[
  {at:'pc',l:7,pdu:['app','data'],hot:'app',c:'O navegador monta a requisição HTTP <b>GET /aulas</b>. É o dado da aplicação.'},
  {at:'pc',l:6,pdu:['tls','app','data'],hot:'tls',c:'Apresentação: o conteúdo é cifrado com <b>TLS</b> e codificado em UTF-8.'},
  {at:'pc',l:5,pdu:['ses','tls','app','data'],hot:'ses',c:'Sessão: o diálogo recebe um identificador (<b>ID 4F2A</b>) para manter a conversa organizada.'},
  {at:'pc',l:4,pdu:['tcp','ses','tls','app','data'],hot:'tcp',c:'Transporte: o TCP adiciona as portas <b>52344 → 443</b>, a sequência e as flags. Agora é um <b>segmento</b>.'},
- {at:'pc',l:3,pdu:['ip','tcp','ses','tls','app','data'],hot:'ip',c:'Rede: entra o cabeçalho IP com origem, destino <b>200.17.141.5</b> e TTL 64. Agora é um <b>pacote</b>.'},
- {at:'pc',l:2,pdu:F1,hot:'eth',c:'Enlace: o quadro Ethernet leva o MAC do <b>roteador</b> (próximo salto) e o FCS no final. Agora é um <b>quadro</b>.'},
+ {at:'pc',l:3,pdu:['ip','tcp','ses','tls','app','data'],hot:'ip',c:'Rede: entra o cabeçalho IP com destino <b>200.17.141.5</b> e TTL 64. O destino está em outra rede, então o próximo salto é o <b>gateway 192.168.0.1</b>.'},
+ {at:'pc',l:2,pdu:AQ,hot:'arpq',c:'Para montar o quadro, falta o MAC do gateway, que não está no <b>cache ARP</b>. O notebook guarda o pacote e envia um <b>ARP Request em broadcast</b>: “Quem tem 192.168.0.1?”'},
+ {path:[[0,1],[1,1]],pdu:AQ,c:'O switch recebe um quadro de broadcast (FF:FF:FF:FF:FF:FF) e o repassa por todas as portas. A pergunta chega ao roteador.'},
+ {at:'rt',l:2,pdu:AR,hot:'arpr',c:'O roteador reconhece o próprio IP e responde só para o notebook (unicast) com um <b>ARP Reply</b>: “192.168.0.1 está em 00:1A:2B:3C:4D:01”.'},
+ {path:[[1,-1],[0,-1]],pdu:AR,c:'A resposta volta pelo switch até o notebook, que grava o MAC do roteador no cache ARP.'},
+ {at:'pc',l:2,pdu:F1,hot:'eth',c:'Agora sim: o quadro Ethernet leva o MAC do <b>roteador</b> (próximo salto) e o FCS no final. É um <b>quadro</b>.'},
  {at:'pc',l:1,pdu:F1,bits:1,c:'Física: o quadro vira uma sequência de <b>bits</b>, convertida em pulsos elétricos no par trançado.'},
- {wire:0,pdu:F1,c:'Os pulsos elétricos percorrem o cabo até o <b>switch</b>.'},
+ {path:[[0,1]],pdu:F1,c:'Os pulsos elétricos percorrem o cabo até o <b>switch</b>.'},
  {at:'sw',l:2,pdu:F1,hot:'eth',c:'O switch abre só até a camada 2: lê o <b>MAC de destino</b>, consulta a tabela MAC e encaminha pela porta certa. Nada é alterado.'},
- {wire:1,pdu:F1,c:'Os bits seguem do switch até o <b>roteador</b>.'},
+ {path:[[1,1]],pdu:F1,c:'Os bits seguem do switch até o <b>roteador</b>.'},
  {at:'rt',l:3,pdu:['ip2','tcp','ses','tls','app','data'],hot:'ip2',c:'O roteador abre até a camada 3: descarta o quadro, lê o <b>IP de destino</b>, consulta a tabela de rotas e reduz o <b>TTL de 64 para 63</b>.'},
  {at:'rt',l:2,pdu:F2,hot:'eth2',c:'Para o próximo salto, o roteador monta um <b>quadro novo</b> com outros MACs. O IP de origem e destino não muda.'},
- {wire:2,pdu:F2,c:'Os bits atravessam o último enlace até o <b>servidor</b>.'},
+ {path:[[2,1]],pdu:F2,c:'Os bits atravessam o último enlace até o <b>servidor</b>.'},
  {at:'sv',l:1,pdu:F2,bits:1,c:'No servidor, a camada Física converte os sinais em bits e remonta o quadro.'},
  {at:'sv',l:2,pdu:['ip2','tcp','ses','tls','app','data'],c:'Enlace: o FCS confere (sem erros) e o MAC de destino é o do servidor. O cabeçalho Ethernet é removido.'},
  {at:'sv',l:3,pdu:['tcp','ses','tls','app','data'],c:'Rede: o IP de destino é o do servidor. O cabeçalho IP é removido.'},
  {at:'sv',l:4,pdu:['ses','tls','app','data'],c:'Transporte: a porta <b>443</b> aponta o servidor web. O TCP confirma o recebimento (ACK) e remove o cabeçalho.'},
  {at:'sv',l:5,pdu:['tls','app','data'],c:'Sessão: os dados são associados à sessão 4F2A e o cabeçalho de sessão sai.'},
  {at:'sv',l:6,pdu:['app','data'],c:'Apresentação: o TLS é decifrado e o texto volta a ser legível.'},
- {at:'sv',l:7,pdu:['data'],c:'Aplicação: o servidor web recebe <b>GET /aulas</b> e prepara a resposta. Desencapsulamento completo!'}];
+ {at:'sv',l:7,pdu:['data'],c:'Aplicação: o servidor web recebe <b>GET /aulas</b> e busca a página pedida.'},
+ {at:'sv',l:7,pdu:['app200','page'],hot:'app200',c:'Começa a volta: o servidor monta a resposta <b>HTTP/1.1 200 OK</b> com o HTML da página.'},
+ {at:'sv',l:4,pdu:['tcpr','ses','tls','app200','page'],hot:'tcpr',c:'A resposta desce as camadas: o TLS cifra, a sessão é a mesma e o TCP inverte as portas: <b>443 → 52344</b>.'},
+ {at:'sv',l:2,pdu:F3,hot:'eths',c:'O IP inverte origem e destino (<b>200.17.141.5 → 192.168.0.10</b>) e o quadro vai para o MAC do roteador, o gateway do servidor.'},
+ {path:[[2,-1]],pdu:F3,c:'Os bits voltam pelo cabo até o roteador.'},
+ {at:'rt',l:3,pdu:['ipr2','tcpr','ses','tls','app200','page'],hot:'ipr2',c:'O roteador repete o trabalho: lê o destino <b>192.168.0.10</b>, reduz o TTL para 63 e escolhe a interface da rede local.'},
+ {at:'rt',l:2,pdu:F4,hot:'ethp',c:'Um quadro novo é montado com o MAC do notebook, que o roteador aprendeu pelo ARP.'},
+ {path:[[1,-1],[0,-1]],pdu:F4,c:'O switch encaminha o quadro só pela porta do notebook: ele aprendeu esse MAC quando o notebook transmitiu.'},
+ {at:'pc',l:2,pdu:['ipr2','tcpr','ses','tls','app200','page'],c:'No notebook, o Enlace confere o FCS e o MAC e remove o quadro. Na subida, Rede e Transporte fazem o mesmo.'},
+ {at:'pc',l:7,pdu:['page'],loaded:1,c:'O TLS é decifrado, o navegador lê o <b>200 OK</b> e desenha a página na tela. Ciclo completo: requisição e resposta!'}];
+ST.forEach((x,i)=>x.ph=i>=24?'volta':i>=5&&i<=8?'arp':'ida');
+const PH={ida:'Ida',arp:'ARP',volta:'Volta'};
 const WHERE={pc:'Notebook (remetente)',sw:'Switch',rt:'Roteador',sv:'Servidor (destinatário)'};
 
 const $=i=>document.getElementById(i);
@@ -292,18 +323,18 @@ $('tb').innerHTML=[7,6,5,4,3,2,1].map(k=>{const d=L[k];return `<tr><td><span cla
 document.querySelectorAll('.stack tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=document.querySelector('.stack thead tr').cells[i].textContent));
 
 /* passo a passo */
-$('prog').innerHTML=ST.map(()=>'<i></i>').join('');
+$('prog').innerHTML=ST.map(x=>`<i data-ph="${x.ph}"></i>`).join('');
 function renderStep(){
  const st=ST[step];
- $('capW').textContent=`Passo ${step+1} de ${ST.length} · `+(st.wire!=null?'No cabo · Camada 1 Física':`${WHERE[st.at]} · Camada ${st.l} ${L[st.l].n}`);
+ $('capW').textContent=`Passo ${step+1} de ${ST.length} · ${PH[st.ph]} · `+(st.path?'No cabo · Camada 1 Física':`${WHERE[st.at]} · Camada ${st.l} ${L[st.l].n}`);
  $('capT').innerHTML=st.c;
- $('cap').style.borderLeftColor=st.wire!=null?L[1].c:L[st.l].c;
- $('bar').innerHTML=st.pdu.map(k=>{const h=HD[k];return h.l?`<div style="background:${L[h.l].c}" class="${k===st.hot?'hot':''}"><b>${h.t}</b>${h.d}</div>`:`<div class="data"><b>Dados</b>${h.d}</div>`}).join('');
- $('bits').textContent=(st.bits||st.wire!=null)?'10101010 10101011 00000000 00011010 00101011 00111100 01001101 00000001 10101010 10111011 … (preâmbulo + quadro em bits)':'';
+ $('cap').style.borderLeftColor=st.path?L[1].c:L[st.l].c;
+ $('bar').innerHTML=st.pdu.map(k=>{const h=HD[k];return h.l?`<div style="background:${h.col||L[h.l].c}" class="${k===st.hot?'hot':''}"><b>${h.t}</b>${h.d}</div>`:`<div class="data"><b>Dados</b>${h.d}</div>`}).join('');
+ $('bits').textContent=(st.bits||st.path)?'10101010 10101011 00000000 00011010 00101011 00111100 01001101 00000001 10101010 10111011 … (preâmbulo + quadro em bits)':'';
  document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<=step));
 }
-const durOf=st=>(st.wire!=null?2300:st.at==='sw'||st.at==='rt'?3800:2700)/+$('spd').value;
-function go(n,jump){const prev=step;step=Math.max(0,Math.min(ST.length-1,n));renderStep();const st=ST[step];select(st.wire!=null?1:st.l);if(window.__mv)window.__mv(step,jump||Math.abs(step-prev)!==1);save()}
+const durOf=st=>(st.path?2100*st.path.length+200:st.at==='sw'||st.at==='rt'?3800:2700)/+$('spd').value;
+function go(n,jump){const prev=step;step=Math.max(0,Math.min(ST.length-1,n));renderStep();const st=ST[step];select(st.path?1:st.l);if(window.__mv)window.__mv(step,jump||Math.abs(step-prev)!==1);save()}
 function tick(){if(step>=ST.length-1){stop();return}go(step+1);if(step===ST.length-1){stop();if(!PG.anim){PG.anim=1;pgSave()}}else timer=setTimeout(tick,durOf(ST[step]))}
 function play(){if(step===ST.length-1)go(0,true);playing=true;$('play').textContent='❚❚ Pausar';timer=setTimeout(tick,durOf(ST[step]))}
 function stop(){playing=false;$('play').textContent='▶ Play';clearTimeout(timer)}
@@ -311,6 +342,7 @@ $('play').onclick=()=>playing?stop():play();
 $('next').onclick=()=>{stop();go(step+1)};
 $('prev').onclick=()=>{stop();go(step-1)};
 $('reset').onclick=()=>{stop();go(0,true)};
+$('jump').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.s,true)}});
 $('spd').onchange=()=>{if(playing){stop();play()}};
 
 /* quiz */
@@ -360,6 +392,7 @@ function init3D(){
 
  /* equipamentos */
  const DEV={pc:{x:-10,base:4.3},sw:{x:-3.4,base:2.05},rt:{x:3.4,base:2.25},sv:{x:10,base:4.3}};
+ let screenMat=null,scrPage=null,scrLoad=null;
  const leds=[];const led=(c,x,y,z,p,dev)=>{const m=new T.MeshBasicMaterial({color:c,toneMapped:false});const b=new T.Mesh(new T.BoxGeometry(.07,.045,.02),m);b.position.set(x,y,z);p.add(b);leds.push({m,c:new T.Color(c),dev,ph:Math.random()*6});return b};
  /* notebook */
  {const g=new T.Group();g.position.x=DEV.pc.x;S.add(g);
@@ -367,10 +400,11 @@ function init3D(){
   box(2.7,.1,1.8,metal,0,.05,.15,g);box(2.3,.02,.85,M('#15191d',{roughness:.8}),0,.11,-.05,g);box(.9,.01,.45,M('#262c32',{roughness:.6}),0,.11,.6,g);
   const lid=new T.Group();lid.position.set(0,.1,-.73);lid.rotation.x=-.24;g.add(lid);
   box(2.7,1.7,.07,metal,0,.85,0,lid);
+  scrLoad=tex(768,480,(c,w,h)=>{c.fillStyle='#f4f6f8';c.fillRect(0,0,w,h);c.fillStyle='#dde3e8';c.fillRect(0,0,w,56);c.fillStyle='#fff';rr(c,90,12,w-120,32,16);c.fill();c.fillStyle='#2f7d4f';c.font='600 20px '+TXF;c.fillText('https://ifs.edu.br/aulas',108,35);['#e0457b','#e9a23b','#2fbf71'].forEach((k,i)=>{c.fillStyle=k;c.beginPath();c.arc(22+i*22,28,7,0,7);c.fill()});c.fillStyle='#5B6871';c.font='600 34px '+TXF;c.fillText('Carregando ifs.edu.br…',200,250);c.fillStyle='#dde3e8';rr(c,200,290,370,14,7);c.fill();c.fillStyle='#2f7d4f';rr(c,200,290,140,14,7);c.fill()});
   const scr=tex(768,480,(c,w,h)=>{c.fillStyle='#f4f6f8';c.fillRect(0,0,w,h);c.fillStyle='#dde3e8';c.fillRect(0,0,w,56);c.fillStyle='#fff';rr(c,90,12,w-120,32,16);c.fill();c.fillStyle='#2f7d4f';c.font='600 20px '+TXF;c.fillText('https://ifs.edu.br/aulas',108,35);['#e0457b','#e9a23b','#2fbf71'].forEach((k,i)=>{c.fillStyle=k;c.beginPath();c.arc(22+i*22,28,7,0,7);c.fill()});
    c.fillStyle='#16261C';c.fillRect(0,56,w,90);c.fillStyle='#fff';c.font='700 40px '+FAM;c.fillText('Disciplinas · Aulas',30,116);
    c.fillStyle='#cfd8dd';for(let i=0;i<5;i++){rr(c,30,170+i*56,w*.55,34,6);c.fill()}c.fillStyle='#7FBF7A';rr(c,w*.64,170,w*.3,260,10);c.fill()});
-  const sm=new T.Mesh(new T.PlaneGeometry(2.48,1.5),new T.MeshBasicMaterial({map:scr,color:0xb4b4b4}));sm.position.set(0,.86,.04);lid.add(sm);
+  scrPage=scr;screenMat=new T.MeshBasicMaterial({map:scrLoad,color:0xb4b4b4});const sm=new T.Mesh(new T.PlaneGeometry(2.48,1.5),screenMat);sm.position.set(0,.86,.04);lid.add(sm);
   led('#7CFC9A',1.2,.11,.98,g,'pc');}
  /* switch */
  {const g=new T.Group();g.position.x=DEV.sw.x;S.add(g);
@@ -415,7 +449,7 @@ function init3D(){
  const PK=new T.Group();const PS=.64;PK.scale.setScalar(PS);S.add(PK);let side=1,totW=1;
  const segs=new Map();let order=[],hot=null,bitsOn=false;
  const bitsTex=tex(256,128,(g,w,h)=>{g.fillStyle='#0a3a36';g.fillRect(0,0,w,h);g.fillStyle='#5eead4';g.font='600 26px "JetBrains Mono",monospace';for(let r=0;r<3;r++){let s='';for(let i=0;i<12;i++)s+=Math.random()<.5?'0':'1';g.fillText(s,10,36+r*36)}});
- function mkSeg(k){const d=HD[k],col=d.l?L[d.l].c:'#eef2f5';
+ function mkSeg(k){const d=HD[k],col=d.col||(d.l?L[d.l].c:'#eef2f5');
   const t=tex(Math.round(230*d.w),128,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,w,6);g.fillStyle=d.l?'#fff':'#16261C';fit(g,d.t,w-22,52,700,FAM);g.fillText(d.t,12,56);fit(g,d.s,w-22,30,600,TXF);g.fillText(d.s,12,100)});
   const side=M(col,{roughness:.32,metalness:.2,emissive:new T.Color(col),emissiveIntensity:.08});
   const front=new T.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22,roughness:.4,metalness:.05});
@@ -433,7 +467,7 @@ function init3D(){
 
  /* âncoras e câmera */
  const SW={pc:3.3,sv:3.3,sw:2.7,rt:2.7};const anchor=st=>new T.Vector3(DEV[st.at].x+(st.at==='sv'?-1:1)*(SW[st.at]/2+.35),slabY(st.at,st.l),.6);
- const pkTarget=new T.Vector3();let wireIdx=-1,wireT0=0,activeDev=null;
+ const pkTarget=new T.Vector3();let wirePath=null,wireT0=0,activeDev=null;
  let follow=true;const camTgt=new T.Vector3(0,3.5,0);
  let O=null;if(T.OrbitControls){O=new T.OrbitControls(C,cv);O.enableDamping=true;O.dampingFactor=.08;O.minDistance=3;O.maxDistance=45;O.maxPolarAngle=Math.PI*.49;O.target.copy(camTgt);
   O.addEventListener('start',()=>{if(follow)setFollow(false);fly=null})}
@@ -443,9 +477,10 @@ function init3D(){
  let fly=null;$('over').onclick=()=>{setFollow(false);fly=overview()};
 
  window.__mv=(i,jump)=>{const st=ST[i];if(st.at)side=st.at==='sv'?-1:1;
-  setPDU(st.pdu,jump);setBits(!!st.bits||st.wire!=null);hot=st.hot||null;
-  if(st.wire!=null){wireIdx=st.wire;wireT0=performance.now();activeDev=null}
-  else{const was=wireIdx>=0;wireIdx=-1;activeDev=st.at;pkTarget.copy(anchor(st));if(jump||was||!PK.visible)PK.position.copy(pkTarget);PK.visible=true}};
+  setPDU(st.pdu,jump);setBits(!!st.bits||st.path);hot=st.hot||null;
+  if(screenMat){const sc=st.loaded?scrPage:scrLoad;if(screenMat.map!==sc){screenMat.map=sc;screenMat.needsUpdate=true}}
+  if(st.path){wirePath=st.path;wireT0=performance.now();activeDev=null}
+  else{const was=!!wirePath;wirePath=null;activeDev=st.at;pkTarget.copy(anchor(st));if(jump||was||!PK.visible)PK.position.copy(pkTarget);PK.visible=true}};
  window.__hl=k=>{slabs.forEach(s=>{s.on=s.l===k})};
 
  /* clique nas camadas */
@@ -476,9 +511,10 @@ function init3D(){
    else if(s.scale.x<.03){PK.remove(s);segs.delete(key);return}
    const isHot=key===hot&&!bitsOn;u.front.emissiveIntensity=isHot?.32+.12*Math.sin(tm*6):.18;u.side.emissiveIntensity=isHot?.45:.06;s.position.y+=((isHot?.2:0)-s.position.y)*k});
   let head=null;
-  if(wireIdx>=0){const p=Math.min(1,(now-wireT0)/(1900/+$('spd').value));PK.visible=false;
-   pulses.forEach((b,i)=>{const t=p*1.35-i*.022;b.visible=t>0&&t<1;if(b.visible){curves[wireIdx].getPoint(t,b.position);b.position.y+=.06}});
-   head=curves[wireIdx].getPoint(Math.min(1,Math.max(0,p*1.35)));cables.forEach((c,i)=>c.emissiveIntensity=i===wireIdx?.45+.25*Math.sin(tm*14):c.emissiveIntensity*.9)}
+  if(wirePath){const n=wirePath.length,p=Math.min(1,(now-wireT0)/(1900*n/+$('spd').value));PK.visible=false;
+   const at=(u,out)=>{u=Math.min(1,Math.max(0,u));const g=Math.min(n-1,Math.floor(u*n)),lc=u*n-g,[ci,dr]=wirePath[g];return curves[ci].getPoint(dr>0?lc:1-lc,out)};
+   const P=p*1.3;pulses.forEach((b,i)=>{const t=P-i*.022/n;b.visible=t>0&&t<1;if(b.visible){at(t,b.position);b.position.y+=.06}});
+   head=at(P,new T.Vector3());const cur=wirePath[Math.min(n-1,Math.floor(Math.min(.999,P)*n))][0];cables.forEach((c,i)=>c.emissiveIntensity=i===cur?.45+.25*Math.sin(tm*14):c.emissiveIntensity*.92)}
   else{pulses.forEach(b=>b.visible=false);cables.forEach(c=>c.emissiveIntensity*=.9);PK.position.lerp(pkTarget,1-Math.exp(-dt*4))}
   PK.rotation.y=reduce?0:Math.sin(tm*.7)*.1;
   slabs.forEach(s=>{const act=activeDev===s.dk&&ST[step].l===s.l;const tO=s.on?(act?.62:.42):.2,tE=s.on?(act?.85+.2*Math.sin(tm*4):.5):.15;
@@ -486,6 +522,7 @@ function init3D(){
   leds.forEach(d=>{const v=d.dev===activeDev?(Math.sin(tm*22+d.ph*5)>0?1.4:.12):(.55+.45*Math.sin(tm*1.3+d.ph));d.m.color.copy(d.c).multiplyScalar(v)});
   if(follow){const st=ST[step];
    if(head){camTgt.lerp(head,1-Math.exp(-dt*3));want.copy(head).add(off.set(0,3.6,9.5))}
+   else if(st.loaded){want.set(DEV.pc.x+1.3,2.5,0);camTgt.lerp(want,1-Math.exp(-dt*2.5));want.add(off.set(.6,1.2,8))}
    else{const dv=st.at==='sw'||st.at==='rt',d=DEV[st.at],asp=Math.max(1,1.35/C.aspect),pc=PK.position.x+side*totW*PS/2;want.set(d.x+(pc-d.x)*.55,dv?d.base+.9:d.base+2.3,.3);camTgt.lerp(want,1-Math.exp(-dt*2.5));want.add(off.set(0,dv?1.8:1.4,(dv?9.5:12.5)*asp))}
    C.position.lerp(want,1-Math.exp(-dt*2));if(O)O.target.copy(camTgt);else C.lookAt(camTgt)}
   else if(fly){const f=1-Math.exp(-dt*3);C.position.lerp(fly.p,f);if(O)O.target.lerp(fly.t,f);if(C.position.distanceTo(fly.p)<.05)fly=null}
