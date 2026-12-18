@@ -49,7 +49,7 @@ header b{color:#fff}
 <style>
 .lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:16px 0}
 @media(max-width:960px){.lab{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#0b1014;border-radius:14px;overflow:hidden;height:clamp(500px,70vh,720px)}
+.stage{position:relative;background:#1d2a32;border-radius:14px;overflow:hidden;height:clamp(500px,70vh,720px)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #msg3d{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6dc;padding:20px;text-align:center}
 .cap{position:absolute;left:12px;top:12px;max-width:min(560px,calc(100% - 24px));background:rgba(8,13,17,.82);backdrop-filter:blur(6px);color:#E4ECEF;border-radius:10px;padding:10px 14px;border-left:5px solid #7FBF7A;pointer-events:none}
@@ -85,9 +85,10 @@ header b{color:#fff}
    <button id="play">▶ Play</button>
    <button id="next" aria-label="Próximo passo">▶|</button>
    <button id="reset">Reiniciar</button>
-   <button id="follow" aria-pressed="true">Seguir pacote</button>
+   <button id="follow" aria-pressed="true">Seguir</button>
    <button id="over">Visão geral</button>
    <button id="fx" aria-pressed="true">Brilho</button>
+   <button id="lite" aria-pressed="false">Clara</button>
    <select id="spd" class="sp" aria-label="Velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.7">Rápida</option></select>
   </div>
  </div>
@@ -370,12 +371,12 @@ function init3D(){
  const R=new T.WebGLRenderer({canvas:cv,antialias:true});
  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  
- const S=new T.Scene();S.background=new T.Color('#0b1014');S.fog=new T.Fog('#0b1014',26,62);
+ const S=new T.Scene();S.background=new T.Color('#1d2a32');S.fog=new T.Fog('#1d2a32',34,80);
  const C=new T.PerspectiveCamera(40,1,.1,200);C.position.set(0,7,25);
- S.add(new T.HemisphereLight(0xbfdfff,0x0a0f12,.55));
- const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(6,16,10);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+ const hemi=new T.HemisphereLight(0xdfefff,0x26323a,1.05);S.add(hemi);S.add(new T.AmbientLight(0xffffff,.25));
+ const sun=new T.DirectionalLight(0xffffff,1.35);sun.position.set(6,16,10);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
  Object.assign(sun.shadow.camera,{left:-16,right:16,top:12,bottom:-6,near:1,far:40});sun.shadow.bias=-.0005;S.add(sun);
- const rim=new T.DirectionalLight(0x6bd3ff,.35);rim.position.set(-8,6,-10);S.add(rim);
+ const rim=new T.DirectionalLight(0x9fdcff,.6);rim.position.set(-8,6,-10);S.add(rim);
 
  /* utilidades */
  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
@@ -387,8 +388,13 @@ function init3D(){
   const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(3*sc,.7*sc,1);return s};
 
  /* piso */
- const floor=new T.Mesh(new T.PlaneGeometry(120,120),M('#0e161b',{roughness:.82,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
- const grid=new T.GridHelper(80,80,0x1f3a33,0x15232a);grid.position.y=.004;grid.material.transparent=true;grid.material.opacity=.45;S.add(grid);
+ const floorM=M('#2a3943',{roughness:.85,metalness:.05});const floor=new T.Mesh(new T.PlaneGeometry(120,120),floorM);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+ const mkGrid=(a,b)=>{const g=new T.GridHelper(80,80,a,b);g.position.y=.004;g.material.transparent=true;g.material.opacity=.55;S.add(g);return g};
+ const gridD=mkGrid(0x4a6b62,0x3a4c57),gridL=mkGrid(0x8fa3ad,0xa9b9c2);gridL.visible=false;
+ let sBase=.3;
+ const THM={escura:{bg:'#1d2a32',fl:'#2a3943',h:1.05,s:1.35,b:.3,fog:[34,80]},clara:{bg:'#cfdbe2',fl:'#9aabb5',h:.75,s:1.0,b:.55,fog:[40,95]}};
+ const setScene=n=>{const t=THM[n];S.background.set(t.bg);S.fog.color.set(t.bg);S.fog.near=t.fog[0];S.fog.far=t.fog[1];floorM.color.set(t.fl);hemi.intensity=t.h;sun.intensity=t.s;sBase=t.b;gridD.visible=n==='escura';gridL.visible=n==='clara';
+  $('lite').setAttribute('aria-pressed',n==='clara');try{localStorage.setItem('osi3d.cena',n)}catch(e){}};
 
  /* equipamentos */
  const DEV={pc:{x:-10,base:4.3},sw:{x:-3.4,base:2.05},rt:{x:3.4,base:2.25},sv:{x:10,base:4.3}};
@@ -432,7 +438,7 @@ function init3D(){
    const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.18,transparent:true,opacity:.26,roughness:.15,metalness:.1,depthWrite:false});
    const geo=new T.BoxGeometry(wid,SH,1.4);const m=new T.Mesh(geo,mat);m.position.set(d.x,slabY(dk,l),0);m.userData={l,dk};S.add(m);
    const e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:col,transparent:true,opacity:.75}));m.add(e);
-   const lt=tex(512,96,(g,w,h)=>{g.fillStyle='#fff';fit(g,`L${l} · ${L[l].n}`,w-30,60,700,FAM);g.textBaseline='middle';g.fillText(`L${l} · ${L[l].n}`,16,50)});
+   const lt=tex(512,96,(g,w,h)=>{g.fillStyle='#fff';fit(g,`L${l} · ${L[l].n}`,w-30,60,700,FAM);g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='rgba(8,16,20,.75)';g.lineWidth=8;g.strokeText(`L${l} · ${L[l].n}`,16,50);g.fillText(`L${l} · ${L[l].n}`,16,50)});
    const lp=new T.Mesh(new T.PlaneGeometry(wid*.92,SH*.8),new T.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lp.position.z=.71;m.add(lp);
    slabs.push({m,mat,e,l,dk})}
   const top={pc:1.75,sv:3.2,rt:.44,sw:.34}[dk];const bh=DEV[dk].base-top-.75;
@@ -493,10 +499,12 @@ function init3D(){
  /* brilho (bloom) */
  let comp=null,useFx=false;
  if(T.EffectComposer&&T.UnrealBloomPass&&T.RenderPass){comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(S,C));
-  comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),.55,.45,.8))}
+  comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),.32,.4,.93))}
  else $('fx').hidden=true;
  const setFx=v=>{useFx=v&&!!comp;$('fx').setAttribute('aria-pressed',useFx)};
  $('fx').onclick=()=>setFx(!useFx);setFx(true);
+ $('lite').onclick=()=>{const c=$('lite').getAttribute('aria-pressed')!=='true';setScene(c?'clara':'escura');if(c&&useFx)setFx(false)};
+ {let n='escura';try{n=localStorage.getItem('osi3d.cena')||n}catch(e){}setScene(n);if(n==='clara')setFx(false)}
 
  function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();if(comp){comp.setPixelRatio?.(R.getPixelRatio());comp.setSize(w,h)}}
  const ro=new ResizeObserver(size);ro.observe(stage);size();
@@ -517,7 +525,7 @@ function init3D(){
    head=at(P,new T.Vector3());const cur=wirePath[Math.min(n-1,Math.floor(Math.min(.999,P)*n))][0];cables.forEach((c,i)=>c.emissiveIntensity=i===cur?.45+.25*Math.sin(tm*14):c.emissiveIntensity*.92)}
   else{pulses.forEach(b=>b.visible=false);cables.forEach(c=>c.emissiveIntensity*=.9);PK.position.lerp(pkTarget,1-Math.exp(-dt*4))}
   PK.rotation.y=reduce?0:Math.sin(tm*.7)*.1;
-  slabs.forEach(s=>{const act=activeDev===s.dk&&ST[step].l===s.l;const tO=s.on?(act?.62:.42):.2,tE=s.on?(act?.85+.2*Math.sin(tm*4):.5):.15;
+  slabs.forEach(s=>{const act=activeDev===s.dk&&ST[step].l===s.l;const tO=s.on?(act?.72:.55):sBase,tE=s.on?(act?.85+.2*Math.sin(tm*4):.5):.15;
    s.mat.opacity+=(tO-s.mat.opacity)*k;s.mat.emissiveIntensity+=(tE-s.mat.emissiveIntensity)*k;s.m.position.z+=((s.on?.22:0)-s.m.position.z)*k});
   leds.forEach(d=>{const v=d.dev===activeDev?(Math.sin(tm*22+d.ph*5)>0?1.4:.12):(.55+.45*Math.sin(tm*1.3+d.ph));d.m.color.copy(d.c).multiplyScalar(v)});
   if(follow){const st=ST[step];
