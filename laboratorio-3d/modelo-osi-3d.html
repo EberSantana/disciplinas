@@ -130,7 +130,7 @@ header b{color:#fff}
   <div class="bits" id="bits"></div>
   <div class="prog" id="prog"></div>
   <div class="jump" id="jump">Ir para: <button data-s="0">Ida · requisição</button><button data-s="5">ARP</button><button data-s="24">Volta · resposta</button></div>
-  <p class="note">Endereços, portas e IDs são exemplos didáticos.</p>
+  <p class="note">Endereços, portas e IDs são exemplos didáticos. O servidor fica na rede interna do campus (10.0.20.0/24), por isso o roteador não faz NAT. Para acessar um servidor na Internet a partir de um IP privado, o roteador trocaria o IP de origem (NAT).</p>
  </div>
 </section>
 
@@ -216,7 +216,7 @@ const L={
 3:{n:'Rede',c:'#2fbf71',pdu:'Pacote',addr:'Endereço IP',dev:'Roteador, switch camada 3',
  do:'Coloca os endereços IP de origem e destino e escolhe o melhor caminho entre redes diferentes (roteamento), salto a salto.',
  why:'Permite que redes distintas se comuniquem: é o que faz a Internet ser uma “rede de redes”.',
- hdr:'IP origem: 192.168.0.10<br>IP destino: 200.17.141.5<br>TTL: 64 · Protocolo: 6 (TCP)<br>Versão: 4 · Checksum',
+ hdr:'IP origem: 192.168.0.10<br>IP destino: 10.0.20.5<br>TTL: 64 · Protocolo: 6 (TCP)<br>Versão: 4 · Checksum',
  pro:['IPv4','IPv6','ICMP (ping)','OSPF','BGP','IPsec','GRE'],
  ana:'Analogia: o endereço com CEP; os Correios decidem a rota entre cidades.',one:'Endereçamento lógico e roteamento.'},
 2:{n:'Enlace de Dados',c:'#3b82f6',pdu:'Quadro (frame)',addr:'Endereço MAC',dev:'Switch, bridge, placa de rede, ponto de acesso Wi-Fi',
@@ -238,8 +238,8 @@ const HD={
  tls:{l:6,t:'TLS',s:'AES-GCM',d:'Registro TLS 1.3 · cifra AES-GCM · UTF-8',w:.9},
  ses:{l:5,t:'Sessão',s:'ID 4F2A',d:'ID da sessão 0x4F2A',w:.9},
  tcp:{l:4,t:'TCP',s:'52344 → 443',d:'Porta 52344 → 443 · Seq 1001 · PSH,ACK',w:1.05},
- ip:{l:3,t:'IPv4',s:'TTL 64',d:'192.168.0.10 → 200.17.141.5 · TTL 64',w:1.05},
- ip2:{l:3,t:'IPv4',s:'TTL 63',d:'192.168.0.10 → 200.17.141.5 · TTL 63',w:1.05},
+ ip:{l:3,t:'IPv4',s:'TTL 64',d:'192.168.0.10 → 10.0.20.5 · TTL 64',w:1.05},
+ ip2:{l:3,t:'IPv4',s:'TTL 63',d:'192.168.0.10 → 10.0.20.5 · TTL 63',w:1.05},
  eth:{l:2,t:'Ethernet',s:'PC → Roteador',d:'AA:BB:CC:11:22:33 → 00:1A:2B:3C:4D:01',w:1.15},
  eth2:{l:2,t:'Ethernet',s:'Roteador → Servidor',d:'00:1A:2B:3C:4D:02 → 5C:26:0A:7F:10:EE',w:1.15},
  fcs:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32',w:.6},
@@ -252,8 +252,8 @@ const HD={
  app200:{l:7,t:'HTTP',s:'200 OK',d:'HTTP/1.1 200 OK · Content-Type: text/html',w:1},
  page:{l:0,t:'Dados',s:'Página /aulas',d:'&lt;html&gt; … página de aulas … &lt;/html&gt;',w:1.4},
  tcpr:{l:4,t:'TCP',s:'443 → 52344',d:'Porta 443 → 52344 · Seq 5001 · Ack 1101',w:1.05},
- ipr:{l:3,t:'IPv4',s:'TTL 64',d:'200.17.141.5 → 192.168.0.10 · TTL 64',w:1.05},
- ipr2:{l:3,t:'IPv4',s:'TTL 63',d:'200.17.141.5 → 192.168.0.10 · TTL 63',w:1.05},
+ ipr:{l:3,t:'IPv4',s:'TTL 64',d:'10.0.20.5 → 192.168.0.10 · TTL 64',w:1.05},
+ ipr2:{l:3,t:'IPv4',s:'TTL 63',d:'10.0.20.5 → 192.168.0.10 · TTL 63',w:1.05},
  eths:{l:2,t:'Ethernet',s:'Servidor → Roteador',d:'5C:26:0A:7F:10:EE → 00:1A:2B:3C:4D:02',w:1.15},
  ethp:{l:2,t:'Ethernet',s:'Roteador → PC',d:'00:1A:2B:3C:4D:01 → AA:BB:CC:11:22:33',w:1.15},
  fcs3:{l:2,t:'FCS',s:'CRC-32',d:'CRC-32',w:.6},
@@ -265,7 +265,7 @@ const ST=[
  {at:'pc',l:6,pdu:['tls','app','data'],hot:'tls',c:'Apresentação: o conteúdo é cifrado com <b>TLS</b> e codificado em UTF-8.'},
  {at:'pc',l:5,pdu:['ses','tls','app','data'],hot:'ses',c:'Sessão: o diálogo recebe um identificador (<b>ID 4F2A</b>) para manter a conversa organizada.'},
  {at:'pc',l:4,pdu:['tcp','ses','tls','app','data'],hot:'tcp',c:'Transporte: o TCP adiciona as portas <b>52344 → 443</b>, a sequência e as flags. Agora é um <b>segmento</b>.'},
- {at:'pc',l:3,pdu:['ip','tcp','ses','tls','app','data'],hot:'ip',c:'Rede: entra o cabeçalho IP com destino <b>200.17.141.5</b> e TTL 64. O destino está em outra rede, então o próximo salto é o <b>gateway 192.168.0.1</b>.'},
+ {at:'pc',l:3,pdu:['ip','tcp','ses','tls','app','data'],hot:'ip',c:'Rede: entra o cabeçalho IP com destino <b>10.0.20.5</b> e TTL 64. O destino está em outra rede, então o próximo salto é o <b>gateway 192.168.0.1</b>.'},
  {at:'pc',l:2,pdu:AQ,hot:'arpq',c:'Para montar o quadro, falta o MAC do gateway, que não está no <b>cache ARP</b>. O notebook guarda o pacote e envia um <b>ARP Request em broadcast</b>: “Quem tem 192.168.0.1?”'},
  {path:[[0,1],[1,1]],pdu:AQ,c:'O switch recebe um quadro de broadcast (FF:FF:FF:FF:FF:FF) e o repassa por todas as portas. A pergunta chega ao roteador.'},
  {at:'rt',l:2,pdu:AR,hot:'arpr',c:'O roteador reconhece o próprio IP e responde só para o notebook (unicast) com um <b>ARP Reply</b>: “192.168.0.1 está em 00:1A:2B:3C:4D:01”.'},
@@ -275,7 +275,7 @@ const ST=[
  {path:[[0,1]],pdu:F1,c:'Os pulsos elétricos percorrem o cabo até o <b>switch</b>.'},
  {at:'sw',l:2,pdu:F1,hot:'eth',c:'O switch abre só até a camada 2: lê o <b>MAC de destino</b>, consulta a tabela MAC e encaminha pela porta certa. Nada é alterado.'},
  {path:[[1,1]],pdu:F1,c:'Os bits seguem do switch até o <b>roteador</b>.'},
- {at:'rt',l:3,pdu:['ip2','tcp','ses','tls','app','data'],hot:'ip2',c:'O roteador abre até a camada 3: descarta o quadro, lê o <b>IP de destino</b>, consulta a tabela de rotas e reduz o <b>TTL de 64 para 63</b>.'},
+ {at:'rt',l:3,pdu:['ip2','tcp','ses','tls','app','data'],hot:'ip2',c:'O roteador abre até a camada 3: descarta o quadro, lê o <b>IP de destino</b>, consulta a tabela de rotas e reduz o <b>TTL de 64 para 63</b>. As duas redes são internas do campus, então não há NAT.'},
  {at:'rt',l:2,pdu:F2,hot:'eth2',c:'Para o próximo salto, o roteador monta um <b>quadro novo</b> com outros MACs. O IP de origem e destino não muda.'},
  {path:[[2,1]],pdu:F2,c:'Os bits atravessam o último enlace até o <b>servidor</b>.'},
  {at:'sv',l:1,pdu:F2,bits:1,c:'No servidor, a camada Física converte os sinais em bits e remonta o quadro.'},
@@ -287,7 +287,7 @@ const ST=[
  {at:'sv',l:7,pdu:['data'],c:'Aplicação: o servidor web recebe <b>GET /aulas</b> e busca a página pedida.'},
  {at:'sv',l:7,pdu:['app200','page'],hot:'app200',c:'Começa a volta: o servidor monta a resposta <b>HTTP/1.1 200 OK</b> com o HTML da página.'},
  {at:'sv',l:4,pdu:['tcpr','ses','tls','app200','page'],hot:'tcpr',c:'A resposta desce as camadas: o TLS cifra, a sessão é a mesma e o TCP inverte as portas: <b>443 → 52344</b>.'},
- {at:'sv',l:2,pdu:F3,hot:'eths',c:'O IP inverte origem e destino (<b>200.17.141.5 → 192.168.0.10</b>) e o quadro vai para o MAC do roteador, o gateway do servidor.'},
+ {at:'sv',l:2,pdu:F3,hot:'eths',c:'O IP inverte origem e destino (<b>10.0.20.5 → 192.168.0.10</b>) e o quadro vai para o MAC do roteador, o gateway do servidor.'},
  {path:[[2,-1]],pdu:F3,c:'Os bits voltam pelo cabo até o roteador.'},
  {at:'rt',l:3,pdu:['ipr2','tcpr','ses','tls','app200','page'],hot:'ipr2',c:'O roteador repete o trabalho: lê o destino <b>192.168.0.10</b>, reduz o TTL para 63 e escolhe a interface da rede local.'},
  {at:'rt',l:2,pdu:F4,hot:'ethp',c:'Um quadro novo é montado com o MAC do notebook, que o roteador aprendeu pelo ARP.'},
@@ -429,7 +429,7 @@ function init3D(){
   for(let i=0;i<8;i++){led('#36e07a',.68,.35+i*.36,.77,g,'sv');led('#3fb6ff',.58,.35+i*.36,.77,g,'sv')}}
 
  /* rótulos */
- [['pc','Notebook','192.168.0.10'],['sw','Switch','camada 2 · MAC'],['rt','Roteador','camada 3 · IP'],['sv','Servidor web','200.17.141.5']].forEach(([k,a,b])=>{const s=sprite(a,b,.8);const d=DEV[k];s.position.set(d.x,d.base-.48,1.1);S.add(s)});
+ [['pc','Notebook','192.168.0.10'],['sw','Switch','camada 2 · MAC'],['rt','Roteador','camada 3 · IP'],['sv','Servidor do campus','10.0.20.5']].forEach(([k,a,b])=>{const s=sprite(a,b,.8);const d=DEV[k];s.position.set(d.x,d.base-.48,1.1);S.add(s)});
 
  /* pilhas de camadas (vidro) */
  const SH=.56,SG=.12,slabs=[];const slabY=(d,l)=>DEV[d].base+(l-1)*(SH+SG)+SH/2;
