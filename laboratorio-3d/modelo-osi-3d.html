@@ -62,7 +62,8 @@ header b{color:#fff}
 .ctl [aria-pressed=true]{background:#7FBF7A;color:#0b1014}
 .side{background:var(--pn);border-radius:14px;padding:18px;border:1px solid var(--ln);display:flex;flex-direction:column;gap:12px}
 .pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.pick button{padding:0;font-size:15px;color:#fff;border:0;opacity:.55}
+.pick button{padding:2px 0;font-size:20px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;border:0;opacity:.55}
+.pick button small{font-size:11px;font-weight:600}
 .pick button[aria-pressed=true]{opacity:1;outline:3px solid var(--ink);outline-offset:1px}
 .side h2{font-size:clamp(30px,3.2vw,40px)}
 .side .num{font:600 14px var(--tx);color:var(--mut)}
@@ -156,7 +157,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 .quiz h2{font-size:clamp(28px,3.4vw,42px)}
 .qbox{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-top:14px;max-width:820px}
 #qItem{font:700 clamp(30px,4vw,44px) var(--hd);margin:6px 0 14px}
-.qbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.qbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .qbtn button{color:#fff;border:0}
 #qFb{min-height:52px;margin:14px 0 0}
 #qFb.ok{color:#2f9e5f}#qFb.no{color:#d64545}
@@ -306,7 +307,7 @@ window.PROGRESSO_ID='modelo-osi-3d-v1';
 window.PROGRESSO_DADOS=()=>{const v=Object.keys(PG.v).length;return{feitas:v+(PG.anim?1:0)+(PG.best>=7?1:0),total:9,pontos:v*5+(PG.anim?15:0)+PG.best*10,detalhe:{camadas:v,animacao:PG.anim,quiz:PG.best}}};
 
 /* painel lateral */
-$('pick').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}" aria-label="Camada ${k} ${L[k].n}">L${k}</button>`).join('');
+$('pick').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}" aria-label="Camada ${k} ${L[k].n}"><small>Camada</small>${k}</button>`).join('');
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.l)});
 function select(k){
  sel=k;const d=L[k];
@@ -320,7 +321,7 @@ function select(k){
  if(!PG.v[k]){PG.v[k]=1;pgSave()}
  save();
 }
-$('tb').innerHTML=[7,6,5,4,3,2,1].map(k=>{const d=L[k];return `<tr><td><span class="dot" style="background:${d.c}"></span>L${k} ${d.n}</td><td>${d.pdu}</td><td>${d.addr}</td><td>${d.dev}</td><td>${d.one}</td></tr>`}).join('');
+$('tb').innerHTML=[7,6,5,4,3,2,1].map(k=>{const d=L[k];return `<tr><td><span class="dot" style="background:${d.c}"></span>Camada ${k} · ${d.n}</td><td>${d.pdu}</td><td>${d.addr}</td><td>${d.dev}</td><td>${d.one}</td></tr>`}).join('');
 document.querySelectorAll('.stack tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=document.querySelector('.stack thead tr').cells[i].textContent));
 
 /* passo a passo */
@@ -349,13 +350,13 @@ $('spd').onchange=()=>{if(playing){stop();play()}};
 /* quiz */
 const Q=[['SMTP',7],['IMAP',7],['POP3',7],['HTTP',7],['FTP',7],['DNS',7],['DHCP',7],['SNMP',7],['LDAP',7],['SMB',7],['ASCII',6],['UTF-8',6],['JPEG',6],['PNG',6],['MIME',6],['Criptografia',6],['Controle de diálogo',5],['Sincronização (checkpoints)',5],['Abertura e encerramento de sessão',5],['TCP',4],['UDP',4],['SCTP',4],['Porta 443',4],['Segmento',4],['IPv4',3],['IPv6',3],['ICMP (ping)',3],['OSPF',3],['IPsec',3],['Roteador',3],['TTL',3],['Pacote',3],['Ethernet',2],['PPP',2],['VLAN',2],['Endereço MAC',2],['Switch',2],['FCS / CRC',2],['Quadro (frame)',2],['Fibra óptica',1],['Cabo de cobre',1],['Rádio',1],['Hub',1],['Infravermelho',1]];
 let qs=[],qi=0,qok=0,answered=false;
-$('qBtns').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}">L${k} ${L[k].n}</button>`).join('');
+$('qBtns').innerHTML=[7,6,5,4,3,2,1].map(k=>`<button style="background:${L[k].c}" data-l="${k}">Camada ${k} · ${L[k].n}</button>`).join('');
 function newRound(){qs=[...Q].sort(()=>Math.random()-.5).slice(0,10);qi=0;qok=0;showQ()}
 function showQ(){answered=false;$('qItem').textContent=qs[qi][0];$('qPos').textContent=`Item ${qi+1} de 10`;$('qScore').textContent=`Acertos: ${qok}`;$('qFb').textContent='';$('qFb').className='';$('qNext').hidden=true}
 $('qBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;
  const k=+b.dataset.l,r=qs[qi][1],ok=k===r;if(ok)qok++;
  $('qFb').className=ok?'ok':'no';
- $('qFb').textContent=(ok?'Correto! ':'Ainda não. ')+`${qs[qi][0]} pertence à L${r} ${L[r].n}: ${L[r].one}`;
+ $('qFb').textContent=(ok?'Correto! ':'Ainda não. ')+`${qs[qi][0]} pertence à Camada ${r} · ${L[r].n}: ${L[r].one}`;
  $('qScore').textContent=`Acertos: ${qok}`;$('qNext').hidden=false;if(qi===9&&qok>PG.best){PG.best=qok;pgSave()}
  $('qNext').textContent=qi===9?`Fim: ${qok}/10 — nova rodada`:'Próximo';$('qNext').focus()});
 $('qNext').onclick=()=>{if(qi===9)newRound();else{qi++;showQ()}};
@@ -438,7 +439,7 @@ function init3D(){
    const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.18,transparent:true,opacity:.26,roughness:.15,metalness:.1,depthWrite:false});
    const geo=new T.BoxGeometry(wid,SH,1.4);const m=new T.Mesh(geo,mat);m.position.set(d.x,slabY(dk,l),0);m.userData={l,dk};S.add(m);
    const e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:col,transparent:true,opacity:.75}));m.add(e);
-   const lt=tex(512,96,(g,w,h)=>{g.fillStyle='#fff';fit(g,`L${l} · ${L[l].n}`,w-30,60,700,FAM);g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='rgba(8,16,20,.75)';g.lineWidth=8;g.strokeText(`L${l} · ${L[l].n}`,16,50);g.fillText(`L${l} · ${L[l].n}`,16,50)});
+   const lt=tex(512,96,(g,w,h)=>{g.fillStyle='#fff';fit(g,`Camada ${l} · ${L[l].n}`,w-30,60,700,FAM);g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='rgba(8,16,20,.75)';g.lineWidth=8;g.strokeText(`Camada ${l} · ${L[l].n}`,16,50);g.fillText(`Camada ${l} · ${L[l].n}`,16,50)});
    const lp=new T.Mesh(new T.PlaneGeometry(wid*.92,SH*.8),new T.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lp.position.z=.71;m.add(lp);
    slabs.push({m,mat,e,l,dk})}
   const top={pc:1.75,sv:3.2,rt:.44,sw:.34}[dk];const bh=DEV[dk].base-top-.75;
