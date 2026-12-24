@@ -714,7 +714,7 @@ table.hm td.ger{box-shadow:inset 0 0 0 2px var(--accent)}
   }
 
   /* ---------- ficha do aluno ---------- */
-  var NOME_JOGO = { ctf: "CTF Online", cruz: "Cruzada", desv: "Desvendando", quem: "Quem sou eu?", rali: "Rali NFC" };
+  var NOME_JOGO = { ctf: "CTF Online", cruz: "Cruzada", desv: "Desvendando", quem: "Quem sou eu?", rali: "Rali NFC", rpg: "RPGBox" };
   function nomeMat(id) { var t = { pynetsec: "PyNetSec" }; return t[id] || String(id).replace(/-/g, " ").replace(/^./, function (x) { return x.toUpperCase(); }); }
   function ficha(a) {
     var est = a.materiais.filter(function (m) { return m.material !== "pynetsec"; }), py = a.materiais.filter(function (m) { return m.material === "pynetsec"; })[0];
